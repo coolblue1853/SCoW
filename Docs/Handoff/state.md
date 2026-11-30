@@ -40,3 +40,4 @@
 - 11-30: P14b F4(9452c3d, Deftness 돌·화염병 5슬롯 + 적 손재주 2종 → PlayDeftness·PlayEnemyDeftness, 약 -400줄) push. 트레이스 24조합 동일, EditMode 537. 리뷰 필수 없음, 권장 2건은 F8.
 - 11-30: P14b F5(29dada9, SS_attack_Counter 3무기x5슬롯 → PlayMelee, 약 -700줄) push. 트레이스 30조합 동일(2회차), EditMode 537. 리뷰 필수 없음, 권장은 F8.
 - 11-30: P14b F6(b6f7007, MS_attack 4무기x5슬롯 → PlayShoot, 약 -750줄) push. 트레이스 40조합 동일(조합 사이 KillAll), EditMode 537, 리뷰 필수 없음. 옛 버그 발견: 권총 준비 스프라이트 "SmallPistoll" 오타로 미표시 → F8.
+- 11-30: P14b 완료 — F7(80e2429 TurnEnd z 리셋·RunYes Dex 프로필 플래그), F8(02a16db switch 정리·SetLink·DaggerBeforeDamage·SkipPistolHitSound·Def 가드), 권총 준비 자세 오타 수정(e48b6c4, 스샷 Logs/playtest/pistol_ready_*.png, 정상 속도에선 1프레임 이하). 트레이스 94조합 동일, EditMode 539, 리뷰 필수 없음. 권장: SetLink 추가 후 씬 전환 검증 1회. 남음: FxF1Capture.cs·cmp_tmp.py 임시 파일(사용자 삭제 대기).
