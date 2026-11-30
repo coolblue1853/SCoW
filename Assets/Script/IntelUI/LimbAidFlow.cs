@@ -37,6 +37,12 @@ public static class LimbAidFlow
         return true;
     }
 
+    /// <summary>판정 시작 전에 Esc 로 취소했을 때(Rollet 취소 경로). 붕대·부위는 건드리지 않는다.</summary>
+    public static void OnCancel()
+    {
+        _active = false;
+    }
+
     /// <summary>Rollet 가 판정을 끝냈을 때(subject "LimbAid") 부른다.</summary>
     public static void OnResult(bool success)
     {

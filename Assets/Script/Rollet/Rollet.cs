@@ -80,6 +80,10 @@ public class Rollet : MonoBehaviour
                 BattleManager.Instance.PlayerSetDeftness();
             }
             AssistChipsView.CloseIfAny();
+            if (subject == "LimbAid")
+            {
+                LimbAidFlow.OnCancel(); // LIMB-1 L5: Esc 로 응급처치 판정을 취소하면 대기 상태를 비운다
+            }
             rolletSetUi.SetActive(false);
             DataBaseManager.isRollet = false;
             DataBaseManager.isActiveDialog1 = false;

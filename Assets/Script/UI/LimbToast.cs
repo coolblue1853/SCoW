@@ -252,11 +252,14 @@ public sealed class LimbToast : MonoBehaviour
         _text.alignment = TextAlignmentOptions.Center;
         _text.color = new Color(1f, 0.55f, 0.45f, 1f);
         _text.textWrappingMode = TextWrappingModes.NoWrap;
+        _text.enableAutoSizing = true; // 여러 부위가 한꺼번에 바뀐 긴 줄이 상자 밖으로 안 넘치게 줄인다
+        _text.fontSizeMin = 16f;
+        _text.fontSizeMax = 28f;
         _text.raycastTarget = false;
         RectTransform tr = _text.rectTransform;
         tr.anchorMin = Vector2.zero;
         tr.anchorMax = Vector2.one;
-        tr.offsetMin = Vector2.zero;
-        tr.offsetMax = Vector2.zero;
+        tr.offsetMin = new Vector2(16f, 0f);
+        tr.offsetMax = new Vector2(-16f, 0f);
     }
 }

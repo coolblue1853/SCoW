@@ -1,5 +1,6 @@
 using SCoW.Core.Rules;
 using SCoW.Core.State;
+using SCoW.Core.Ui;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -30,6 +31,18 @@ public static class IntelBodyTab
     {
         new Vector2(26f, 26f), new Vector2(26f, 26f), new Vector2(26f, 80f), new Vector2(26f, 80f),
         new Vector2(32f, 100f), new Vector2(32f, 100f), new Vector2(16f, 12f), new Vector2(16f, 12f), new Vector2(20f, 8f),
+    };
+
+    // 부위 칸이 종이 왼쪽 위 HUD(오늘의 목표 박스)에 머리가 가리지 않게 인체 틀 전체를 오른쪽으로 민다.
+    private const float FigureX = 72f;
+
+    private static readonly object HintOwner = new object();
+
+    private static readonly Hint[] BodyHints =
+    {
+        new Hint(HintAction.Navigate, "Part"),
+        new Hint(HintAction.Interact, "Treat"),
+        new Hint(HintAction.Cancel, "Close"),
     };
 
     private static GameObject _tab;
@@ -95,6 +108,7 @@ public static class IntelBodyTab
             if (LimbCare.CanFirstAid(set, (LimbPart)i))
             {
                 SetCursor(i);
+                Refresh(); // 글자 목록의 "> " 표시를 갱신
                 return;
             }
         }
@@ -161,6 +175,18 @@ public static class IntelBodyTab
         }
     }
 
+    /// <summary>베이지 종이 위 글자색(칸 색보다 어둡게, 노랑이 안 읽히는 문제).</summary>
+    private static Color TextColor(LimbState s)
+    {
+        switch (s)
+        {
+            case LimbState.Hurt: return new Color(0.62f, 0.42f, 0f, 1f);
+            case LimbState.Crippled: return new Color(0.74f, 0.24f, 0.04f, 1f);
+            case LimbState.Lost: return new Color(0.2f, 0.1f, 0.1f, 1f);
+            default: return new Color(0.2f, 0.4f, 0.2f, 1f);
+        }
+    }
+
     public static void Toggle(IntelManager im)
     {
         if (_open)
@@ -187,6 +213,7 @@ public static class IntelBodyTab
         _panel.transform.SetAsLastSibling(); // 할 일 창 위에 겹친다
         _open = true;
         _tabImage.color = TabOn;
+        HintBar.Push(HintOwner, BodyHints);
         Refresh();
         _panel.SetActive(true);
     }
@@ -199,6 +226,7 @@ public static class IntelBodyTab
             return;
         }
         _open = false;
+        HintBar.Remove(HintOwner);
         if (_panel != null)
         {
             _panel.SetActive(false);
@@ -252,9 +280,8 @@ public static class IntelBodyTab
             LimbPart p = (LimbPart)i;
             LimbState st = set.Get(p);
             _parts[i].color = StateColor(st);
-            Color c = StateColor(st);
-            sb.Append("<color=#").Append(ColorUtility.ToHtmlStringRGB(st == LimbState.Sound ? new Color(0.2f, 0.4f, 0.2f) : c)).Append('>')
-                .Append(LimbText.Part(p)).Append(": ").Append(LimbText.State(st)).Append("</color>\n");
+            sb.Append("<color=#").Append(ColorUtility.ToHtmlStringRGB(TextColor(st))).Append('>')
+                .Append(i == _cursor ? "> " : string.Empty).Append(LimbText.Part(p)).Append(": ").Append(LimbText.State(st)).Append("</color>\n");
         }
         bool anyAid = false;
         for (int i = 0; i < LimbDefs.PartCount; i++)
@@ -315,12 +342,12 @@ public static class IntelBodyTab
 
     private static void BuildSilhouette(Transform parent)
     {
-        MakeBox(parent, "Head", new Vector2(-170f, 110f), new Vector2(56f, 56f), Torso);
-        MakeBox(parent, "Torso", new Vector2(-170f, 20f), new Vector2(80f, 110f), Torso);
+        MakeBox(parent, "Head", new Vector2(-170f + FigureX, 110f), new Vector2(56f, 56f), Torso);
+        MakeBox(parent, "Torso", new Vector2(-170f + FigureX, 20f), new Vector2(80f, 110f), Torso);
         _parts = new Image[LimbDefs.PartCount];
         for (int i = 0; i < _parts.Length; i++)
         {
-            _parts[i] = MakeBox(parent, ((LimbPart)i).ToString(), PartPos[i], PartSize[i], StateColor(LimbState.Sound));
+            _parts[i] = MakeBox(parent, ((LimbPart)i).ToString(), PartPos[i] + new Vector2(FigureX, 0f), PartSize[i], StateColor(LimbState.Sound));
         }
         // L5: 부위 칸을 누르면 응급처치(효과 없는 부위는 아무 일도 없음). 커서 표시는 테두리.
         _cursorMarks = new Outline[_parts.Length];
