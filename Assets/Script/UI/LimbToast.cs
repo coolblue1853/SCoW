@@ -169,6 +169,11 @@ public sealed class LimbToast : MonoBehaviour
             return;
         }
         LimbSet now = LimbStore.Load(s);
+        if (now.SameStates(_snapshot))
+        {
+            _snapshot = now;
+            return; // 단계 변화 없음(since·치료 표시만 바뀜): 목록 할당·재표시 없음
+        }
         List<LimbChange> changes = LimbChange.Diff(_snapshot, now);
         _snapshot = now;
         if (changes.Count > 0)

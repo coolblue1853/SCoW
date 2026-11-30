@@ -23,7 +23,14 @@ namespace SCoW.Core.Rules
         /// <summary>다리: 파비안 도주 목표치 보너스(보너스 다이스 대신 임시 가정, OpenQuestions).</summary>
         public const int LegRunBonus = 20;
 
+        /// <summary>읽기 전용 참조용(순회만). 적 정의에 넣을 때는 NewAllParts 로 복사본을 쓴다.</summary>
         public static readonly EnemyPart[] AllParts = { EnemyPart.Head, EnemyPart.Arm, EnemyPart.Leg };
+
+        /// <summary>조준 가능 부위 전체의 새 배열(EnemyDef.Parts 기본값: 인스턴스 간 공유·수정 방지).</summary>
+        public static EnemyPart[] NewAllParts()
+        {
+            return new[] { EnemyPart.Head, EnemyPart.Arm, EnemyPart.Leg };
+        }
 
         /// <summary>조준 판정의 목표치: 기능의 절반(내림).</summary>
         public static int AimTarget(int skill)

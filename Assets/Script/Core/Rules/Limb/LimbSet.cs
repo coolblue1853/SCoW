@@ -25,6 +25,23 @@ namespace SCoW.Core.Rules
             return _state[(int)p];
         }
 
+        /// <summary>9부위 단계가 모두 같은가(토스트 증분 비교용, 할당 없음). null 은 다른 것으로 본다.</summary>
+        public bool SameStates(LimbSet other)
+        {
+            if (other == null)
+            {
+                return false;
+            }
+            for (int i = 0; i < LimbDefs.PartCount; i++)
+            {
+                if (_state[i] != other._state[i])
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
         public bool IsPerm(LimbPart p)
         {
             return _perm[(int)p];

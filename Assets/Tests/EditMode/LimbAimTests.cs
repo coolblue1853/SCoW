@@ -411,6 +411,38 @@ namespace SCoW.Tests
         }
 
         [Test]
+        public void PopCount_NegativeInput_Terminates()
+        {
+            Assert.AreEqual(32, LimbSpriteTable.PopCount(-1));
+            Assert.AreEqual(1, LimbSpriteTable.PopCount(int.MinValue));
+            Assert.AreEqual(0, LimbSpriteTable.PopCount(0));
+            Assert.AreEqual(3, LimbSpriteTable.PopCount(7));
+        }
+
+        [Test]
+        public void EnemyDef_DefaultParts_NotSharedBetweenInstances()
+        {
+            EnemyDef a = new EnemyDef();
+            EnemyDef b = new EnemyDef();
+            a.Parts[0] = EnemyPart.Leg;
+            Assert.AreEqual(EnemyPart.Head, b.Parts[0]);
+            Assert.AreEqual(EnemyPart.Head, EnemyPartRules.AllParts[0]);
+        }
+
+        [Test]
+        public void LimbSet_SameStates_DetectsStageChangeOnly()
+        {
+            LimbSet x = new LimbSet();
+            LimbSet y = x.Clone();
+            Assert.IsTrue(x.SameStates(y));
+            y.SetSince(LimbPart.HandR, 9);
+            Assert.IsTrue(x.SameStates(y), "since 만 바뀌면 같은 단계");
+            y.Set(LimbPart.HandR, LimbState.Hurt, 1);
+            Assert.IsFalse(x.SameStates(y));
+            Assert.IsFalse(x.SameStates(null));
+        }
+
+        [Test, Explicit("승률 시뮬: 느리고 Temp/LimbAimBalance.txt 를 쓴다. 밸런스 조정 때만 수동 실행")]
         public void Balance_SoloAimPolicies_WritesTable()
         {
             StringBuilder sb = new StringBuilder();

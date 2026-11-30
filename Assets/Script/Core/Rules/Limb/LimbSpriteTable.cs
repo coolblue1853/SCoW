@@ -229,12 +229,13 @@ namespace SCoW.Core.Rules
             return Gait.Idle;
         }
 
-        private static int PopCount(int v)
+        public static int PopCount(int value)
         {
+            uint v = unchecked((uint)value); // 음수도 32비트 패턴 그대로 센다(산술 시프트 무한 루프 방지)
             int n = 0;
             while (v != 0)
             {
-                n += v & 1;
+                n += (int)(v & 1u);
                 v >>= 1;
             }
             return n;

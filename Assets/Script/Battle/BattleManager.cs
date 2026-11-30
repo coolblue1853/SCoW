@@ -162,7 +162,7 @@ public class BattleManager : MonoBehaviour
             if (_limbChecked == false)
             {
                 _limbChecked = true;
-                _limb = SCoW.Core.State.LimbRuntime.BeginBattle(GameRoot.Instance.State); // 끔이면 null: 부위 굴림·출혈·SAN 충격에 난수를 쓰지 않는다
+                _limb = SCoW.Core.State.LimbRuntime.BeginBattle(LimbGameState); // 끔이면 null: 부위 굴림·출혈·SAN 충격에 난수를 쓰지 않는다
                 LimbToast.SetBattle(true); // 전투 중에는 신체 손상 토스트를 미룬다(전투 UI 와 겹치지 않게)
             }
             if (BattleEngine.IsPlayerDown(DataBaseManager.nowHP, DataBaseManager.nowSan))
@@ -180,7 +180,7 @@ public class BattleManager : MonoBehaviour
             if (_limbChecked)
             {
                 _limbChecked = false;
-                SCoW.Core.State.LimbRuntime.EndBattle(GameRoot.Instance.State, _limb); // 전투 종료: 자동 지혈, 부위 상태 기록
+                SCoW.Core.State.LimbRuntime.EndBattle(LimbGameState, _limb); // 전투 종료: 자동 지혈, 부위 상태 기록
                 _limb = null;
                 LimbToast.SetBattle(false);
             }
@@ -375,7 +375,7 @@ public class BattleManager : MonoBehaviour
                 fDestroyTime = fDestroyTime * 0.98f;
                 if (playerTrunSymbol.activeSelf == true)
                 {
-                    SymbolUp(playerTrunSymbol, DataBaseManager.dex, true, -1, SCoW.Core.State.LimbRuntime.GaugeFactor(GameRoot.Instance.State));
+                    SymbolUp(playerTrunSymbol, DataBaseManager.dex, true, -1, SCoW.Core.State.LimbRuntime.GaugeFactor(LimbGameState));
                 }
                 bool inSewer = DataBaseManager.nowPlace == "InSewer";
                 for (int i = 0; i < _enemySymbols.Length; i++)
@@ -448,12 +448,22 @@ public class BattleManager : MonoBehaviour
                 // 순화 모드: Crippled 부위가 중상을 또 입으면 단계는 그대로, 이번 차례 1회를 잃는다.
                 battleState = BattlePhase.PlayerChoice;
                 OpenRoundObject("Your wounds leave you reeling.");
-                Invoke("EndStaggerTurn", 1.5f);
+                InvokeEndStagger();
                 return;
             }
             battleState = BattlePhase.PlayerChoice;
             Invoke("PlayerSetAction", 1);
         }
+    }
+    /// <summary>GameRoot 가 없으면 null(LimbRuntime 은 null 을 끔 모드로 취급한다).</summary>
+    static SCoW.Core.State.GameState LimbGameState
+    {
+        get { return GameRoot.Instance != null ? GameRoot.Instance.State : null; }
+    }
+    void InvokeEndStagger()
+    {
+        CancelInvoke("EndStaggerTurn"); // 중복 예약 방어: 같은 차례 종료가 두 번 걸리지 않게
+        Invoke("EndStaggerTurn", 1.5f);
     }
     void EndStaggerTurn()
     {
@@ -710,7 +720,7 @@ public class BattleManager : MonoBehaviour
     public void RunAway()
     {
         Debug.Log("Check");
-        if (!SCoW.Core.State.LimbRuntime.CanUse(GameRoot.Instance.State, ActionKind.Run, 0))
+        if (!SCoW.Core.State.LimbRuntime.CanUse(LimbGameState, ActionKind.Run, 0))
         {
             return; // 신체 손상: 다리 결손(모드 B·C)이면 도주 불가(메뉴도 회색이다)
         }
@@ -729,7 +739,7 @@ public class BattleManager : MonoBehaviour
     public void RunYes()
     {
         SoundManager.Instance.ClickSoundPlay();
-        BattleRollet.Instance.SetBattleRollet("Fabian : Runaway", "DEX / " + enemyCount, SCoW.Core.State.LimbRuntime.FleeTarget(GameRoot.Instance.State, DataBaseManager.dex / enemyCount + RunBonus()), "RunAway", "DeepOneHybrid", "??? : Hold", "Dex", _enemies[RunAwayOpponentSlot()].Dex);
+        BattleRollet.Instance.SetBattleRollet("Fabian : Runaway", "DEX / " + enemyCount, SCoW.Core.State.LimbRuntime.FleeTarget(LimbGameState, DataBaseManager.dex / enemyCount + RunBonus()), "RunAway", "DeepOneHybrid", "??? : Hold", "Dex", _enemies[RunAwayOpponentSlot()].Dex);
         runAwayObject.SetActive(false);
     }
     // 도망 판정 상대 Dex 슬롯: 출시판은 혼혈1 고정(프로필 RunAwayOpponent). 규칙 변경 여부는 OpenQuestions 참고.
@@ -763,7 +773,7 @@ public class BattleManager : MonoBehaviour
         else if (intent == EnemyIntent.SanAttack && EnemyPartRules.ConsumeSanBlock(_enemies[_actingEnemy])) // 머리 조준 효과: 시선 공격 불발
         {
             OpenRoundObject(LimbText.SanAttackFalters);
-            Invoke("EndStaggerTurn", 1.5f);
+            InvokeEndStagger();
         }
         else if (intent == EnemyIntent.SanAttack) // 이성 공격
         {

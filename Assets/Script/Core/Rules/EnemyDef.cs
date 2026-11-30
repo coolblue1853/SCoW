@@ -76,7 +76,7 @@ namespace SCoW.Core.Rules
         /// <summary>이 적 일반 공격의 부위 가중치 종류(찢기·던진 돌 덮어쓰기, LimbDefs.WeightsFor). 기본 Normal.</summary>
         public LimbAttackKind LimbAttack = LimbAttackKind.Normal;
         /// <summary>조준(Aimed)으로 노릴 수 있는 부위(LIMB-1 L8). 비면 보스·면역으로 보고 조준 메뉴에서 숨긴다. 기본은 3종 전부.</summary>
-        public EnemyPart[] Parts = EnemyPartRules.AllParts;
+        public EnemyPart[] Parts = EnemyPartRules.NewAllParts();
 
         public int[] TargetWeightsFor(EnemyIntent intent)
         {
