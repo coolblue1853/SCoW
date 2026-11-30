@@ -30,6 +30,7 @@ public sealed class PartyBattleDirector : MonoBehaviour
     private bool _rollDone;
     private SuccessLevel _rollLevel;
     private BattleField _field;
+    private LimbBattle _limb;
     private PartyBattleView _view;
     private BattleEventPlayer _player;
     private List<PartyMember> _roster;
@@ -116,6 +117,8 @@ public sealed class PartyBattleDirector : MonoBehaviour
         _field = new BattleField(roster, enemies, new BattleOptions { ManualLeaderDefense = true });
         _field.ActionGate = LeaderActionGate;
         _field.GaugeFactorOf = LeaderGaugeFactor;
+        _limb = LimbRuntime.BeginBattle(GameRoot.Instance.State); // 끔이면 null(난수 없음)
+        _field.Limb = _limb;
         _enemyIndexById.Clear();
         for (int i = 0; i < enemies.Count && i < _enemyIndices.Count; i++)
         {
@@ -407,6 +410,8 @@ public sealed class PartyBattleDirector : MonoBehaviour
     {
         GameState s = GameRoot.Instance.State;
         PartyBattleBridge.WriteBack(s, _roster, DataBaseManager.timeCount);
+        LimbRuntime.EndBattle(s, _limb);
+        _limb = null;
         PartyMember leader = _field.Leader;
         if (leader != null)
         {

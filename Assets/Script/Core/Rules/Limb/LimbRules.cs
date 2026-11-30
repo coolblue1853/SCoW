@@ -74,16 +74,25 @@ namespace SCoW.Core.Rules
         /// </summary>
         public static bool TryPickPart(LimbSet set, int[] weights9, LimbMode mode, IRng rng, out LimbPart part, out int rerolls, LimbState cap = LimbState.Lost)
         {
+            return TryPickPartEx(set, weights9, mode, rng, false, out part, out rerolls, cap) == PickResult.Picked;
+        }
+
+        /// <summary>
+        /// TryPickPart 의 확장판. mildStagger 가 켜져 있으면(순화 모드 전투 판정, 2-1) Lost 단계로 올라갈 Crippled 부위가 나온 순간
+        /// 다시 굴리지 않고 Stagger 로 끝낸다(부위는 Crippled 유지, 호출 쪽이 1턴 행동 불가를 건다). 난수는 시도마다 한 번(TryPickPart 와 같다).
+        /// </summary>
+        public static PickResult TryPickPartEx(LimbSet set, int[] weights9, LimbMode mode, IRng rng, bool mildStagger, out LimbPart part, out int rerolls, LimbState cap = LimbState.Lost)
+        {
             part = LimbPart.HandR;
             rerolls = 0;
             if (weights9 == null || weights9.Length != LimbDefs.PartCount)
             {
-                return false;
+                return PickResult.Cancelled;
             }
             int total = EffectiveTotal(set, weights9);
             if (total <= 0)
             {
-                return false;
+                return PickResult.Cancelled;
             }
             for (int attempt = 0; attempt <= LimbDefs.MaxRerolls; attempt++)
             {
@@ -91,10 +100,14 @@ namespace SCoW.Core.Rules
                 part = Draw(set, weights9, rng.Next(0, total));
                 if (CanRaise(set, part, mode, cap))
                 {
-                    return true;
+                    return PickResult.Picked;
+                }
+                if (mildStagger && mode == LimbMode.Mild && cap == LimbState.Lost && set.Get(part) == LimbState.Crippled)
+                {
+                    return PickResult.Stagger;
                 }
             }
-            return false;
+            return PickResult.Cancelled;
         }
 
         /// <summary>재굴림 실패로 취소된 굴림의 결과 값(변화 없음).</summary>

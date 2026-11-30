@@ -43,6 +43,22 @@ namespace SCoW.Core.Rules
             {
                 return false;
             }
+            if (m.IsLeader && Limb != null && Limb.Active)
+            {
+                if (Limb.Bleeding)
+                {
+                    DealDamage(m, LimbBattle.BleedDamage, m.Id, rng, events, BattleEventKind.Bleed, BattleDetail.Limb, -1, -1);
+                    if (m.Status != UnitStatus.Ready)
+                    {
+                        return false;
+                    }
+                }
+                if (Limb.ConsumeStagger())
+                {
+                    events.Add(Make(BattleEventKind.Skip, m.Id, m, (int)m.Status, BattleDetail.Limb));
+                    return false;
+                }
+            }
             if (m.Bout != BoutKind.None)
             {
                 RunBout(m, rng, events);
@@ -281,7 +297,39 @@ namespace SCoW.Core.Rules
                 }
             }
             int dmg = e.State.Def.AttackDamage.Roll(rng);
+            bool canRoll = Limb != null && Limb.Active && t.IsLeader && (t.Status == UnitStatus.Ready || t.Status == UnitStatus.Broken);
             DealDamage(t, dmg, e.Id, rng, ev, BattleEventKind.Hit, BattleDetail.None, el, pl);
+            if (canRoll && t.Status != UnitStatus.Fallen)
+            {
+                LimbHitOnLeader(e, t, dmg, el == (int)SuccessLevel.CriticalSuccess, rng, ev);
+            }
+        }
+
+        /// <summary>
+        /// 파비안 피격 뒤 부위 굴림(LimbLoss.md 1-2·2-1·2-5): 중상 또는 적 대성공이면 부위 1곳 +1 단계 -> Limb 이벤트 1건 -> 새 부위면 SAN 충격 판정 1회.
+        /// 순화 모드 Stagger 는 Limb 이벤트 없이 다음 차례를 건너뛰게만 한다(BeginTurn).
+        /// </summary>
+        private void LimbHitOnLeader(EnemyUnit e, PartyMember t, int dmg, bool critical, IRng rng, List<BattleEvent> ev)
+        {
+            EnemyDef def = e.State.Def;
+            LimbOutcome o = Limb.Resolve(dmg, t.MaxHp, critical, LimbDefs.WeightsFor(def.LimbAttack, def.LimbWeights), rng);
+            if (o.Kind != LimbOutcome.Result.Hit)
+            {
+                return;
+            }
+            ev.Add(Make(BattleEventKind.Limb, e.Id, t, BattleEvent.LimbValue(o.Hit.Part, o.Hit.Before, o.Hit.After), BattleDetail.Limb));
+            if (!o.NeedsShock)
+            {
+                return;
+            }
+            RollResult r = SkillCheck.Roll(rng, SkillCheck.ClampTarget(t.San), Condition.Nomal);
+            int loss = r.IsSuccess ? o.ShockOnSuccess : o.ShockOnFail;
+            if (loss <= 0)
+            {
+                ev.Add(Make(BattleEventKind.SanResist, e.Id, t, 0, BattleDetail.Limb, -1, (int)r.Level));
+                return;
+            }
+            LoseSan(t, loss, rng, ev, true, e.Id);
         }
 
         private int NeighborPenalty(PartyMember m)

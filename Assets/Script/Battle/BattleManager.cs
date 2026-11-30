@@ -159,6 +159,11 @@ public class BattleManager : MonoBehaviour
             {
                 return;
             }
+            if (_limbChecked == false)
+            {
+                _limbChecked = true;
+                _limb = SCoW.Core.State.LimbRuntime.BeginBattle(GameRoot.Instance.State); // 끔이면 null: 부위 굴림·출혈·SAN 충격에 난수를 쓰지 않는다
+            }
             if (BattleEngine.IsPlayerDown(DataBaseManager.nowHP, DataBaseManager.nowSan))
             {
                 // 사망 화면이 뜬 뒤에는 새 차례를 열지 않는다(사망 오버레이 밑에서 적이 계속 행동하던 문제).
@@ -171,6 +176,12 @@ public class BattleManager : MonoBehaviour
         else
         {
             _partyChecked = false;
+            if (_limbChecked)
+            {
+                _limbChecked = false;
+                SCoW.Core.State.LimbRuntime.EndBattle(GameRoot.Instance.State, _limb); // 전투 종료: 자동 지혈, 부위 상태 기록
+                _limb = null;
+            }
         }
         if (DataBaseManager.nowPlace == "BattleRoad")
         {
@@ -194,6 +205,12 @@ public class BattleManager : MonoBehaviour
     }
     // ---- PT-5: 다인원 전투 View(PartyBattleDirector)가 칸·적을 가져가는 입구. 솔로(동료 없음)는 쓰지 않는다. ----
     private bool _partyChecked;
+    // ---- LIMB-1 L3: 솔로 전투의 신체 손상 상태. 모드 끔이면 null. ----
+    private LimbBattle _limb;
+    private bool _limbChecked;
+    private bool _enemyCrit;
+    /// <summary>플레이 확인·프로브용: 이번 전투의 신체 손상 상태(끔이면 null).</summary>
+    public LimbBattle Limb => _limb;
     /// <summary>지금 켜져 있는 턴 심볼의 적 상태와 적 인덱스(턴 심볼 칸 순서).</summary>
     public List<EnemyState> PartyEnemies(List<int> indices)
     {
@@ -415,10 +432,27 @@ public class BattleManager : MonoBehaviour
                 DataBaseManager.posionDebuff -= 1;
                 OnDamageObject("player", BattleDamage.Poison.Roll(UnityRng.Instance));
             }
+            if (_limb != null && _limb.Active && _limb.Bleeding)
+            {
+                OnDamageObject("player", LimbBattle.BleedDamage); // Lost 직후 출혈: 자기 차례 시작마다 HP -5(전투 종료 자동 지혈)
+            }
             BattleItemManager.Instance.ManageItem();
+            if (_limb != null && _limb.Active && _limb.ConsumeStagger())
+            {
+                // 순화 모드: Crippled 부위가 중상을 또 입으면 단계는 그대로, 이번 차례 1회를 잃는다.
+                battleState = BattlePhase.PlayerChoice;
+                OpenRoundObject("Your wounds leave you reeling.");
+                Invoke("EndStaggerTurn", 1.5f);
+                return;
+            }
             battleState = BattlePhase.PlayerChoice;
             Invoke("PlayerSetAction", 1);
         }
+    }
+    void EndStaggerTurn()
+    {
+        CloseRoundObject();
+        TurnEnd();
     }
     void PlayerSetAction()
     {
@@ -881,7 +915,7 @@ public class BattleManager : MonoBehaviour
         {
             sequence.AppendCallback(() => OnSpriteChangeComplete(playerRender, hitted));
         }
-        sequence.AppendCallback(() => OnDamageObject("player", _enemies[slot].Def.AttackDamage.Roll(UnityRng.Instance)));
+        sequence.AppendCallback(() => DamagePlayer(slot, null));
         if (dagger && !hit.DaggerBeforeDamage)
         {
             sequence.AppendCallback(() => battlePlayer.PlayerHittedDagger());
@@ -1120,7 +1154,7 @@ public class BattleManager : MonoBehaviour
             else
             {
                 sequence
-                .AppendCallback(() => OnDamageObject("player", _enemies[slot].Def.AttackDamage.Roll(UnityRng.Instance)))
+                .AppendCallback(() => DamagePlayer(slot, LimbAttackKind.Thrown))
                 .AppendCallback(() => battlePlayer.PlayerHittedRock())
                 .AppendCallback(() => SoundManager.Instance.BattleSound("MartialArts"));
             }
@@ -1418,6 +1452,9 @@ public class BattleManager : MonoBehaviour
     // 룰렛 결과를 행동별 연출로 보낸다. 슬롯 하나만 고른다(첫 해당 슬롯).
     public void RetrunRolletResult(string PlayerAction, string Success, string Enemy)
     {
+        // 적 판정 대성공 여부(신체 손상 대성공 피격용). 대립 판정(회피·반격)에서만 BattleRollet 의 적 결과가 유효하다.
+        _enemyCrit = (PlayerAction == "evasion" || PlayerAction == "counterattack") && BattleRollet.Instance != null
+            && BattleEngine.ParseLegacyLevel(BattleRollet.Instance.enemyResultEnd.text) == SuccessLevel.CriticalSuccess;
         switch (PlayerAction)
         {
             case "evasion":
@@ -1468,6 +1505,36 @@ public class BattleManager : MonoBehaviour
                 }
                 return;
             }
+        }
+    }
+    // 적이 플레이어를 때리는 한 번: 피해(출시판과 같은 순서의 난수) -> 신체 손상 굴림(끔이면 난수 없음). over 가 null 이면 적 데이터의 공격 종류.
+    private void DamagePlayer(int slot, LimbAttackKind? over)
+    {
+        EnemyDef def = _enemies[slot].Def;
+        int damage = def.AttackDamage.Roll(UnityRng.Instance);
+        OnDamageObject("player", damage);
+        if (_limb == null || !_limb.Active || DataBaseManager.nowHP <= 0)
+        {
+            return;
+        }
+        bool crit = _enemyCrit;
+        _enemyCrit = false; // 한 번 쓰면 비운다(룰렛 없는 공격에 직전 값이 남지 않게)
+        LimbOutcome o = _limb.Resolve(damage, DataBaseManager.hp, crit, LimbDefs.WeightsFor(over ?? def.LimbAttack, def.LimbWeights), UnityRng.Instance);
+        if (o.Kind != LimbOutcome.Result.Hit)
+        {
+            return;
+        }
+        Debug.Log("[Limb] " + o.Hit.Part + " " + o.Hit.Before + "->" + o.Hit.After + (o.Hit.Bleeding ? " bleeding" : string.Empty));
+        if (!o.NeedsShock)
+        {
+            return;
+        }
+        // SAN 충격 판정 1회(2-5). 솔로는 룰렛 UI 없이 자동 판정하고 SAN 만 깎는다(룰렛 연결은 L4).
+        RollResult r = SkillCheck.Roll(UnityRng.Instance, SkillCheck.ClampTarget(DataBaseManager.nowSan), Condition.Nomal);
+        int loss = r.IsSuccess ? o.ShockOnSuccess : o.ShockOnFail;
+        if (loss > 0)
+        {
+            BillowUIManager.Instance.SanDown(loss);
         }
     }
     void OnDamageObject(string subject, int damage, string Weapon = "")

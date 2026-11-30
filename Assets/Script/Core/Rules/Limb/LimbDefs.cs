@@ -22,6 +22,17 @@ namespace SCoW.Core.Rules
         public static readonly int[] ClawWeights = { 16, 16, 16, 16, 10, 10, 6, 6, 4 };
         public static readonly int[] ThrownWeights = { 8, 8, 8, 8, 10, 10, 18, 18, 12 };
 
+        /// <summary>공격 종류별 가중치 덮어쓰기(1-2). 일반 공격은 적 데이터(EnemyDef.LimbWeights)를 쓴다.</summary>
+        public static int[] WeightsFor(LimbAttackKind kind, int[] enemyWeights)
+        {
+            switch (kind)
+            {
+                case LimbAttackKind.Claw: return ClawWeights;
+                case LimbAttackKind.Thrown: return ThrownWeights;
+                default: return enemyWeights != null && enemyWeights.Length == PartCount ? enemyWeights : DefaultWeights;
+            }
+        }
+
         // 단계별 능력 보정(2-2). 인덱스 = LimbState. 혀 Crippled 는 없는 단계라 0.
         public static readonly int[] HandMod = { 0, -5, -10, -25 };
         public static readonly int[] ArmMod = { 0, -5, -15, -15 };

@@ -14,6 +14,33 @@ namespace SCoW.Core.State
             return s != null && LimbStore.GetMode(s) != LimbMode.Off;
         }
 
+        /// <summary>
+        /// 전투 시작: 신체 손상 전투 상태를 만든다. 끔이면 null(전투가 부위 굴림·출혈·SAN 충격에 난수를 쓰지 않아 출시판과 같다).
+        /// 전투 중에는 GameState 를 건드리지 않고, 종료 때 EndBattle 로 한 번 기록한다(전투 중 저장 금지).
+        /// </summary>
+        public static LimbBattle BeginBattle(GameState s)
+        {
+            if (!IsOn(s))
+            {
+                return null;
+            }
+            LimbBattle lb = new LimbBattle(LimbStore.GetMode(s), LimbStore.Load(s), s.GetCounter(CounterKeys.timeCount));
+            LimbStore.LoadSeen(s, lb.Seen);
+            return lb;
+        }
+
+        /// <summary>전투 종료: 지혈하고 바뀐 부위·충격 기록(limb.seen.*)을 GameState 에 쓴다. null 이면 아무 일도 없다.</summary>
+        public static void EndBattle(GameState s, LimbBattle lb)
+        {
+            if (s == null || lb == null)
+            {
+                return;
+            }
+            lb.EndBattle();
+            LimbStore.Save(s, lb.Set);
+            LimbStore.SaveSeen(s, lb.Seen);
+        }
+
         /// <summary>목표치에 더할 정수 보정(2-2). 끔이면 0.</summary>
         public static int SkillMod(GameState s, string skillId, bool twoHanded)
         {

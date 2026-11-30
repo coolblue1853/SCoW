@@ -116,6 +116,27 @@ namespace SCoW.Core.State
             s.SetFlag(LimbKeys.ItemWheelchair, set.HasWheelchair);
         }
 
+        /// <summary>충격 판정을 마친 부위(limb.seen.*)를 seen 배열(인덱스 = LimbPart)로 읽는다.</summary>
+        public static void LoadSeen(GameState s, bool[] seen)
+        {
+            for (int i = 0; i < LimbDefs.PartCount && i < seen.Length; i++)
+            {
+                seen[i] = s.GetFlag(LimbKeys.Seen((LimbPart)i));
+            }
+        }
+
+        /// <summary>충격 판정을 마친 부위를 기록한다. 켜진 것만 쓰고 이미 켜진 키는 끄지 않는다(치료로 되돌리는 쪽은 L5).</summary>
+        public static void SaveSeen(GameState s, bool[] seen)
+        {
+            for (int i = 0; i < LimbDefs.PartCount && i < seen.Length; i++)
+            {
+                if (seen[i])
+                {
+                    s.SetFlag(LimbKeys.Seen((LimbPart)i), true);
+                }
+            }
+        }
+
         /// <summary>동료의 LimbSet(손·팔·다리 단계만, 눈·혀 Sound). Lost 값은 Crippled 로 보정된다.</summary>
         public static LimbSet LoadParty(GameState s, string id)
         {

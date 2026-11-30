@@ -106,8 +106,13 @@ namespace SCoW.Tests
 
         private static BattleField Field(PartyMember[] allies, params EnemyUnit[] enemies)
         {
-            return new BattleField(allies, enemies);
+            BattleField f = new BattleField(allies, enemies);
+            f.Limb = _limbForField == null ? null : new LimbBattle(_limbForField.Value, new LimbSet(), 0);
+            return f;
         }
+
+        /// <summary>LIMB-1 L3: 설정하면 Field 가 이 모드의 LimbBattle 을 붙인다(끔이면 골든과 같아야 한다).</summary>
+        private static LimbMode? _limbForField;
 
         private static BattleEvent[] Do(BattleField f, IBattleUnit actor, ActionKind kind, int rank, IRng rng, SuccessLevel? pre = null)
         {
@@ -347,6 +352,22 @@ namespace SCoW.Tests
                 Assert.Inconclusive("골든 파일을 새로 만들었다. 다시 실행해 대조한다: " + GoldenPath);
             }
             Assert.AreEqual(File.ReadAllText(full).Replace("\r\n", "\n"), text);
+        }
+
+        [Test]
+        public void ThreeVsThree_LimbModeOff_StillMatchesGolden()
+        {
+            _limbForField = LimbMode.Off;
+            try
+            {
+                string text = string.Join("\n", BuildAll(new HashSet<BattleEventKind>()).ToArray()) + "\n";
+                string full = Path.Combine(Path.GetDirectoryName(Application.dataPath), GoldenPath);
+                Assert.AreEqual(File.ReadAllText(full).Replace("\r\n", "\n"), text);
+            }
+            finally
+            {
+                _limbForField = null;
+            }
         }
 
         [Test]

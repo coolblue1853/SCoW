@@ -135,6 +135,7 @@ namespace SCoW.Core.Ui
                     c.Add(new BattleCue(BattleCueKind.Bars, s, e.TargetId, hp: e.Hp, san: e.San, parallel: true));
                     break;
                 case BattleEventKind.PoisonTick:
+                case BattleEventKind.Bleed:
                     c.Add(new BattleCue(BattleCueKind.Popup, s, e.TargetId, value: e.Value, text: "-" + e.Value, tone: CueTone.Damage));
                     c.Add(new BattleCue(BattleCueKind.Bars, s, e.TargetId, hp: e.Hp, san: e.San, parallel: true));
                     break;
@@ -223,6 +224,8 @@ namespace SCoW.Core.Ui
                 case BattleEventKind.Skip: return a + " skips";
                 case BattleEventKind.Broken: return t + " breaks down";
                 case BattleEventKind.Died: return t + " is lost";
+                case BattleEventKind.Bleed: return t + " bleeds for " + e.Value;
+                case BattleEventKind.Limb: return t + "'s " + e.LimbPartOf + " is " + e.LimbAfter;
                 default: return null;
             }
         }

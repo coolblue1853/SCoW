@@ -71,8 +71,10 @@ namespace SCoW.Core.Rules
         public int[] SanTargetWeights = { 1, 1, 1 };
         /// <summary>독 공격은 앞 칸 우선.</summary>
         public int[] PoisonTargetWeights = { 1, 0, 0 };
-        /// <summary>피격 부위 가중치 9개(순서 = LimbPart, 합 100, LimbLoss.md 1-2 기본 행). LimbRules.TryPickPart 가 읽는다. 아직 전투가 쓰지 않는다(L3).</summary>
-        public int[] LimbWeights = { 12, 12, 14, 14, 17, 17, 5, 5, 4 };
+        /// <summary>피격 부위 가중치 9개(순서 = LimbPart, 합 100, LimbLoss.md 1-2 기본 행). 기본은 LimbDefs.DefaultWeights 와 같은 배열(중복 정의 없음, 읽기 전용으로 쓴다).</summary>
+        public int[] LimbWeights = LimbDefs.DefaultWeights;
+        /// <summary>이 적 일반 공격의 부위 가중치 종류(찢기·던진 돌 덮어쓰기, LimbDefs.WeightsFor). 기본 Normal.</summary>
+        public LimbAttackKind LimbAttack = LimbAttackKind.Normal;
 
         public int[] TargetWeightsFor(EnemyIntent intent)
         {

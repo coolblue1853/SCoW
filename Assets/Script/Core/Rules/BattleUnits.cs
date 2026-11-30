@@ -30,11 +30,15 @@ namespace SCoW.Core.Rules
         /// <summary>적의 이성·독 공격 시작(연출 시작점).</summary>
         ActionStart,
         /// <summary>파비안 대응 선택 대기. 이후 ResolveResponse.</summary>
-        ResponseNeeded
+        ResponseNeeded,
+        /// <summary>신체 부위 손상(LIMB-1 L3). Value = BattleEvent.LimbValue(부위, 전 단계, 후 단계). 피해 이벤트 바로 뒤에 한 건.</summary>
+        Limb,
+        /// <summary>Lost 직후 출혈 피해(차례 시작, 대상 = 출혈자, Value = 피해).</summary>
+        Bleed
     }
 
     /// <summary>BattleEvent 의 부가 설명(문자열 대신).</summary>
-    public enum BattleDetail { None, Lash, Despair, Flee, Freeze, FirstAid, Calm, Poison, SanAttack, PoisonAttack, Counter }
+    public enum BattleDetail { None, Lash, Despair, Flee, Freeze, FirstAid, Calm, Poison, SanAttack, PoisonAttack, Counter, Limb }
 
     /// <summary>
     /// 해결 결과 한 줄(View 재생·골든 로그). Rank/Hp/San 은 대상의 변화 후 값(해당 없으면 -1),
@@ -68,8 +72,22 @@ namespace SCoW.Core.Rules
             San = san;
         }
 
+        /// <summary>Limb 이벤트 Value 인코딩: 부위 | 전 단계 << 8 | 후 단계 << 16.</summary>
+        public static int LimbValue(LimbPart part, LimbState before, LimbState after)
+        {
+            return (int)part | ((int)before << 8) | ((int)after << 16);
+        }
+
+        public LimbPart LimbPartOf => (LimbPart)(Value & 0xFF);
+        public LimbState LimbBefore => (LimbState)((Value >> 8) & 0xFF);
+        public LimbState LimbAfter => (LimbState)((Value >> 16) & 0xFF);
+
         public override string ToString()
         {
+            if (Kind == BattleEventKind.Limb)
+            {
+                return Kind + " " + ActorId + ">" + TargetId + " " + LimbPartOf + " " + LimbBefore + "->" + LimbAfter + " r" + Rank + " hp" + Hp + " san" + San;
+            }
             string levels = ActorLevel >= 0 ? " " + (SuccessLevel)ActorLevel + "/" + (TargetLevel >= 0 ? ((SuccessLevel)TargetLevel).ToString() : "-") : string.Empty;
             return Kind + " " + ActorId + ">" + TargetId + " " + Value + (Detail == BattleDetail.None ? string.Empty : " " + Detail) + levels
                 + " r" + Rank + " hp" + Hp + " san" + San;

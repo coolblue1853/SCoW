@@ -199,6 +199,12 @@ namespace SCoW.Core.Rules
         /// <summary>행위자별 게이지 속도 배율 훅. 기본 null = 배율 1.</summary>
         public Func<IBattleUnit, float> GaugeFactorOf;
 
+        /// <summary>
+        /// 파비안의 신체 손상 전투 상태(LIMB-1 L3). null 이거나 Active 가 아니면(끔) 부위 굴림·출혈·SAN 충격에 난수를 전혀 쓰지 않아 출시판과 같다.
+        /// 동료는 대상이 아니다(L7).
+        /// </summary>
+        public LimbBattle Limb;
+
         private bool IsValidTarget(IBattleUnit actor, ActionKind kind, int rank)
         {
             FillTargets(actor, kind, _targetBuf);
@@ -457,6 +463,10 @@ namespace SCoW.Core.Rules
                 return;
             }
             Settled = true;
+            if (Limb != null)
+            {
+                Limb.EndBattle();
+            }
             for (int i = 0; i < _roster.Count; i++)
             {
                 SettleMember(_roster[i], outcome, events);

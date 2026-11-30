@@ -44,3 +44,4 @@
 - 11-30: LIMB-1 문서 개정(58bc71b, 9부위·통짜 스프라이트, Q-LIMB-15~18), L0 순수 엔진(23baab6, Core/Rules/Limb 7파일 + 테스트 65개, EditMode 604) push. 게임 연동 미검증(L1~). 권장 넘김: LimbSet 일괄 로드, SkillMod 문자열 할당, LimbWeights 중복, LegacySummary 이름.
 - 11-30: LIMB-1 L1(35003d0, LimbStore·LimbKeys·LimbSet.LoadAll, GameState Flags/Counters/Texts 위에 얹음, SaveCodec 무변경) push. EditMode 619, 리뷰 필수 없음. 실제 슬롯 파일·게임 연동 미검증(L2~).
 - 11-30: LIMB-1 L2(a2d65ab, SkillMod·CanUse 메뉴 회색(LimbMenuGate)·GaugeFactor·월드 SpeedFactor, 끔 모드 원래 값 통과) push. EditMode 629, 실측 사격 60→45·속도 끔14.0/B9.8/A11.9/C5.6. 미검증: 실제 패드·키보드 메뉴 이동, 파티 게이지 실플레이, PreviewAttack 보정 없음. Q-LIMB-19(월드 달리기 입력 없음).
+- 11-30: LIMB-1 L3(피격 부위 굴림·출혈·SAN 충격, LimbBattle/BattleField.Limb/BattleManager.DamagePlayer) 구현. EditMode 648 통과(골든 끔 모드 동일 확인), 솔로·파티 실플레이로 부위 변화·저장 확인. 미검증: 솔로 Crippled/Lost·SAN 판정 실플레이(단위 테스트만), 순화 모드 솔로 행동 불가, 월드 복귀 후 부위 유지. Q-LIMB-20~22.
