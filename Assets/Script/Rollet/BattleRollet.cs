@@ -144,8 +144,14 @@ public class BattleRollet : MonoBehaviour
             return instance;
         }
     }
-    public void SetBattleRollet(string skill, string point_sting, int point_int, string subject, string EnemyName, string E_skill, string E_point_string, int E_Point_int)
+    public void SetBattleRollet(string skill, string point_sting, int point_int, string subject, string EnemyName, string E_skill, string E_point_string, int E_Point_int, int weaponHands = 0)
     {
+        // 신체 손상 보정(LimbLoss.md 2-2). 끔이면 0 이라 값이 그대로 지나간다(원래 이 룰렛은 클램프를 하지 않는다).
+        int limbMod = SCoW.Core.State.LimbRuntime.SkillMod(GameRoot.Instance.State, point_sting, weaponHands == 2);
+        if (limbMod != 0)
+        {
+            point_int = SCoW.Core.Rules.SkillCheck.ClampTarget(point_int + limbMod);
+        }
         SoundManager.Instance.PaperClipPlay();
         DataBaseManager.isRollet = true;
         this.subject = subject;

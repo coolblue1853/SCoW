@@ -12,6 +12,9 @@ public class Player : MonoBehaviour
     Transform trans;
     bool coatCheckOn = false;
     bool coatCheckOff = false;
+    // 신체 손상 이동 배율(LimbLoss.md 2-3). 0.2 초마다 갱신해 상태 로드를 매 프레임 하지 않는다. 끔이면 항상 1.
+    float limbSpeed = 1f;
+    float limbSpeedAt = -1f;
     // Use this for initialization
     void Start()
     {
@@ -66,6 +69,18 @@ public class Player : MonoBehaviour
             runPower = 9.8f;
         }
     }
+    // 이 게임의 월드 이동은 입력 하나(방향키)뿐이고 달리기 키가 없다. 그 하나를 "달리기 입력"으로 보면
+    // 달리기 가능(Normal)은 기존 속도 x SpeedFactor, 달리기 불가(B)는 걷기로 처리돼 x SpeedFactor, 빠른 걷기(A)는 정상 걷기 x SpeedFactor 로
+    // 모두 같은 식이다. A 의 일반 걷기(WalkSlowMul)는 걷기 전용 입력이 생길 때 쓴다.
+    float LimbSpeed()
+    {
+        if (limbSpeedAt < 0f || Time.unscaledTime - limbSpeedAt >= 0.2f)
+        {
+            limbSpeedAt = Time.unscaledTime;
+            limbSpeed = GameRoot.Instance != null ? SCoW.Core.State.LimbRuntime.SpeedFactor(GameRoot.Instance.State) : 1f;
+        }
+        return limbSpeed;
+    }
     void RunWalkChanger()
     {
         if (GameInput.MoveX > 0 || GameInput.MoveX < 0)
@@ -98,6 +113,6 @@ public class Player : MonoBehaviour
         {
             DataBaseManager.workSound = false;
         }
-        transform.position += moveVelocity * runPower * Time.deltaTime;
+        transform.position += moveVelocity * runPower * LimbSpeed() * Time.deltaTime;
     }
 }

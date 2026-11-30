@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace SCoW.Core.Rules
@@ -13,10 +14,10 @@ namespace SCoW.Core.Rules
         public const int MaxTicks = 100000;
 
         /// <summary>다음 차례 행위자. HasTurns 인 행위자가 아무도 없으면 null(호출 측은 IsOver 로 종료를 먼저 본다). 호출하면 게이지가 실제로 갱신된다.</summary>
-        public static IBattleUnit Next(IReadOnlyList<IBattleUnit> order)
+        public static IBattleUnit Next(IReadOnlyList<IBattleUnit> order, Func<IBattleUnit, float> gaugeFactor = null)
         {
             float[] g = Copy(order);
-            int index = Advance(order, g);
+            int index = Advance(order, g, gaugeFactor);
             for (int i = 0; i < order.Count; i++)
             {
                 order[i].Gauge = g[i];
@@ -25,13 +26,13 @@ namespace SCoW.Core.Rules
         }
 
         /// <summary>다음 n 명(순서 바용). 게이지 복사본으로 시뮬레이트하므로 상태를 바꾸지 않는다.</summary>
-        public static List<IBattleUnit> Preview(IReadOnlyList<IBattleUnit> order, int n)
+        public static List<IBattleUnit> Preview(IReadOnlyList<IBattleUnit> order, int n, Func<IBattleUnit, float> gaugeFactor = null)
         {
             List<IBattleUnit> result = new List<IBattleUnit>();
             float[] g = Copy(order);
             for (int i = 0; i < n; i++)
             {
-                int index = Advance(order, g);
+                int index = Advance(order, g, gaugeFactor);
                 if (index < 0)
                 {
                     break;
@@ -51,7 +52,7 @@ namespace SCoW.Core.Rules
             return g;
         }
 
-        private static int Advance(IReadOnlyList<IBattleUnit> order, float[] g)
+        private static int Advance(IReadOnlyList<IBattleUnit> order, float[] g, Func<IBattleUnit, float> gaugeFactor)
         {
             for (int tick = 0; tick < MaxTicks; tick++)
             {
@@ -69,7 +70,9 @@ namespace SCoW.Core.Rules
                         g[i] = BattleEngine.GaugeReset;
                         return i;
                     }
-                    g[i] = BattleEngine.StepGauge(g[i], u.Dex, u.Side == Side.Ally);
+                    g[i] = gaugeFactor == null
+                        ? BattleEngine.StepGauge(g[i], u.Dex, u.Side == Side.Ally)
+                        : BattleEngine.StepGauge(g[i], u.Dex, u.Side == Side.Ally, gaugeFactor(u));
                 }
                 if (!any)
                 {

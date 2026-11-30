@@ -50,6 +50,27 @@ namespace SCoW.Core.Rules
         /// <summary>다리 계수. 인덱스 = LimbState(Lost 는 쓰지 않음).</summary>
         public static readonly float[] LegCoef = { 1.0f, 0.95f, 0.85f, 0f };
 
+        /// <summary>무기 손 수(2-3): 0 맨손/무기 없음, 1 한 손(단검·권총·리볼버·던지기), 2 양손(소총·산탄·도끼·배트).</summary>
+        public static int WeaponHands(string weapon)
+        {
+            switch (weapon)
+            {
+                case "Dagger":
+                case "SmallPistol":
+                case "Revolver":
+                case "Rock":
+                case "Molotov":
+                    return 1;
+                case "Rifle":
+                case "Shotgun":
+                case "Axe":
+                case "Bat":
+                    return 2;
+                default:
+                    return 0;
+            }
+        }
+
         // SAN 충격(2-5): (성공, 실패)
         public const int CrippledShockSuccess = 0;
         public const int CrippledShockFail = 5;

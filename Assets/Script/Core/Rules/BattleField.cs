@@ -168,13 +168,13 @@ namespace SCoW.Core.Rules
         public IBattleUnit NextActor()
         {
             FillOrder(_orderBuf);
-            return BattleTimeline.Next(_orderBuf);
+            return BattleTimeline.Next(_orderBuf, GaugeFactorOf);
         }
 
         public List<IBattleUnit> Preview(int n)
         {
             FillOrder(_orderBuf);
-            return BattleTimeline.Preview(_orderBuf, n);
+            return BattleTimeline.Preview(_orderBuf, n, GaugeFactorOf);
         }
 
         // ---------- 대상·위치 규칙 ----------
@@ -190,6 +190,15 @@ namespace SCoW.Core.Rules
             return result;
         }
 
+        /// <summary>
+        /// 행동 제한 훅(신체 손상 등, LimbLoss.md 2-3). 설정돼 있고 false 를 돌려주면 그 행위자의 그 행동은 닿는 칸이 없다(메뉴 비활성·Resolve 거부).
+        /// 기본 null = 제한 없음(출시판과 같다).
+        /// </summary>
+        public Func<IBattleUnit, ActionKind, bool> ActionGate;
+
+        /// <summary>행위자별 게이지 속도 배율 훅. 기본 null = 배율 1.</summary>
+        public Func<IBattleUnit, float> GaugeFactorOf;
+
         private bool IsValidTarget(IBattleUnit actor, ActionKind kind, int rank)
         {
             FillTargets(actor, kind, _targetBuf);
@@ -200,6 +209,10 @@ namespace SCoW.Core.Rules
         {
             result.Clear();
             if (actor == null || !actor.IsActing)
+            {
+                return;
+            }
+            if (ActionGate != null && !ActionGate(actor, kind))
             {
                 return;
             }

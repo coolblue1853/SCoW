@@ -75,22 +75,29 @@ namespace SCoW.Core.Rules
                 case "swordsmanship":
                 case "swordpoint":
                 case "medicine":
+                case "medicinepoint":
                     return SkillGroup.Hand;
                 case "markmenshippoint":
                 case "marksmanship":
                 case "gunshot":
+                case "gunshotpoint":
                     return SkillGroup.Hand | SkillGroup.Eye;
                 case "observation":
+                case "observationpoint":
                     return SkillGroup.Eye;
                 case "evasion":
+                case "evasionpoint":
                 case "dodge":
                 case "swin":
                 case "swim":
                 case "swiming":
+                case "swimingpoint":
                 case "stealth":
+                case "stealthpoint":
                 case "runaway":
                     return SkillGroup.Leg;
                 case "rhetoric":
+                case "rhetoricpoint":
                     return SkillGroup.Tongue;
                 default:
                     return SkillGroup.None;

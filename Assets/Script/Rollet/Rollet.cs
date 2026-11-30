@@ -141,10 +141,12 @@ public class Rollet : MonoBehaviour
             return instance;
         }
     }
-    public void SetRollet(string skill, string point_sting, int point_int, string subject, string Enemy = "")
+    public void SetRollet(string skill, string point_sting, int point_int, string subject, string Enemy = "", int weaponHands = 0)
     {
         AssistChipsView.CloseIfAny();
-        point_int = SkillCheck.ClampTarget(point_int);
+        // 신체 손상 보정(LimbLoss.md 2-2)은 목표치 산출 직후 이 한 곳에서만 더한다. 상한·하한 클램프는 합산 뒤. 끔이면 0, "???" 판정(적 기능)은 대상 아님.
+        int limbMod = skill.StartsWith("???", System.StringComparison.Ordinal) ? 0 : SCoW.Core.State.LimbRuntime.SkillMod(GameRoot.Instance.State, point_sting, weaponHands == 2);
+        point_int = SkillCheck.ClampTarget(point_int + limbMod);
         enemySubject = Enemy;
         SoundManager.Instance.PaperClipPlay();
         DataBaseManager.isRollet = true;

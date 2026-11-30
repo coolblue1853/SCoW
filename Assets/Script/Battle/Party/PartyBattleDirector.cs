@@ -114,6 +114,8 @@ public sealed class PartyBattleDirector : MonoBehaviour
         _manager = manager;
         _onEnd = onEnd;
         _field = new BattleField(roster, enemies, new BattleOptions { ManualLeaderDefense = true });
+        _field.ActionGate = LeaderActionGate;
+        _field.GaugeFactorOf = LeaderGaugeFactor;
         _enemyIndexById.Clear();
         for (int i = 0; i < enemies.Count && i < _enemyIndices.Count; i++)
         {
@@ -232,7 +234,7 @@ public sealed class PartyBattleDirector : MonoBehaviour
             string key = choice == DefenseChoice.Counter ? PartyBattleRules.AttackSkillKey(leader, false) : CounterKeys.evasionPoint;
             SuccessLevel level = SuccessLevel.Failure;
             yield return RollLeader(choice == DefenseChoice.Counter ? "Fabian : Counter" : "Fabian : Dodge", key, leader.GetSkill(key),
-                Condition.Nomal, l => level = l);
+                Condition.Nomal, l => level = l, choice == DefenseChoice.Counter ? LeaderWeaponHands(leader, ActionKind.Melee) : 0);
             _events.Clear();
             _field.ResolveResponse(choice, level, UnityRng.Instance, _events);
             yield return _player.Play(_events);
@@ -271,8 +273,10 @@ public sealed class PartyBattleDirector : MonoBehaviour
                 SuccessLevel level = SuccessLevel.Failure;
                 string key = SkillKeyOf(actor, opt.Kind);
                 Condition cond = opt.Kind == ActionKind.Melee || opt.Kind == ActionKind.Ranged ? _field.PreviewAttack(actor, opt.Kind, rank).Condition : Condition.Nomal;
-                yield return RollLeader("Fabian : " + opt.Label, key, opt.Kind == ActionKind.Run ? actor.Dex / Mathf.Max(1, _field.CountOn(Side.Enemy)) : actor.GetSkill(key),
-                    cond, l => level = l);
+                int target = opt.Kind == ActionKind.Run
+                    ? LimbRuntime.FleeTarget(GameRoot.Instance.State, actor.Dex / Mathf.Max(1, _field.CountOn(Side.Enemy)))
+                    : actor.GetSkill(key);
+                yield return RollLeader("Fabian : " + opt.Label, key, target, cond, l => level = l, LeaderWeaponHands(actor, opt.Kind));
                 pre = level;
                 if (opt.Kind == ActionKind.Ranged)
                 {
@@ -314,6 +318,33 @@ public sealed class PartyBattleDirector : MonoBehaviour
         }
     }
 
+    // ---------- 신체 손상(LimbLoss.md 2-3): 파비안만 적용. 모드 끔이면 전부 통과 ----------
+
+    private static int LeaderWeaponHands(PartyMember m, ActionKind kind)
+    {
+        if (kind == ActionKind.Ranged)
+        {
+            return LimbDefs.WeaponHands(PartyBattleRules.FindWeapon(m, true));
+        }
+        return kind == ActionKind.Melee ? LimbDefs.WeaponHands(PartyBattleRules.FindWeapon(m, false)) : 0;
+    }
+
+    private static bool LeaderActionGate(IBattleUnit actor, ActionKind kind)
+    {
+        PartyMember m = actor as PartyMember;
+        if (m == null || !m.IsLeader)
+        {
+            return true;
+        }
+        return LimbRuntime.CanUse(GameRoot.Instance.State, kind, LeaderWeaponHands(m, kind));
+    }
+
+    private static float LeaderGaugeFactor(IBattleUnit unit)
+    {
+        PartyMember m = unit as PartyMember;
+        return m != null && m.IsLeader ? LimbRuntime.GaugeFactor(GameRoot.Instance.State) : 1f;
+    }
+
     private List<ActionOption> BuildOptions(PartyMember a)
     {
         List<ActionOption> list = new List<ActionOption>();
@@ -335,13 +366,14 @@ public sealed class PartyBattleDirector : MonoBehaviour
 
     private void Add(List<ActionOption> list, PartyMember a, ActionKind kind, string label, string tip, bool noTarget)
     {
-        list.Add(new ActionOption { Label = label, Tip = tip, Kind = kind, NoTarget = noTarget, Enabled = _field.ValidTargets(a, kind).Count > 0 });
+        bool blocked = !LeaderActionGate(a, kind);
+        list.Add(new ActionOption { Label = label, Tip = blocked ? "Your injuries prevent this." : tip, Kind = kind, NoTarget = noTarget, Enabled = !blocked && _field.ValidTargets(a, kind).Count > 0 });
     }
 
     // ---------- 룰렛 ----------
 
     /// <summary>파비안 판정은 기존 룰렛 한 번. 보너스·페널티 컨디션은 룰렛이 읽는 DataBaseManager.condition 을 잠깐 바꿔 반영한다.</summary>
-    private IEnumerator RollLeader(string label, string pointName, int point, Condition condition, Action<SuccessLevel> result)
+    private IEnumerator RollLeader(string label, string pointName, int point, Condition condition, Action<SuccessLevel> result, int weaponHands = 0)
     {
         string keep = DataBaseManager.condition;
         if (condition == Condition.Best || condition == Condition.Worst)
@@ -356,7 +388,7 @@ public sealed class PartyBattleDirector : MonoBehaviour
             // 룰렛을 취소(Esc)로 닫으면 EndRollet 이 오지 않으므로 같은 판정을 다시 연다.
             while (!_rollDone)
             {
-                Rollet.Instance.SetRollet(label, pointName, point, "PT_Fabian");
+                Rollet.Instance.SetRollet(label, pointName, point, "PT_Fabian", "", weaponHands);
                 yield return new WaitUntil(() => _rollDone || !DataBaseManager.isRollet);
             }
         }

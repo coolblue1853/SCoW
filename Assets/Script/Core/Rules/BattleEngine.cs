@@ -76,6 +76,16 @@ namespace SCoW.Core.Rules
             return y + ((1 + (dex / 100)) * (isPlayer ? PlayerGaugeSpeed : EnemyGaugeSpeed));
         }
 
+        /// <summary>신체 손상 게이지 배율(LimbLoss.md 2-3). 배율 1 이면 위 StepGauge 와 같은 값(부동소수 동일)이다.</summary>
+        public static float StepGauge(float y, float dex, bool isPlayer, float factor)
+        {
+            if (factor == 1f)
+            {
+                return StepGauge(y, dex, isPlayer);
+            }
+            return y + ((1 + (dex / 100)) * (isPlayer ? PlayerGaugeSpeed : EnemyGaugeSpeed) * factor);
+        }
+
         /// <summary>
         /// 적 행동 선택. 손재주 슬롯은 난수 없이 손재주. 그 외에는 def.Intent 가중치 합이 0 이면 난수 없이 일반 공격,
         /// 아니면 Range(0, 합) 한 번으로 이성 -> 독 -> 일반 구간을 고른다(심해인 1:1:2 = 옛 Range(0,4)).

@@ -352,7 +352,7 @@ public class BattleManager : MonoBehaviour
                 fDestroyTime = fDestroyTime * 0.98f;
                 if (playerTrunSymbol.activeSelf == true)
                 {
-                    SymbolUp(playerTrunSymbol, DataBaseManager.dex, true, -1);
+                    SymbolUp(playerTrunSymbol, DataBaseManager.dex, true, -1, SCoW.Core.State.LimbRuntime.GaugeFactor(GameRoot.Instance.State));
                 }
                 bool inSewer = DataBaseManager.nowPlace == "InSewer";
                 for (int i = 0; i < _enemySymbols.Length; i++)
@@ -373,13 +373,13 @@ public class BattleManager : MonoBehaviour
     {
         battleState = BattlePhase.SetTurn;
     }
-    public void SymbolUp(GameObject symbol, float dex, bool isPlayer, int enemyIndex)
+    public void SymbolUp(GameObject symbol, float dex, bool isPlayer, int enemyIndex, float gaugeFactor = 1f)
     {
         if (battleState == BattlePhase.SetTurn)
         {
             if (!BattleEngine.IsGaugeFull(symbol.transform.localPosition.y))
             {
-                symbol.transform.localPosition = new Vector2(symbol.transform.localPosition.x, BattleEngine.StepGauge(symbol.transform.localPosition.y, dex, isPlayer));
+                symbol.transform.localPosition = new Vector2(symbol.transform.localPosition.x, BattleEngine.StepGauge(symbol.transform.localPosition.y, dex, isPlayer, gaugeFactor));
             }
             else
             {
@@ -423,6 +423,7 @@ public class BattleManager : MonoBehaviour
     void PlayerSetAction()
     {
         roundGameObject.SetActive(false);
+        LimbMenuGate.RefreshActions(this);
         playerActionUi.SetActive(true);
     }
     public void PlayerBackAction()
@@ -431,6 +432,7 @@ public class BattleManager : MonoBehaviour
         enemySelectUI.SetActive(false);
         playerAttackUi.SetActive(false);
         battleState = BattlePhase.PlayerChoice;
+        LimbMenuGate.RefreshActions(this);
         playerActionUi.SetActive(true);
     }
     public void PlayerSetAttack()
@@ -445,6 +447,7 @@ public class BattleManager : MonoBehaviour
         SoundManager.Instance.ClickSoundPlay();
         playerAttackUi.SetActive(false);
         playerAction = "PlayerSwords";
+        LimbMenuGate.RefreshWeapons(playerSwordsUi, ActionKind.Melee);
         playerSwordsUi.SetActive(true);
     }
     public void PlayerBackSwords()
@@ -461,6 +464,7 @@ public class BattleManager : MonoBehaviour
         SoundManager.Instance.ClickSoundPlay();
         playerAttackUi.SetActive(false);
         playerAction = "PlayerMarkmen";
+        LimbMenuGate.RefreshWeapons(playerMarkmenUi, ActionKind.Ranged);
         playerMarkmenUi.SetActive(true);
     }
     public void PlayerBackMarkmenship()
@@ -477,6 +481,7 @@ public class BattleManager : MonoBehaviour
         SoundManager.Instance.ClickSoundPlay();
         playerAttackUi.SetActive(false);
         playerAction = "PlayerDeftness";
+        LimbMenuGate.RefreshWeapons(playerDeftnessUi, ActionKind.Throw);
         playerDeftnessUi.SetActive(true);
     }
     public void PlayerBackDeftness()
@@ -642,6 +647,10 @@ public class BattleManager : MonoBehaviour
     public void RunAway()
     {
         Debug.Log("Check");
+        if (!SCoW.Core.State.LimbRuntime.CanUse(GameRoot.Instance.State, ActionKind.Run, 0))
+        {
+            return; // 신체 손상: 다리 결손(모드 B·C)이면 도주 불가(메뉴도 회색이다)
+        }
         SoundManager.Instance.ClickSoundPlay();
         enemyCount = 0;
         runAwayObject.SetActive(true);
@@ -657,7 +666,7 @@ public class BattleManager : MonoBehaviour
     public void RunYes()
     {
         SoundManager.Instance.ClickSoundPlay();
-        BattleRollet.Instance.SetBattleRollet("Fabian : Runaway", "DEX / " + enemyCount, DataBaseManager.dex / enemyCount, "RunAway", "DeepOneHybrid", "??? : Hold", "Dex", _enemies[RunAwayOpponentSlot()].Dex);
+        BattleRollet.Instance.SetBattleRollet("Fabian : Runaway", "DEX / " + enemyCount, SCoW.Core.State.LimbRuntime.FleeTarget(GameRoot.Instance.State, DataBaseManager.dex / enemyCount), "RunAway", "DeepOneHybrid", "??? : Hold", "Dex", _enemies[RunAwayOpponentSlot()].Dex);
         runAwayObject.SetActive(false);
     }
     // 도망 판정 상대 Dex 슬롯: 출시판은 혼혈1 고정(프로필 RunAwayOpponent). 규칙 변경 여부는 OpenQuestions 참고.
@@ -1596,17 +1605,17 @@ public class BattleManager : MonoBehaviour
                 if (DataBaseManager.battleWeapon == "Dagger")
                 {
                     battleState = BattlePhase.Rollet;
-                    BattleRollet.Instance.SetBattleRollet("Fabian : Stab", "swordPoint", DataBaseManager.swordPoint, "SS_attack_Counter", kind, "??? : CounterAttack", "CounterAttack", target.MartialArts);
+                    BattleRollet.Instance.SetBattleRollet("Fabian : Stab", "swordPoint", DataBaseManager.swordPoint, "SS_attack_Counter", kind, "??? : CounterAttack", "CounterAttack", target.MartialArts, LimbDefs.WeaponHands(DataBaseManager.battleWeapon));
                 }
                 if (DataBaseManager.battleWeapon == "Bat")
                 {
                     battleState = BattlePhase.Rollet;
-                    BattleRollet.Instance.SetBattleRollet("Fabian : Strike", "swordPoint", DataBaseManager.swordPoint, "SS_attack_Counter", kind, "??? : CounterAttack", "CounterAttack", target.MartialArts);
+                    BattleRollet.Instance.SetBattleRollet("Fabian : Strike", "swordPoint", DataBaseManager.swordPoint, "SS_attack_Counter", kind, "??? : CounterAttack", "CounterAttack", target.MartialArts, LimbDefs.WeaponHands(DataBaseManager.battleWeapon));
                 }
                 if (DataBaseManager.battleWeapon == "Axe")
                 {
                     battleState = BattlePhase.Rollet;
-                    BattleRollet.Instance.SetBattleRollet("Fabian : Strike", "swordPoint", DataBaseManager.swordPoint, "SS_attack_Counter", kind, "??? : CounterAttack", "CounterAttack", target.MartialArts);
+                    BattleRollet.Instance.SetBattleRollet("Fabian : Strike", "swordPoint", DataBaseManager.swordPoint, "SS_attack_Counter", kind, "??? : CounterAttack", "CounterAttack", target.MartialArts, LimbDefs.WeaponHands(DataBaseManager.battleWeapon));
                 }
             }
             if (playerAction == "PlayerMarkmen")
@@ -1615,22 +1624,22 @@ public class BattleManager : MonoBehaviour
                 if (DataBaseManager.battleWeapon == "SmallPistol")
                 {
                     battleState = BattlePhase.Rollet;
-                    Rollet.Instance.SetRollet("Fabian : Shot", "MarkmenshipPoint", DataBaseManager.gunShotPoint, "MS_attack", kind);
+                    Rollet.Instance.SetRollet("Fabian : Shot", "MarkmenshipPoint", DataBaseManager.gunShotPoint, "MS_attack", kind, LimbDefs.WeaponHands(DataBaseManager.battleWeapon));
                 }
                 if (DataBaseManager.battleWeapon == "Rifle")
                 {
                     battleState = BattlePhase.Rollet;
-                    Rollet.Instance.SetRollet("Fabian : Shot", "MarkmenshipPoint", DataBaseManager.gunShotPoint, "MS_attack", kind);
+                    Rollet.Instance.SetRollet("Fabian : Shot", "MarkmenshipPoint", DataBaseManager.gunShotPoint, "MS_attack", kind, LimbDefs.WeaponHands(DataBaseManager.battleWeapon));
                 }
                 if (DataBaseManager.battleWeapon == "Revolver")
                 {
                     battleState = BattlePhase.Rollet;
-                    Rollet.Instance.SetRollet("Fabian : Shot", "MarkmenshipPoint", DataBaseManager.gunShotPoint, "MS_attack", kind);
+                    Rollet.Instance.SetRollet("Fabian : Shot", "MarkmenshipPoint", DataBaseManager.gunShotPoint, "MS_attack", kind, LimbDefs.WeaponHands(DataBaseManager.battleWeapon));
                 }
                 if (DataBaseManager.battleWeapon == "Shotgun")
                 {
                     battleState = BattlePhase.Rollet;
-                    Rollet.Instance.SetRollet("Fabian : Shot", "MarkmenshipPoint", DataBaseManager.gunShotPoint, "MS_attack", kind);
+                    Rollet.Instance.SetRollet("Fabian : Shot", "MarkmenshipPoint", DataBaseManager.gunShotPoint, "MS_attack", kind, LimbDefs.WeaponHands(DataBaseManager.battleWeapon));
                 }
             }
             if (playerAction == "PlayerDeftness")
@@ -1639,12 +1648,12 @@ public class BattleManager : MonoBehaviour
                 if (DataBaseManager.battleWeapon == "Rock")
                 {
                     battleState = BattlePhase.Rollet;
-                    Rollet.Instance.SetRollet("Fabian : Throw", "DeftnessPoint", DataBaseManager.deftnessPoint, "Deftness_attack", kind);
+                    Rollet.Instance.SetRollet("Fabian : Throw", "DeftnessPoint", DataBaseManager.deftnessPoint, "Deftness_attack", kind, LimbDefs.WeaponHands(DataBaseManager.battleWeapon));
                 }
                 if (DataBaseManager.battleWeapon == "Molotov")
                 {
                     battleState = BattlePhase.Rollet;
-                    Rollet.Instance.SetRollet("Fabian : Throw", "DeftnessPoint", DataBaseManager.deftnessPoint, "Deftness_attack", kind);
+                    Rollet.Instance.SetRollet("Fabian : Throw", "DeftnessPoint", DataBaseManager.deftnessPoint, "Deftness_attack", kind, LimbDefs.WeaponHands(DataBaseManager.battleWeapon));
                 }
 
             }

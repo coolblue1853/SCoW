@@ -1,0 +1,68 @@
+using SCoW.Core.Rules;
+
+namespace SCoW.Core.State
+{
+    /// <summary>
+    /// 신체 손상 엔진(LimbRules)을 게임 상태에 연결하는 단일 어댑터(LimbLoss.md 6절 연결점).
+    /// 모드가 끔(구세이브 기본)이면 모든 질의가 "손상 없음" 값(보정 0, 행동 가능, 배율 1)을 즉시 돌려줘 출시판과 같다.
+    /// 호출처는 이 클래스만 거치고 LimbSet 을 직접 만지지 않는다. 파비안(주인공) 전용이다(동료는 L7).
+    /// </summary>
+    public static class LimbRuntime
+    {
+        public static bool IsOn(GameState s)
+        {
+            return s != null && LimbStore.GetMode(s) != LimbMode.Off;
+        }
+
+        /// <summary>목표치에 더할 정수 보정(2-2). 끔이면 0.</summary>
+        public static int SkillMod(GameState s, string skillId, bool twoHanded)
+        {
+            if (!IsOn(s))
+            {
+                return 0;
+            }
+            return LimbRules.SkillMod(LimbStore.Load(s), skillId, twoHanded);
+        }
+
+        /// <summary>행동 가능 여부(2-3). 끔이면 항상 true. weaponHands: 0 맨손, 1 한 손, 2 양손.</summary>
+        public static bool CanUse(GameState s, ActionKind kind, int weaponHands)
+        {
+            if (!IsOn(s))
+            {
+                return true;
+            }
+            return LimbRules.CanUse(LimbStore.Load(s), kind, weaponHands);
+        }
+
+        /// <summary>월드 이동 속도 배율(2-3). 끔이면 1.</summary>
+        public static float SpeedFactor(GameState s)
+        {
+            if (!IsOn(s))
+            {
+                return 1f;
+            }
+            return LimbRules.SpeedFactor(LimbStore.Load(s));
+        }
+
+        /// <summary>전투 게이지 속도 배율(감소분의 절반). 끔이면 1.</summary>
+        public static float GaugeFactor(GameState s)
+        {
+            if (!IsOn(s))
+            {
+                return 1f;
+            }
+            return LimbRules.GaugeFactor(LimbStore.Load(s));
+        }
+
+        /// <summary>도주 판정 목표치. 이동 모드 A·W 는 DEX x SpeedFactor(2-3). 끔이면 그대로. 소수점은 버린다.</summary>
+        public static int FleeTarget(GameState s, int target)
+        {
+            if (!IsOn(s))
+            {
+                return target;
+            }
+            float f = LimbRules.SpeedFactor(LimbStore.Load(s));
+            return (int)(target * f);
+        }
+    }
+}
