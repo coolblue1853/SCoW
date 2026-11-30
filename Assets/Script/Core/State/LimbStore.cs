@@ -14,6 +14,25 @@ namespace SCoW.Core.State
         /// <summary>키에 쓰는 부위 이름(LimbPart 순서 고정).</summary>
         public static string PartName(LimbPart p) { return PartNames[(int)p]; }
 
+        /// <summary>키에 쓰는 부위 이름(대소문자 무시)을 LimbPart 로. 모르는 이름은 false(이벤트 효과 파서가 쓴다).</summary>
+        public static bool TryParsePart(string name, out LimbPart part)
+        {
+            part = LimbPart.HandR;
+            if (string.IsNullOrEmpty(name))
+            {
+                return false;
+            }
+            for (int i = 0; i < PartNames.Length; i++)
+            {
+                if (string.Equals(PartNames[i], name, System.StringComparison.OrdinalIgnoreCase))
+                {
+                    part = (LimbPart)i;
+                    return true;
+                }
+            }
+            return false;
+        }
+
         public static string Part(LimbPart p) { return "limb." + PartNames[(int)p]; }
         public static string Since(LimbPart p) { return "limb." + PartNames[(int)p] + ".since"; }
         public static string Perm(LimbPart p) { return "limb." + PartNames[(int)p] + ".perm"; }

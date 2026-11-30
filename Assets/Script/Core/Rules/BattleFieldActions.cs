@@ -297,11 +297,18 @@ namespace SCoW.Core.Rules
                 }
             }
             int dmg = e.State.Def.AttackDamage.Roll(rng);
-            bool canRoll = Limb != null && Limb.Active && t.IsLeader && (t.Status == UnitStatus.Ready || t.Status == UnitStatus.Broken);
+            bool canRoll = Limb != null && Limb.Active && (t.IsLeader || Limb.Companions.ContainsKey(t.Id)) && (t.Status == UnitStatus.Ready || t.Status == UnitStatus.Broken);
             DealDamage(t, dmg, e.Id, rng, ev, BattleEventKind.Hit, BattleDetail.None, el, pl);
             if (canRoll && t.Status != UnitStatus.Fallen)
             {
-                LimbHitOnLeader(e, t, dmg, el == (int)SuccessLevel.CriticalSuccess, rng, ev);
+                if (t.IsLeader)
+                {
+                    LimbHitOnLeader(e, t, dmg, el == (int)SuccessLevel.CriticalSuccess, rng, ev);
+                }
+                else
+                {
+                    LimbHitOnCompanion(e, t, dmg, el == (int)SuccessLevel.CriticalSuccess, rng, ev);
+                }
             }
         }
 
@@ -330,6 +337,17 @@ namespace SCoW.Core.Rules
                 return;
             }
             LoseSan(t, loss, rng, ev, true, e.Id);
+        }
+
+        /// <summary>동료 피격 뒤 부위 굴림(2-7): Limb 이벤트 1건만(SAN 충격 없음, 절단 없음).</summary>
+        private void LimbHitOnCompanion(EnemyUnit e, PartyMember t, int dmg, bool critical, IRng rng, List<BattleEvent> ev)
+        {
+            EnemyDef def = e.State.Def;
+            LimbOutcome o = Limb.ResolveCompanion(t.Id, dmg, t.MaxHp, critical, LimbDefs.WeightsFor(def.LimbAttack, def.LimbWeights), rng);
+            if (o.Kind == LimbOutcome.Result.Hit)
+            {
+                ev.Add(Make(BattleEventKind.Limb, e.Id, t, BattleEvent.LimbValue(o.Hit.Part, o.Hit.Before, o.Hit.After), BattleDetail.Limb));
+            }
         }
 
         private int NeighborPenalty(PartyMember m)

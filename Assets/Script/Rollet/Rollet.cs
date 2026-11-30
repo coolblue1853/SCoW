@@ -221,6 +221,25 @@ public class Rollet : MonoBehaviour
         OpenAssist(subject);
         Invoke("WaitOneSec", 0.1f);
     }
+    /// <summary>
+    /// 광기 단계 3 발현 직후(LimbLoss.md 1-2 광기 자해): 신체 손상이 켜져 있으면 낮은 확률로 HP -5 와 함께 팔·다리 하나가 Hurt.
+    /// 끔이면 난수도 쓰지 않는다. 부위 토스트는 LimbToast 가 상태 변화를 보고 띄운다.
+    /// </summary>
+    private void TrySelfHarmOnMadness()
+    {
+        LimbHit hit;
+        if (!LimbRuntime.TrySelfHarm(GameRoot.Instance.State, UnityRng.Instance, out hit))
+        {
+            return;
+        }
+        int hp = Mathf.Min(LimbRules.SelfHarmHp, Mathf.Max(0, DataBaseManager.nowHP - 1)); // 자해로는 죽지 않는다
+        if (hp > 0)
+        {
+            DataBaseManager.nowHP -= hp;
+            BillowUIManager.Instance.HpDown(hp);
+        }
+    }
+
     // 성공 확률은 Core SkillCheck 가 Evaluate 로 센 값 하나만 쓴다(표시·구간 문구 모두). 도움·대신을 고르면 다시 센다.
     private void RefreshExpect()
     {
@@ -930,6 +949,7 @@ public class Rollet : MonoBehaviour
                         SIS_UIManager.Instance.HomicidalImpulseOpen();
                         break;
                 }
+                TrySelfHarmOnMadness();
             }
         }
         else if (sanRolletText.text == "Deconditioning")

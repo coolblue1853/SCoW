@@ -119,6 +119,7 @@ public sealed class PartyBattleDirector : MonoBehaviour
         _field.GaugeFactorOf = LeaderGaugeFactor;
         _limb = LimbRuntime.BeginBattle(GameRoot.Instance.State); // 끔이면 null(난수 없음)
         _field.Limb = _limb;
+        LimbRuntime.AttachCompanions(GameRoot.Instance.State, _limb, CompanionIds(roster));
         LimbToast.SetBattle(true); // 전투 중에는 신체 손상 토스트를 미룬다
         _enemyIndexById.Clear();
         for (int i = 0; i < enemies.Count && i < _enemyIndices.Count; i++)
@@ -403,6 +404,20 @@ public sealed class PartyBattleDirector : MonoBehaviour
             _view.SetInputBlocked(false);
         }
         result(_rollLevel);
+    }
+
+    /// <summary>파비안을 뺀 동료 id(신체 손상 동료 LimbSet 을 붙일 대상).</summary>
+    private static List<string> CompanionIds(List<PartyMember> roster)
+    {
+        List<string> ids = new List<string>();
+        for (int i = 0; i < roster.Count; i++)
+        {
+            if (!roster[i].IsLeader)
+            {
+                ids.Add(roster[i].Id);
+            }
+        }
+        return ids;
     }
 
     // ---------- 종료 ----------

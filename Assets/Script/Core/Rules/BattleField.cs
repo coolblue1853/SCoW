@@ -470,7 +470,19 @@ namespace SCoW.Core.Rules
             for (int i = 0; i < _roster.Count; i++)
             {
                 SettleMember(_roster[i], outcome, events);
+                SettleCompanionLimb(_roster[i], outcome, events);
             }
+        }
+
+        /// <summary>동료 팔·다리가 Crippled 인 채 살아남아 서 있으면 전투 후 Recovering(LimbLoss.md 2-7, 패배·사망 제외). 끔이면 Companions 가 비어 해당 없음.</summary>
+        private void SettleCompanionLimb(PartyMember m, BattleOutcome outcome, List<BattleEvent> events)
+        {
+            if (Limb == null || m.IsLeader || m.Dead || outcome == BattleOutcome.Loss || m.Status != UnitStatus.Ready || !Limb.CompanionNeedsRecovery(m.Id))
+            {
+                return;
+            }
+            m.Status = UnitStatus.Recovering;
+            events.Add(Make(BattleEventKind.Recovering, m.Id, m, 0, BattleDetail.Limb));
         }
 
         private static void SettleMember(PartyMember m, BattleOutcome outcome, List<BattleEvent> events)

@@ -119,6 +119,7 @@ namespace SCoW.Core.State
         {
             if (from == UnitStatus.Recovering)
             {
+                LimbRuntime.RecoverCompanion(s, def.Id);
                 PartyState.SetHp(s, def, Math.Max(PartyState.GetHp(s, def.Id), def.MaxHp / RecoveringReturnHpDivisor));
             }
             else

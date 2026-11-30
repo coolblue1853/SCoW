@@ -86,6 +86,22 @@ namespace SCoW.Core.Story
         }
     }
 
+    /// <summary>
+    /// 신체 손상 이벤트 효과(limb.step:부위,n). 지정 부위를 n 단계 올린다(LimbLoss.md 1-2). 필수 진행 장면에는 쓰지 않는다.
+    /// GameStateAccess 로 감싼 실제 상태에서만 동작하고, 끔 모드·다른 상태 구현에서는 아무것도 하지 않는다.
+    /// </summary>
+    public sealed class LimbStep : Effect
+    {
+        public readonly LimbPart Part;
+        public readonly int Steps;
+        public LimbStep(LimbPart part, int steps) { Part = part; Steps = steps; }
+        public override void Apply(IStateWriter w, IStateReader r, IStoryHost host)
+        {
+            GameStateAccess access = w as GameStateAccess;
+            if (access != null) { LimbRuntime.StepPart(access.State, Part, Steps); }
+        }
+    }
+
     public static class EffectRunner
     {
         public static void ApplyAll(Effect[] effects, IStateWriter w, IStateReader r, IStoryHost host)
@@ -100,7 +116,7 @@ namespace SCoW.Core.Story
 
     /// <summary>
     /// 효과 DSL. ';' 로 여러 개 구분. set:flag, clear:flag, add:counter,정수, setc:counter,정수,
-    /// join:동료id, goto:node, battle:id, check:skill,difficulty,okNode,failNode. 빈 문자열은 효과 없음.
+    /// join:동료id, goto:node, battle:id, check:skill,difficulty,okNode,failNode, limb.step:부위,정수(1~3). 빈 문자열은 효과 없음.
     /// </summary>
     public static class EffectParser
     {
@@ -156,6 +172,13 @@ namespace SCoW.Core.Story
                 case "join":
                     if (a.Length != 1 || CompanionDefs.Get(a[0]) == null) { return "join 인자는 동료 id(albert, maeve)"; }
                     list.Add(new JoinParty(a[0]));
+                    return null;
+                case "limb.step":
+                    if (a.Length != 2 || !LimbKeys.TryParsePart(a[0], out LimbPart lp) || !TryInt(a[1], out n) || n < 1 || n > 3)
+                    {
+                        return "limb.step:부위(handr..tongue),1~3 형식";
+                    }
+                    list.Add(new LimbStep(lp, n));
                     return null;
                 case "goto":
                     if (a.Length != 1 || a[0].Length == 0) { return "goto 인자 1개 필요"; }

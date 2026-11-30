@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace SCoW.Core.Rules
 {
     /// <summary>적 공격의 종류별 부위 가중치 덮어쓰기(LimbLoss.md 1-2). Normal 은 EnemyDef.LimbWeights.</summary>
@@ -45,6 +47,9 @@ namespace SCoW.Core.Rules
 
         public bool Bleeding;
         public bool StaggerPending;
+
+        /// <summary>동료(손·팔·다리만, 절단 없음) 부위 상태. 키 = 동료 id. 전투 종료 때 어댑터가 저장한다.</summary>
+        public readonly Dictionary<string, LimbSet> Companions = new Dictionary<string, LimbSet>();
 
         public LimbBattle(LimbMode mode, LimbSet set, int timeCount)
         {
@@ -94,6 +99,39 @@ namespace SCoW.Core.Rules
             }
             Seen[(int)part] = true;
             return new LimbOutcome(LimbOutcome.Result.Hit, hit, onSuccess, onFail);
+        }
+
+        /// <summary>
+        /// 동료 피격 부위 굴림(LimbLoss.md 2-7). 파비안과 달리 눈·혀 가중치 0, Lost 불가(Crippled 상한), SAN 충격·출혈·순화 행동 불가 없음.
+        /// 끔·동료 아님·피해 0·중상 아님(대성공도 아님)이면 난수를 쓰지 않고 None. 재굴림이 모두 막히면 None.
+        /// </summary>
+        public LimbOutcome ResolveCompanion(string id, int damage, int maxHp, bool enemyCritical, int[] weights, IRng rng)
+        {
+            LimbSet set;
+            if (Mode == LimbMode.Off || !Companions.TryGetValue(id, out set) || !LimbRules.ShouldRoll(Mode, damage, maxHp, enemyCritical))
+            {
+                return default;
+            }
+            bool major = damage >= LimbRules.MajorThreshold(maxHp);
+            LimbState cap = major ? LimbState.Crippled : LimbState.Hurt;
+            if (!LimbRules.TryPickPart(set, weights, Mode, rng, out LimbPart part, out _, cap))
+            {
+                return default;
+            }
+            LimbHit hit = LimbRules.Apply(set, part, 1, Mode, TimeCount, cap);
+            return hit.Cancelled ? default : new LimbOutcome(LimbOutcome.Result.Hit, hit, 0, 0);
+        }
+
+        /// <summary>팔·다리가 Crippled 인 동료인가(전투 후 Recovering 조건, LimbLoss.md 2-7).</summary>
+        public bool CompanionNeedsRecovery(string id)
+        {
+            LimbSet set;
+            if (!Companions.TryGetValue(id, out set))
+            {
+                return false;
+            }
+            return set.Get(LimbPart.ArmR) >= LimbState.Crippled || set.Get(LimbPart.ArmL) >= LimbState.Crippled
+                || set.Get(LimbPart.LegR) >= LimbState.Crippled || set.Get(LimbPart.LegL) >= LimbState.Crippled;
         }
 
         /// <summary>순화 모드 1턴 행동 불가를 소비한다(자기 차례 시작). 걸려 있었으면 true.</summary>

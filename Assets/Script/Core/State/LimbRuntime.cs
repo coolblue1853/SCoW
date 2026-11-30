@@ -63,6 +63,10 @@ namespace SCoW.Core.State
                 return;
             }
             lb.EndBattle();
+            foreach (System.Collections.Generic.KeyValuePair<string, LimbSet> c in lb.Companions)
+            {
+                LimbStore.SaveParty(s, c.Key, c.Value);
+            }
             LimbStore.Save(s, lb.Set);
             LimbStore.SaveSeen(s, lb.Seen);
         }
@@ -116,6 +120,102 @@ namespace SCoW.Core.State
             }
             float f = LimbRules.SpeedFactor(LimbStore.Load(s));
             return (int)(target * f);
+        }
+
+        // ---- L7: 함정·이벤트·광기 자해·동료 ----
+
+        /// <summary>이벤트 효과 limb.step: 부위를 steps 단계 올리고 저장한다. 끔이면 아무것도 안 한다. 바뀌었으면 true.</summary>
+        public static bool StepPart(GameState s, LimbPart part, int steps)
+        {
+            if (!IsOn(s))
+            {
+                return false;
+            }
+            LimbSet before = LimbStore.Load(s);
+            LimbSet after = before.Clone();
+            LimbHit hit = LimbRules.ApplyStep(after, part, steps, LimbStore.GetMode(s), s.GetCounter(CounterKeys.timeCount));
+            return !hit.Cancelled && Commit(s, before, after);
+        }
+
+        /// <summary>
+        /// 함정 발동: 회피(avoided)에 실패하면 지정 부위 +Steps 단계를 저장하고 그 결과를 돌려준다(끔·회피면 Cancelled, 아무것도 안 씀).
+        /// 회피 판정(룰렛)은 호출 쪽이 돌린다. 하수도에 위험 지점이 생기면 이 한 줄로 연결한다.
+        /// </summary>
+        public static LimbHit TriggerTrap(GameState s, LimbTrap trap, bool avoided)
+        {
+            if (!IsOn(s))
+            {
+                return LimbRules.CancelledHit(new LimbSet(), trap.Part, 0);
+            }
+            LimbSet before = LimbStore.Load(s);
+            LimbSet after = before.Clone();
+            LimbHit hit = LimbRules.ApplyTrap(after, trap, avoided, LimbStore.GetMode(s), s.GetCounter(CounterKeys.timeCount));
+            if (!hit.Cancelled)
+            {
+                Commit(s, before, after);
+            }
+            return hit;
+        }
+
+        /// <summary>
+        /// 광기 단계 3 발현 때 호출(Rollet). 끔이면 난수 없이 false. 확률에 걸리면 true(호출 쪽이 HP -SelfHarmHp 를 깎는다)이고,
+        /// 팔·다리 하나가 Hurt 가 됐으면 hit 에 담긴다(Cancelled 가 아님). 절단·불구는 없다.
+        /// </summary>
+        public static bool TrySelfHarm(GameState s, IRng rng, out LimbHit hit)
+        {
+            hit = default(LimbHit);
+            if (!IsOn(s))
+            {
+                return false;
+            }
+            LimbSet before = LimbStore.Load(s);
+            LimbSet after = before.Clone();
+            hit = LimbRules.SelfHarm(after, LimbStore.GetMode(s), s.GetCounter(CounterKeys.timeCount), rng, out bool triggered);
+            if (!hit.Cancelled)
+            {
+                Commit(s, before, after);
+            }
+            return triggered;
+        }
+
+        /// <summary>
+        /// 파티 전투 시작 때 동료 LimbSet 을 붙인다(끔이면 lb 가 null 이라 아무것도 안 함). 동료 id 목록은 파비안 제외.
+        /// 저장된 값은 LoadParty 가 Lost 를 Crippled 로 보정한다.
+        /// </summary>
+        public static void AttachCompanions(GameState s, LimbBattle lb, System.Collections.Generic.IEnumerable<string> ids)
+        {
+            if (s == null || lb == null)
+            {
+                return;
+            }
+            foreach (string id in ids)
+            {
+                lb.Companions[id] = LimbStore.LoadParty(s, id);
+            }
+        }
+
+        /// <summary>Recovering 복귀 때 동료의 Crippled 부위를 Hurt 로 낮춘다(휴식으로 회복, Q-LIMB-25). 끔이면 키를 건드리지 않는다.</summary>
+        public static void RecoverCompanion(GameState s, string id)
+        {
+            if (!IsOn(s))
+            {
+                return;
+            }
+            LimbSet set = LimbStore.LoadParty(s, id);
+            bool changed = false;
+            for (int i = 0; i < LimbDefs.PartCount; i++)
+            {
+                LimbPart p = (LimbPart)i;
+                if (set.Get(p) == LimbState.Crippled)
+                {
+                    set.Set(p, LimbState.Hurt, 0);
+                    changed = true;
+                }
+            }
+            if (changed)
+            {
+                LimbStore.SaveParty(s, id, set);
+            }
         }
 
         // ---- L5: 시간 경과·응급처치·병원 ----

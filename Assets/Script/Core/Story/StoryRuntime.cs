@@ -29,6 +29,9 @@ namespace SCoW.Core.Story
     {
         private readonly SCoW.Core.State.GameState _s;
 
+        /// <summary>감싼 GameState(신체 손상 같은 어댑터가 GameState 를 직접 필요로 하는 효과가 쓴다).</summary>
+        public SCoW.Core.State.GameState State { get { return _s; } }
+
         public GameStateAccess(SCoW.Core.State.GameState s)
         {
             _s = s;
