@@ -71,6 +71,8 @@ namespace SCoW.Core.Rules
         public int[] SanTargetWeights = { 1, 1, 1 };
         /// <summary>독 공격은 앞 칸 우선.</summary>
         public int[] PoisonTargetWeights = { 1, 0, 0 };
+        /// <summary>피격 부위 가중치 9개(순서 = LimbPart, 합 100, LimbLoss.md 1-2 기본 행). LimbRules.TryPickPart 가 읽는다. 아직 전투가 쓰지 않는다(L3).</summary>
+        public int[] LimbWeights = { 12, 12, 14, 14, 17, 17, 5, 5, 4 };
 
         public int[] TargetWeightsFor(EnemyIntent intent)
         {
