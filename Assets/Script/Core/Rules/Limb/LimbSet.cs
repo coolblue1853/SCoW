@@ -134,6 +134,48 @@ namespace SCoW.Core.Rules
             return c;
         }
 
+        /// <summary>
+        /// 저장값 일괄 로드. 배열은 LimbPart 순서(길이 PartCount), null 이면 기본값(Sound·0·false·None).
+        /// 부위 순서대로 Clamp(혀 Crippled, 동료 Lost, 둘째 눈 Lost 보정)한 뒤 팔 Lost => 손 Lost 를 적용하고,
+        /// 그 다음에 Perm/Untreated 를 얹는다(Sound 는 두 표시를 무시, 연쇄로 Lost 가 된 손은 표시 없음). 배열 입력 순서와 무관.
+        /// </summary>
+        public void LoadAll(LimbState[] states, int[] since, bool[] perm, bool[] untreated, LimbAid[] aid)
+        {
+            for (int i = 0; i < LimbDefs.PartCount; i++)
+            {
+                _state[i] = LimbState.Sound;
+                _since[i] = 0;
+                _perm[i] = false;
+                _untreated[i] = false;
+                _aided[i] = false;
+                _aid[i] = LimbAid.None;
+            }
+            for (int i = 0; i < LimbDefs.PartCount; i++)
+            {
+                LimbState s = states != null && i < states.Length ? states[i] : LimbState.Sound;
+                if (s < LimbState.Sound || s > LimbState.Lost)
+                {
+                    s = LimbState.Sound;
+                }
+                _state[i] = Clamp((LimbPart)i, s);
+                _since[i] = since != null && i < since.Length ? since[i] : 0;
+                _aid[i] = aid != null && i < aid.Length ? aid[i] : LimbAid.None;
+            }
+            bool cascadedR = _state[(int)LimbPart.ArmR] == LimbState.Lost && _state[(int)LimbPart.HandR] != LimbState.Lost;
+            bool cascadedL = _state[(int)LimbPart.ArmL] == LimbState.Lost && _state[(int)LimbPart.HandL] != LimbState.Lost;
+            NormalizeCascade();
+            for (int i = 0; i < LimbDefs.PartCount; i++)
+            {
+                bool cascaded = (i == (int)LimbPart.HandR && cascadedR) || (i == (int)LimbPart.HandL && cascadedL);
+                if (_state[i] == LimbState.Sound || cascaded)
+                {
+                    continue;
+                }
+                _perm[i] = perm != null && i < perm.Length && perm[i];
+                _untreated[i] = untreated != null && i < untreated.Length && untreated[i];
+            }
+        }
+
         /// <summary>로드 직후 호출하는 정규화(팔 Lost => 같은 쪽 손 Lost).</summary>
         public void Normalize()
         {
