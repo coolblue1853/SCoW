@@ -39,3 +39,4 @@
 - 11-27 밤: P14b F2(354ff79, counterattack 5슬롯 통합, 트레이스 10조합 동일) push. 리뷰 권장(시퀀스 SetLink, RotateDeg int 명시)은 F8 정리 때. LIMB-1 설계(c169eae, LimbLoss.md, Q-LIMB-1~8) push, 파비안 레이어 분리 규격을 픽셀렙 세션에 공유. 임시 Assets/Editor/FxF1Capture.cs untracked(사용자 삭제 대기, 또는 BattlePlaytestDriver 로 이관). 다음: P14b F3~, LIMB-1 L0.
 - 11-30: P14b F4(9452c3d, Deftness 돌·화염병 5슬롯 + 적 손재주 2종 → PlayDeftness·PlayEnemyDeftness, 약 -400줄) push. 트레이스 24조합 동일, EditMode 537. 리뷰 필수 없음, 권장 2건은 F8.
 - 11-30: P14b F5(29dada9, SS_attack_Counter 3무기x5슬롯 → PlayMelee, 약 -700줄) push. 트레이스 30조합 동일(2회차), EditMode 537. 리뷰 필수 없음, 권장은 F8.
+- 11-30: P14b F6(b6f7007, MS_attack 4무기x5슬롯 → PlayShoot, 약 -750줄) push. 트레이스 40조합 동일(조합 사이 KillAll), EditMode 537, 리뷰 필수 없음. 옛 버그 발견: 권총 준비 스프라이트 "SmallPistoll" 오타로 미표시 → F8.
