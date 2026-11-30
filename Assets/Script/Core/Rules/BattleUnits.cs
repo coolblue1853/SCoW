@@ -34,7 +34,9 @@ namespace SCoW.Core.Rules
         /// <summary>신체 부위 손상(LIMB-1 L3). Value = BattleEvent.LimbValue(부위, 전 단계, 후 단계). 피해 이벤트 바로 뒤에 한 건.</summary>
         Limb,
         /// <summary>Lost 직후 출혈 피해(차례 시작, 대상 = 출혈자, Value = 피해).</summary>
-        Bleed
+        Bleed,
+        /// <summary>조준 성공으로 적 부위 효과가 걸렸다(LIMB-1 L8, Value = (int)EnemyPart, 대상 = 적). Hit 바로 뒤에 한 건.</summary>
+        EnemyPart
     }
 
     /// <summary>BattleEvent 의 부가 설명(문자열 대신).</summary>
@@ -106,14 +108,17 @@ namespace SCoW.Core.Rules
         public readonly Side TargetSide;
         public readonly string Special;
         public readonly SuccessLevel? PreRolled;
+        /// <summary>조준(Aimed, LIMB-1 L8): 근접·사격 지시에 붙이면 목표치 1/2 판정으로 이 부위를 노린다. 기본 null = 일반 공격(기존 호출 불변).</summary>
+        public readonly EnemyPart? AimPart;
 
-        public BattleCommand(IBattleUnit actor, ActionKind kind, int targetRank, SuccessLevel? preRolled = null, string special = null)
+        public BattleCommand(IBattleUnit actor, ActionKind kind, int targetRank, SuccessLevel? preRolled = null, string special = null, EnemyPart? aimPart = null)
         {
             Actor = actor;
             Kind = kind;
             TargetRank = targetRank;
             Special = special;
             PreRolled = preRolled;
+            AimPart = aimPart;
             TargetSide = PartyBattleRules.TargetSideOf(actor == null ? Side.Ally : actor.Side, kind);
         }
     }

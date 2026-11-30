@@ -124,6 +124,9 @@ namespace SCoW.Core.Ui
                     c.Add(new BattleCue(BattleCueKind.Lunge, s, e.ActorId, e.TargetId));
                     c.Add(new BattleCue(BattleCueKind.Popup, s, e.TargetId, text: "Miss", tone: CueTone.Miss, parallel: true));
                     break;
+                case BattleEventKind.EnemyPart:
+                    c.Add(new BattleCue(BattleCueKind.Popup, s, e.TargetId, value: e.Value, text: ((EnemyPart)e.Value).ToString(), tone: CueTone.Neutral));
+                    break;
                 case BattleEventKind.SanLoss:
                     c.Add(new BattleCue(BattleCueKind.Popup, s, e.TargetId, value: e.Value, text: "SAN -" + e.Value, tone: CueTone.SanLoss));
                     c.Add(new BattleCue(BattleCueKind.Bars, s, e.TargetId, hp: e.Hp, san: e.San, parallel: true));
@@ -221,11 +224,12 @@ namespace SCoW.Core.Ui
                 case BattleEventKind.PoisonApplied: return t + " is poisoned";
                 case BattleEventKind.RunSuccess: return a + " escapes";
                 case BattleEventKind.RunFail: return a + " fails to escape";
-                case BattleEventKind.Skip: return a + " skips";
+                case BattleEventKind.Skip: return e.Detail == BattleDetail.SanAttack ? a + "'s gaze falters" : a + " skips";
                 case BattleEventKind.Broken: return t + " breaks down";
                 case BattleEventKind.Died: return t + " is lost";
                 case BattleEventKind.Bleed: return t + " bleeds for " + e.Value;
                 case BattleEventKind.Limb: return t + "'s " + e.LimbPartOf + " is " + e.LimbAfter;
+                case BattleEventKind.EnemyPart: return t + "'s " + (EnemyPart)e.Value + " is struck";
                 default: return null;
             }
         }

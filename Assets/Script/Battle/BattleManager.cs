@@ -211,6 +211,10 @@ public class BattleManager : MonoBehaviour
     private LimbBattle _limb;
     private bool _limbChecked;
     private bool _enemyCrit;
+    // ---- LIMB-1 L8: 조준(Aimed). 부위를 고른 뒤 평소 공격 메뉴로 이어지고, 판정은 목표치 1/2, 성공하면 적 부위 효과. ----
+    private EnemyPart? _aimPart;
+    /// <summary>플레이 확인·프로브용: 지금 노리는 적 부위(없으면 null).</summary>
+    public EnemyPart? AimPart => _aimPart;
     /// <summary>플레이 확인·프로브용: 이번 전투의 신체 손상 상태(끔이면 null).</summary>
     public LimbBattle Limb => _limb;
     /// <summary>지금 켜져 있는 턴 심볼의 적 상태와 적 인덱스(턴 심볼 칸 순서).</summary>
@@ -379,7 +383,7 @@ public class BattleManager : MonoBehaviour
                     int enemy = EnemyIndexForSymbol(i, inSewer);
                     if (enemy >= 0 && _enemySymbols[i].activeSelf == true)
                     {
-                        SymbolUp(_enemySymbols[i], _enemies[enemy].Dex, false, enemy);
+                        SymbolUp(_enemySymbols[i], _enemies[enemy].Dex, false, enemy, EnemyPartRules.GaugeFactor(_enemies[enemy]));
                     }
                 }
             }
@@ -459,7 +463,9 @@ public class BattleManager : MonoBehaviour
     void PlayerSetAction()
     {
         roundGameObject.SetActive(false);
+        _aimPart = null;
         LimbMenuGate.RefreshActions(this);
+        LimbAimMenu.Refresh(this);
         playerActionUi.SetActive(true);
     }
     public void PlayerBackAction()
@@ -468,10 +474,31 @@ public class BattleManager : MonoBehaviour
         enemySelectUI.SetActive(false);
         playerAttackUi.SetActive(false);
         battleState = BattlePhase.PlayerChoice;
+        _aimPart = null;
+        LimbAimMenu.CloseParts(this);
         LimbMenuGate.RefreshActions(this);
+        LimbAimMenu.Refresh(this);
         playerActionUi.SetActive(true);
     }
     public void PlayerSetAttack()
+    {
+        _aimPart = null;
+        OpenAttackMenu();
+    }
+    // 조준 버튼: 행동 메뉴를 닫고 부위 고르기를 연다(마우스·키보드·패드 모두 같은 Button 경로).
+    public void PlayerSetAimed()
+    {
+        SoundManager.Instance.ClickSoundPlay();
+        playerActionUi.SetActive(false);
+        LimbAimMenu.OpenParts(this);
+    }
+    public void PlayerPickAim(EnemyPart part)
+    {
+        _aimPart = part;
+        LimbAimMenu.CloseParts(this);
+        OpenAttackMenu();
+    }
+    private void OpenAttackMenu()
     {
         SoundManager.Instance.ClickSoundPlay();
         playerActionUi.SetActive(false);
@@ -697,12 +724,12 @@ public class BattleManager : MonoBehaviour
                 enemyCount += 1;
             }
         }
-        runAwayText.text = "Attempt to Runaway. You are penalized by the number of enemies.\n\nDex(" + DataBaseManager.dex + ") / " + enemyCount + " = " + DataBaseManager.dex / enemyCount;
+        runAwayText.text = "Attempt to Runaway. You are penalized by the number of enemies.\n\nDex(" + DataBaseManager.dex + ") / " + enemyCount + " = " + DataBaseManager.dex / enemyCount + (RunBonus() > 0 ? " + " + RunBonus() : string.Empty);
     }
     public void RunYes()
     {
         SoundManager.Instance.ClickSoundPlay();
-        BattleRollet.Instance.SetBattleRollet("Fabian : Runaway", "DEX / " + enemyCount, SCoW.Core.State.LimbRuntime.FleeTarget(GameRoot.Instance.State, DataBaseManager.dex / enemyCount), "RunAway", "DeepOneHybrid", "??? : Hold", "Dex", _enemies[RunAwayOpponentSlot()].Dex);
+        BattleRollet.Instance.SetBattleRollet("Fabian : Runaway", "DEX / " + enemyCount, SCoW.Core.State.LimbRuntime.FleeTarget(GameRoot.Instance.State, DataBaseManager.dex / enemyCount + RunBonus()), "RunAway", "DeepOneHybrid", "??? : Hold", "Dex", _enemies[RunAwayOpponentSlot()].Dex);
         runAwayObject.SetActive(false);
     }
     // 도망 판정 상대 Dex 슬롯: 출시판은 혼혈1 고정(프로필 RunAwayOpponent). 규칙 변경 여부는 OpenQuestions 참고.
@@ -732,6 +759,11 @@ public class BattleManager : MonoBehaviour
         {
             OpenRoundObject("An enemy tries to attack you with a Deftness.");
             Invoke("EnemyAttackWithDeftness", 1.5f);
+        }
+        else if (intent == EnemyIntent.SanAttack && EnemyPartRules.ConsumeSanBlock(_enemies[_actingEnemy])) // 머리 조준 효과: 시선 공격 불발
+        {
+            OpenRoundObject(LimbText.SanAttackFalters);
+            Invoke("EndStaggerTurn", 1.5f);
         }
         else if (intent == EnemyIntent.SanAttack) // 이성 공격
         {
@@ -799,11 +831,11 @@ public class BattleManager : MonoBehaviour
             EnemyState e = _enemies[_actingEnemy];
             if (e.Def.Kind == EnemyKind.DeepOne)
             {
-                BattleRollet.Instance.SetBattleRollet("Fabian : Evasion", "Evasion", DataBaseManager.evasionPoint, "evasion", KindName(e.Def), "??? : Poking", "SwordsManship", e.Swordsmanship);
+                BattleRollet.Instance.SetBattleRollet("Fabian : Evasion", "Evasion", DataBaseManager.evasionPoint, "evasion", KindName(e.Def), "??? : Poking", "SwordsManship", EnemyPartRules.AttackSkill(e, e.Swordsmanship));
             }
             else
             {
-                BattleRollet.Instance.SetBattleRollet("Fabian : Evasion", "Evasion", DataBaseManager.evasionPoint, "evasion", KindName(e.Def), "??? : MartialArt", "MartialArt", e.MartialArts);
+                BattleRollet.Instance.SetBattleRollet("Fabian : Evasion", "Evasion", DataBaseManager.evasionPoint, "evasion", KindName(e.Def), "??? : MartialArt", "MartialArt", EnemyPartRules.AttackSkill(e, e.MartialArts));
             }
         }
     }
@@ -817,11 +849,11 @@ public class BattleManager : MonoBehaviour
             EnemyState e = _enemies[_actingEnemy];
             if (e.Def.Kind == EnemyKind.DeepOne)
             {
-                BattleRollet.Instance.SetBattleRollet("Fabian : CounterAttack", "MartialArt", DataBaseManager.martialArtsPoint, "counterattack", KindName(e.Def), "??? : Poking", "SwordsManship", e.Swordsmanship);
+                BattleRollet.Instance.SetBattleRollet("Fabian : CounterAttack", "MartialArt", DataBaseManager.martialArtsPoint, "counterattack", KindName(e.Def), "??? : Poking", "SwordsManship", EnemyPartRules.AttackSkill(e, e.Swordsmanship));
             }
             else
             {
-                BattleRollet.Instance.SetBattleRollet("Fabian : CounterAttack", "MartialArt", DataBaseManager.martialArtsPoint, "counterattack", KindName(e.Def), "??? : MartialArt", "MartialArt", e.MartialArts);
+                BattleRollet.Instance.SetBattleRollet("Fabian : CounterAttack", "MartialArt", DataBaseManager.martialArtsPoint, "counterattack", KindName(e.Def), "??? : MartialArt", "MartialArt", EnemyPartRules.AttackSkill(e, e.MartialArts));
             }
         }
     }
@@ -1466,16 +1498,16 @@ public class BattleManager : MonoBehaviour
                 PlayOnFirstSlot(IsEnemyAttack, PlayCounter, IsSuccess(Success, false));
                 break;
             case "MA_attack_Counter":
-                PlayOnFirstSlot(IsPointer, PlayMartialAttack, IsSuccess(Success, false));
+                PlayOnFirstSlot(IsPointer, AimWrap(PlayMartialAttack), IsSuccess(Success, false));
                 break;
             case "SS_attack_Counter":
-                PlayOnFirstSlot(IsPointer, PlayMelee, IsSuccess(Success, false));
+                PlayOnFirstSlot(IsPointer, AimWrap(PlayMelee), IsSuccess(Success, false));
                 break;
             case "MS_attack":
-                PlayOnFirstSlot(IsPointer, PlayShoot, IsSuccess(Success, true));
+                PlayOnFirstSlot(IsPointer, AimWrap(PlayShoot), IsSuccess(Success, true));
                 break;
             case "Deftness_attack":
-                PlayOnFirstSlot(IsPointer, PlayDeftness, IsSuccess(Success, true));
+                PlayOnFirstSlot(IsPointer, AimWrap(PlayDeftness), IsSuccess(Success, true));
                 break;
             case "EnemyDeftness":
                 if (HasEnemyDef(SlotHybrid3))
@@ -1490,6 +1522,56 @@ public class BattleManager : MonoBehaviour
                 }
                 break;
         }
+    }
+    // ---- LIMB-1 L8 조준 도우미 ----
+    // 조준이면 기능 목표치의 절반(룰렛이 신체 손상 보정을 그 위에 더한다). 조준이 아니면 값 그대로.
+    private int AimedPoint(int point)
+    {
+        return _aimPart.HasValue ? EnemyPartRules.AimTarget(point) : point;
+    }
+    // 조준 공격의 결과 재생에 부위 효과 적용을 끼운다. 조준이 아니면 원래 재생 동작을 그대로 돌려준다(출시판 경로 불변).
+    private System.Action<int, bool> AimWrap(System.Action<int, bool> play)
+    {
+        if (!_aimPart.HasValue)
+        {
+            return play;
+        }
+        EnemyPart part = _aimPart.Value;
+        _aimPart = null;
+        return (slot, ok) =>
+        {
+            if (ok && EnemyPartRules.Apply(_enemies[slot], part))
+            {
+                Debug.Log("[Limb] aim " + part + " on " + _enemies[slot].Def.Id);
+                OpenRoundObject(LimbText.EnemyPartHit(part));
+            }
+            play(slot, ok);
+        };
+    }
+    /// <summary>조준 메뉴를 보일지: 살아 있고 부위(EnemyDef.Parts)가 있는 적이 하나라도 있는가.</summary>
+    public bool CanAimAny()
+    {
+        for (int i = 0; i < _enemies.Length; i++)
+        {
+            if (_enemies[i] != null && _enemies[i].Def != null && !_enemies[i].IsDead && EnemyPartRules.CanAim(_enemies[i].Def))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // 다리 효과가 걸린 적이 살아 있으면 도주 목표치 +20(한 번만).
+    private int RunBonus()
+    {
+        int bonus = 0;
+        for (int i = 0; i < _enemies.Length; i++)
+        {
+            if (_enemies[i] != null)
+            {
+                bonus = System.Math.Max(bonus, EnemyPartRules.RunBonus(_enemies[i]));
+            }
+        }
+        return bonus;
     }
     private bool HasEnemyDef(int slot)
     {
@@ -1513,7 +1595,7 @@ public class BattleManager : MonoBehaviour
     private void DamagePlayer(int slot, LimbAttackKind? over)
     {
         EnemyDef def = _enemies[slot].Def;
-        int damage = def.AttackDamage.Roll(UnityRng.Instance);
+        int damage = EnemyPartRules.AdjustDamage(_enemies[slot], def.AttackDamage.Roll(UnityRng.Instance)); // 팔 조준 효과 x0.7(효과 없으면 그대로)
         OnDamageObject("player", damage);
         if (_limb == null || !_limb.Active || DataBaseManager.nowHP <= 0)
         {
@@ -1605,6 +1687,8 @@ public class BattleManager : MonoBehaviour
         playerAction = "";
         selectEnemy = "";
         battleState = BattlePhase.SetTurn;
+        _aimPart = null;
+        LimbAimMenu.CloseParts(this);
         fDestroyTime = 0.01f;
         BattleCameraMove.Instance.ResetCam();
 
@@ -1660,6 +1744,10 @@ public class BattleManager : MonoBehaviour
         }
         EnemyState target = _enemies[slot];
         string kind = KindName(target.Def);
+        if (_aimPart.HasValue && !EnemyPartRules.Has(target.Def, _aimPart.Value))
+        {
+            _aimPart = null; // 부위가 없는 적(보스·면역)을 고르면 평소 공격으로 돌린다
+        }
         {
             if (playerAction == "martialarts")
             {
@@ -1671,7 +1759,7 @@ public class BattleManager : MonoBehaviour
                     BattleManager.Instance.enemySelectUI.SetActive(false);
                 }
                 battleState = BattlePhase.Rollet;
-                BattleRollet.Instance.SetBattleRollet("Fabian : Punching", "martialArtsPoint", DataBaseManager.martialArtsPoint, "MA_attack_Counter", kind, "??? : CounterAttack", "CounterAttack", target.MartialArts);
+                BattleRollet.Instance.SetBattleRollet("Fabian : Punching", "martialArtsPoint", AimedPoint(DataBaseManager.martialArtsPoint), "MA_attack_Counter", kind, "??? : CounterAttack", "CounterAttack", target.MartialArts);
             }
             if (playerAction == "PlayerSwords")
             {
@@ -1679,17 +1767,17 @@ public class BattleManager : MonoBehaviour
                 if (DataBaseManager.battleWeapon == "Dagger")
                 {
                     battleState = BattlePhase.Rollet;
-                    BattleRollet.Instance.SetBattleRollet("Fabian : Stab", "swordPoint", DataBaseManager.swordPoint, "SS_attack_Counter", kind, "??? : CounterAttack", "CounterAttack", target.MartialArts, LimbDefs.WeaponHands(DataBaseManager.battleWeapon));
+                    BattleRollet.Instance.SetBattleRollet("Fabian : Stab", "swordPoint", AimedPoint(DataBaseManager.swordPoint), "SS_attack_Counter", kind, "??? : CounterAttack", "CounterAttack", target.MartialArts, LimbDefs.WeaponHands(DataBaseManager.battleWeapon));
                 }
                 if (DataBaseManager.battleWeapon == "Bat")
                 {
                     battleState = BattlePhase.Rollet;
-                    BattleRollet.Instance.SetBattleRollet("Fabian : Strike", "swordPoint", DataBaseManager.swordPoint, "SS_attack_Counter", kind, "??? : CounterAttack", "CounterAttack", target.MartialArts, LimbDefs.WeaponHands(DataBaseManager.battleWeapon));
+                    BattleRollet.Instance.SetBattleRollet("Fabian : Strike", "swordPoint", AimedPoint(DataBaseManager.swordPoint), "SS_attack_Counter", kind, "??? : CounterAttack", "CounterAttack", target.MartialArts, LimbDefs.WeaponHands(DataBaseManager.battleWeapon));
                 }
                 if (DataBaseManager.battleWeapon == "Axe")
                 {
                     battleState = BattlePhase.Rollet;
-                    BattleRollet.Instance.SetBattleRollet("Fabian : Strike", "swordPoint", DataBaseManager.swordPoint, "SS_attack_Counter", kind, "??? : CounterAttack", "CounterAttack", target.MartialArts, LimbDefs.WeaponHands(DataBaseManager.battleWeapon));
+                    BattleRollet.Instance.SetBattleRollet("Fabian : Strike", "swordPoint", AimedPoint(DataBaseManager.swordPoint), "SS_attack_Counter", kind, "??? : CounterAttack", "CounterAttack", target.MartialArts, LimbDefs.WeaponHands(DataBaseManager.battleWeapon));
                 }
             }
             if (playerAction == "PlayerMarkmen")
@@ -1698,22 +1786,22 @@ public class BattleManager : MonoBehaviour
                 if (DataBaseManager.battleWeapon == "SmallPistol")
                 {
                     battleState = BattlePhase.Rollet;
-                    Rollet.Instance.SetRollet("Fabian : Shot", "MarkmenshipPoint", DataBaseManager.gunShotPoint, "MS_attack", kind, LimbDefs.WeaponHands(DataBaseManager.battleWeapon));
+                    Rollet.Instance.SetRollet("Fabian : Shot", "MarkmenshipPoint", AimedPoint(DataBaseManager.gunShotPoint), "MS_attack", kind, LimbDefs.WeaponHands(DataBaseManager.battleWeapon));
                 }
                 if (DataBaseManager.battleWeapon == "Rifle")
                 {
                     battleState = BattlePhase.Rollet;
-                    Rollet.Instance.SetRollet("Fabian : Shot", "MarkmenshipPoint", DataBaseManager.gunShotPoint, "MS_attack", kind, LimbDefs.WeaponHands(DataBaseManager.battleWeapon));
+                    Rollet.Instance.SetRollet("Fabian : Shot", "MarkmenshipPoint", AimedPoint(DataBaseManager.gunShotPoint), "MS_attack", kind, LimbDefs.WeaponHands(DataBaseManager.battleWeapon));
                 }
                 if (DataBaseManager.battleWeapon == "Revolver")
                 {
                     battleState = BattlePhase.Rollet;
-                    Rollet.Instance.SetRollet("Fabian : Shot", "MarkmenshipPoint", DataBaseManager.gunShotPoint, "MS_attack", kind, LimbDefs.WeaponHands(DataBaseManager.battleWeapon));
+                    Rollet.Instance.SetRollet("Fabian : Shot", "MarkmenshipPoint", AimedPoint(DataBaseManager.gunShotPoint), "MS_attack", kind, LimbDefs.WeaponHands(DataBaseManager.battleWeapon));
                 }
                 if (DataBaseManager.battleWeapon == "Shotgun")
                 {
                     battleState = BattlePhase.Rollet;
-                    Rollet.Instance.SetRollet("Fabian : Shot", "MarkmenshipPoint", DataBaseManager.gunShotPoint, "MS_attack", kind, LimbDefs.WeaponHands(DataBaseManager.battleWeapon));
+                    Rollet.Instance.SetRollet("Fabian : Shot", "MarkmenshipPoint", AimedPoint(DataBaseManager.gunShotPoint), "MS_attack", kind, LimbDefs.WeaponHands(DataBaseManager.battleWeapon));
                 }
             }
             if (playerAction == "PlayerDeftness")
@@ -1722,12 +1810,12 @@ public class BattleManager : MonoBehaviour
                 if (DataBaseManager.battleWeapon == "Rock")
                 {
                     battleState = BattlePhase.Rollet;
-                    Rollet.Instance.SetRollet("Fabian : Throw", "DeftnessPoint", DataBaseManager.deftnessPoint, "Deftness_attack", kind, LimbDefs.WeaponHands(DataBaseManager.battleWeapon));
+                    Rollet.Instance.SetRollet("Fabian : Throw", "DeftnessPoint", AimedPoint(DataBaseManager.deftnessPoint), "Deftness_attack", kind, LimbDefs.WeaponHands(DataBaseManager.battleWeapon));
                 }
                 if (DataBaseManager.battleWeapon == "Molotov")
                 {
                     battleState = BattlePhase.Rollet;
-                    Rollet.Instance.SetRollet("Fabian : Throw", "DeftnessPoint", DataBaseManager.deftnessPoint, "Deftness_attack", kind, LimbDefs.WeaponHands(DataBaseManager.battleWeapon));
+                    Rollet.Instance.SetRollet("Fabian : Throw", "DeftnessPoint", AimedPoint(DataBaseManager.deftnessPoint), "Deftness_attack", kind, LimbDefs.WeaponHands(DataBaseManager.battleWeapon));
                 }
 
             }

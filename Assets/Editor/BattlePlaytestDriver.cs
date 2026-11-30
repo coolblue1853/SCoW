@@ -17,7 +17,7 @@ public static class BattlePlaytestDriver
     private const BindingFlags Bf = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
     private const string LogPath = "Logs/playtest/driver.log";
 
-    /// <summary>attack(반격·공격), evade(회피), flee(도주), lose(HP 1 로 두고 막지 않기).</summary>
+    /// <summary>attack(반격·공격), evade(회피), flee(도주), lose(HP 1 로 두고 막지 않기), hold(플레이어 메뉴에서 멈춤, 화면 확인용), aim(조준: 솔로 Aimed 버튼->Arm->공격, 파티 Aimed->첫 부위).</summary>
     public static string Mode = "attack";
     public static int Swaps;
     public static int Turns;
@@ -155,9 +155,21 @@ public static class BattlePlaytestDriver
                 if (Mode == "evade" || Mode == "flee") { bm.ChoiceEvasion(); } else { bm.ChoiceCounterAttack(); }
                 return;
             }
+            if (Mode == "hold" && bm.battleState == BattlePhase.PlayerChoice) { return; } // 화면 확인용: 플레이어 메뉴·부위 패널에서 멈춘다
+            if (Mode == "aim" && bm.battleState == BattlePhase.PlayerChoice && !bm.playerActionUi.activeSelf)
+            {
+                Transform parts = bm.playerActionUi.transform.parent.Find("AimParts");
+                if (parts != null && parts.gameObject.activeSelf) { Log("AIM part pick Arm"); Click(parts.gameObject, "Arm"); return; }
+            }
             if (bm.battleState == BattlePhase.PlayerChoice && bm.playerActionUi.activeSelf)
             {
                 if (Mode == "flee") { bm.RunAway(); return; }
+                if (Mode == "aim" && !bm.AimPart.HasValue && bm.playerActionUi.transform.Find("Aimed") != null && bm.playerActionUi.transform.Find("Aimed").gameObject.activeSelf)
+                {
+                    Log("AIM click Aimed");
+                    Click(bm.playerActionUi, "Aimed");
+                    return;
+                }
                 Click(bm.playerActionUi, "Attack");
             }
             else if (bm.battleState == BattlePhase.PlayerAttack)
@@ -200,13 +212,23 @@ public static class BattlePlaytestDriver
                 if (response) { idx = Mode == "evade" ? 0 : 1; }
                 else
                 {
-                    string want = "Attack";
+                    string want = Mode == "aim" ? "Aimed" : "Attack";
                     PartyMember actor = (PartyMember)F(v, "_actor");
                     if (actor != null && actor.IsLeader && Swaps < 2) { want = "Swap"; }
                     if (actor != null && actor.IsLeader && Mode == "flee") { want = "Run"; }
                     for (int i = 0; i < menu.Count; i++)
                     {
                         if (menu[i].Label == want && menu[i].Enabled) { idx = i; }
+                    }
+                    if (Mode == "aim" && menu.Count > 0 && menu[menu.Count - 1].Label == "Back")
+                    {
+                        // 부위 고르기 메뉴: 켜진 첫 부위
+                        for (int i = 0; i < menu.Count - 1 && idx < 0; i++) { if (menu[i].Enabled) { idx = i; } }
+                        Log("AIM part menu pick idx " + idx);
+                    }
+                    if (idx < 0 && Mode == "aim")
+                    {
+                        for (int i = 0; i < menu.Count; i++) { if (menu[i].Label == "Aimed" && menu[i].Enabled) { idx = i; } }
                     }
                     if (idx < 0)
                     {

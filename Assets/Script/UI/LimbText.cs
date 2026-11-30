@@ -193,4 +193,68 @@ public static class LimbText
     {
         get { return P("붕대 +1", "Bandage +1"); }
     }
+
+    // ---- L8 적 부위 조준(전부 임시 문구, I2 Limb_Aim_*). 다인원 View 는 옛 영문 임시 문구 관례(TODO(I2)), 솔로 TMP 화면은 P() ----
+
+    private static readonly string[] EnemyPartKo = { "머리", "팔", "다리" };
+    private static readonly string[] EnemyPartEn = { "Head", "Arm", "Leg" };
+
+    /// <summary>I2 키 Limb_Aim_Label. 다인원 View 메뉴 줄(영문 임시). shot 이면 사격 조준.</summary>
+    public static string AimedLabel(bool shot)
+    {
+        return shot ? "Aimed Shot" : "Aimed";
+    }
+
+    /// <summary>I2 키 Limb_Aim_Tip. 다인원 View 메뉴 설명(영문 임시).</summary>
+    public static string AimedTip()
+    {
+        return "Target a body part at half your skill. Success cripples it for the fight.";
+    }
+
+    /// <summary>I2 키 Limb_Aim_Part_Head 등. 다인원 View 부위 줄(영문 임시).</summary>
+    public static string EnemyPartName(EnemyPart p)
+    {
+        return EnemyPartEn[(int)p];
+    }
+
+    /// <summary>I2 키 Limb_Aim_Tip_Head 등. 다인원 View 부위 설명(영문 임시).</summary>
+    public static string EnemyPartTip(EnemyPart p)
+    {
+        switch (p)
+        {
+            case EnemyPart.Head: return "Its gaze attack fails twice; its attacks are easier to dodge.";
+            case EnemyPart.Arm: return "Its attack damage is cut to 70%.";
+            default: return "It acts slower; fleeing gets easier.";
+        }
+    }
+
+    /// <summary>I2 키 Limb_Aim_Button. 솔로 행동 메뉴 버튼.</summary>
+    public static string AimedButton
+    {
+        get { return P("조준", "Aimed"); }
+    }
+
+    /// <summary>I2 키 Limb_Aim_Part_Head 등. 솔로 부위 버튼.</summary>
+    public static string EnemyPartButton(EnemyPart p)
+    {
+        return P(EnemyPartKo[(int)p], EnemyPartEn[(int)p]);
+    }
+
+    /// <summary>I2 키 Limb_Aim_Back.</summary>
+    public static string AimBack
+    {
+        get { return P("뒤로", "Back"); }
+    }
+
+    /// <summary>I2 키 Limb_Aim_Hit. 솔로 전투 안내 한 줄(부위 효과가 걸렸을 때).</summary>
+    public static string EnemyPartHit(EnemyPart p)
+    {
+        return P("적의 " + EnemyPartKo[(int)p] + "을 맞혔다", "The enemy's " + EnemyPartEn[(int)p] + " is struck");
+    }
+
+    /// <summary>I2 키 Limb_Aim_Falter. 머리 효과로 시선 공격이 불발됐을 때.</summary>
+    public static string SanAttackFalters
+    {
+        get { return P("적의 시선이 흔들린다", "The enemy's gaze falters"); }
+    }
 }

@@ -168,13 +168,21 @@ namespace SCoW.Core.Rules
         public IBattleUnit NextActor()
         {
             FillOrder(_orderBuf);
-            return BattleTimeline.Next(_orderBuf, GaugeFactorOf);
+            return BattleTimeline.Next(_orderBuf, FactorOf);
         }
 
         public List<IBattleUnit> Preview(int n)
         {
             FillOrder(_orderBuf);
-            return BattleTimeline.Preview(_orderBuf, n, GaugeFactorOf);
+            return BattleTimeline.Preview(_orderBuf, n, FactorOf);
+        }
+
+        /// <summary>게이지 배율 = 신체 손상 훅 x 적 다리 효과(조준, LIMB-1 L8). 둘 다 없으면 정확히 1f(StepGauge 가 옛 값과 같다).</summary>
+        private float FactorOf(IBattleUnit unit)
+        {
+            float f = GaugeFactorOf != null ? GaugeFactorOf(unit) : 1f;
+            EnemyUnit e = unit as EnemyUnit;
+            return e != null ? f * EnemyPartRules.GaugeFactor(e.State) : f;
         }
 
         // ---------- 대상·위치 규칙 ----------
@@ -188,6 +196,50 @@ namespace SCoW.Core.Rules
             List<int> result = new List<int>();
             FillTargets(actor, kind, result);
             return result;
+        }
+
+        /// <summary>
+        /// 조준(Aimed, LIMB-1 L8)을 쓸 수 있는가: 신체 손상 모드가 켜져 있고(끔이면 메뉴에 나오지 않는다) 파비안의 근접·사격이다.
+        /// </summary>
+        public bool AimAvailable(IBattleUnit actor, ActionKind kind)
+        {
+            PartyMember m = actor as PartyMember;
+            return Limb != null && Limb.Active && m != null && m.IsLeader && (kind == ActionKind.Melee || kind == ActionKind.Ranged);
+        }
+
+        /// <summary>조준 가능한 대상 칸: ValidTargets 중 부위(EnemyDef.Parts)가 있는 적. 조준 불가면 빈 목록. 메뉴는 비면 숨기거나 회색으로 둔다.</summary>
+        public List<int> AimTargets(IBattleUnit actor, ActionKind kind)
+        {
+            List<int> result = new List<int>();
+            if (!AimAvailable(actor, kind))
+            {
+                return result;
+            }
+            List<int> valid = ValidTargets(actor, kind);
+            for (int i = 0; i < valid.Count; i++)
+            {
+                EnemyUnit e = Enemies[valid[i]].Unit as EnemyUnit;
+                if (e != null && EnemyPartRules.CanAim(e.State.Def))
+                {
+                    result.Add(valid[i]);
+                }
+            }
+            return result;
+        }
+
+        /// <summary>살아 있는 적 중 다리 효과가 있으면 도주 목표치 보너스(+20, 한 번만). 없으면 0.</summary>
+        public int RunBonus()
+        {
+            int bonus = 0;
+            for (int i = 0; i < Ranks; i++)
+            {
+                EnemyUnit e = Enemies[i].Unit as EnemyUnit;
+                if (e != null)
+                {
+                    bonus = Math.Max(bonus, EnemyPartRules.RunBonus(e.State));
+                }
+            }
+            return bonus;
         }
 
         /// <summary>

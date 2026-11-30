@@ -182,6 +182,11 @@ namespace SCoW.Core.Rules
                 events.Add(new BattleEvent(BattleEventKind.Invalid, actor == null ? null : actor.Id, null, (int)cmd.Kind, BattleDetail.None, -1, -1, cmd.TargetRank));
                 return;
             }
+            if (cmd.AimPart.HasValue && !IsValidAim(actor, cmd))
+            {
+                events.Add(new BattleEvent(BattleEventKind.Invalid, actor.Id, null, (int)cmd.Kind, BattleDetail.None, -1, -1, cmd.TargetRank));
+                return;
+            }
             PartyMember a = actor as PartyMember;
             if (a != null)
             {
@@ -199,7 +204,7 @@ namespace SCoW.Core.Rules
             {
                 case ActionKind.Melee:
                 case ActionKind.Ranged:
-                    AllyAttack(a, cmd.TargetRank, cmd.Kind == ActionKind.Ranged, cmd.PreRolled, rng, ev);
+                    AllyAttack(a, cmd.TargetRank, cmd.Kind == ActionKind.Ranged, cmd.PreRolled, cmd.AimPart, rng, ev);
                     break;
                 case ActionKind.Guard:
                     a.Guarding = true;
@@ -238,6 +243,12 @@ namespace SCoW.Core.Rules
                     EnemyHit(e, t, DefenseChoice.Evasion, null, rng, ev);
                     break;
                 case ActionKind.SanAttack:
+                    if (EnemyPartRules.ConsumeSanBlock(e.State))
+                    {
+                        // 머리 조준 효과: 시선 공격 불발(주사위 없음). 의도·대상 난수는 이미 소비됐고 시선 판정 난수는 쓰지 않는다(조준한 전투에서만 일어난다).
+                        ev.Add(Make(BattleEventKind.Skip, e.Id, t, 0, BattleDetail.SanAttack));
+                        break;
+                    }
                     ev.Add(Make(BattleEventKind.ActionStart, e.Id, t, 0, BattleDetail.SanAttack));
                     EnemySanAttack(e, t, rng, ev);
                     break;
@@ -279,7 +290,7 @@ namespace SCoW.Core.Rules
                 int net = NeighborPenalty(t) + (!counter && t.Guarding ? 1 : 0);
                 string key = counter ? PartyBattleRules.AttackSkillKey(t, false) : CounterKeys.evasionPoint;
                 SuccessLevel p = pre ?? SkillCheck.Roll(rng, SkillCheck.ClampTarget(t.GetSkill(key)), PartyBattleRules.ConditionFromNet(net)).Level;
-                SuccessLevel q = PartyBattleRules.RollPlain(rng, e.State.MartialArts);
+                SuccessLevel q = PartyBattleRules.RollPlain(rng, EnemyPartRules.AttackSkill(e.State, e.State.MartialArts));
                 pl = (int)p;
                 el = (int)q;
                 ContestKind kind = counter ? ContestKind.CounterAttack : ContestKind.Evasion;
@@ -296,7 +307,7 @@ namespace SCoW.Core.Rules
                     return;
                 }
             }
-            int dmg = e.State.Def.AttackDamage.Roll(rng);
+            int dmg = EnemyPartRules.AdjustDamage(e.State, e.State.Def.AttackDamage.Roll(rng));
             bool canRoll = Limb != null && Limb.Active && (t.IsLeader || Limb.Companions.ContainsKey(t.Id)) && (t.Status == UnitStatus.Ready || t.Status == UnitStatus.Broken);
             DealDamage(t, dmg, e.Id, rng, ev, BattleEventKind.Hit, BattleDetail.None, el, pl);
             if (canRoll && t.Status != UnitStatus.Fallen)
@@ -370,11 +381,12 @@ namespace SCoW.Core.Rules
         }
 
         /// <summary>아군 공격: 기능 vs 적 방어(근접 = 적 무술, 사격 = 적 회피). 앞 칸 사격은 불리 다이스. 실패는 빗나감(반격 없음).</summary>
-        private void AllyAttack(PartyMember a, int rank, bool ranged, SuccessLevel? pre, IRng rng, List<BattleEvent> ev)
+        private void AllyAttack(PartyMember a, int rank, bool ranged, SuccessLevel? pre, EnemyPart? aim, IRng rng, List<BattleEvent> ev)
         {
             EnemyUnit t = (EnemyUnit)Enemies[rank].Unit;
             int net = NeighborPenalty(a) - (ranged && a.Rank == 0 ? 1 : 0);
-            SuccessLevel pl = Level(pre, rng, a.GetSkill(PartyBattleRules.AttackSkillKey(a, ranged)), net);
+            int skill = a.GetSkill(PartyBattleRules.AttackSkillKey(a, ranged));
+            SuccessLevel pl = Level(pre, rng, aim.HasValue ? EnemyPartRules.AimTarget(skill) : skill, net);
             SuccessLevel el = PartyBattleRules.RollPlain(rng, ranged ? t.State.Evasion : t.State.MartialArts);
             if (!BattleEngine.ResolveContest(ContestKind.MartialArts, pl, el))
             {
@@ -382,6 +394,21 @@ namespace SCoW.Core.Rules
                 return;
             }
             DamageEnemy(a, t, PartyBattleRules.AttackDamage(a, ranged).Roll(rng), (int)pl, (int)el, BattleDetail.None, ev);
+            if (aim.HasValue && !t.State.IsDead && EnemyPartRules.Apply(t.State, aim.Value))
+            {
+                ev.Add(Make(BattleEventKind.EnemyPart, a.Id, t, (int)aim.Value));
+            }
+        }
+
+        /// <summary>조준 지시가 올바른가: 신체 손상 모드 켜짐·파비안·근접/사격이고 대상 적이 그 부위를 가진다(끔이면 항상 거부).</summary>
+        private bool IsValidAim(IBattleUnit actor, BattleCommand cmd)
+        {
+            if (!AimTargets(actor, cmd.Kind).Contains(cmd.TargetRank))
+            {
+                return false;
+            }
+            EnemyUnit e = Enemies[cmd.TargetRank].Unit as EnemyUnit;
+            return e != null && EnemyPartRules.Has(e.State.Def, cmd.AimPart.Value);
         }
 
         /// <summary>적에게 피해. 죽으면 칸에서 빠지고(압축 이벤트) EnemyDown.</summary>
@@ -472,7 +499,7 @@ namespace SCoW.Core.Rules
                     fastest = Enemies[i].Unit.Dex;
                 }
             }
-            SuccessLevel pl = Level(pre, rng, a.Dex / count, 0);
+            SuccessLevel pl = Level(pre, rng, a.Dex / count + RunBonus(), 0);
             SuccessLevel el = PartyBattleRules.RollPlain(rng, fastest);
             bool ok = BattleEngine.ResolveContest(ContestKind.RunAway, pl, el);
             if (ok)

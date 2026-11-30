@@ -16,6 +16,10 @@ public struct ActionOption
     public ActionKind Kind;
     /// <summary>true 면 칸을 고르지 않는다(방어·도주).</summary>
     public bool NoTarget;
+    /// <summary>true 면 조준(LIMB-1 L8): Kind 는 Melee/Ranged 그대로이고 대상을 고른 뒤 노릴 부위를 한 번 더 고른다.</summary>
+    public bool Aim;
+    /// <summary>부위 선택 줄이 싣는 EnemyPart 값(-1 = 돌아가기).</summary>
+    public int PartValue;
 }
 
 /// <summary>행동·대상 선택 결과를 코루틴에 돌려주는 상자.</summary>

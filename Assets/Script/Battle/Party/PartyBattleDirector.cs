@@ -257,6 +257,7 @@ public sealed class PartyBattleDirector : MonoBehaviour
             yield return new WaitUntil(() => menu.Done);
             ActionOption opt = options[menu.Index];
             int rank = actor.Rank;
+            EnemyPart? aim = null;
             if (menu.QuickRank >= 0)
             {
                 rank = menu.QuickRank;
@@ -264,13 +265,25 @@ public sealed class PartyBattleDirector : MonoBehaviour
             else if (!opt.NoTarget)
             {
                 ViewPick target = new ViewPick();
-                _view.OpenTargets(actor, opt.Kind, PartyBattleRules.TargetSideOf(Side.Ally, opt.Kind), _field.ValidTargets(actor, opt.Kind), target);
+                _view.OpenTargets(actor, opt.Kind, PartyBattleRules.TargetSideOf(Side.Ally, opt.Kind), opt.Aim ? _field.AimTargets(actor, opt.Kind) : _field.ValidTargets(actor, opt.Kind), target);
                 yield return new WaitUntil(() => target.Done);
                 if (target.Cancelled)
                 {
                     continue;
                 }
                 rank = target.Rank;
+            }
+            if (opt.Aim)
+            {
+                List<ActionOption> partOptions = BuildPartOptions(_field.At(Side.Enemy, rank) as EnemyUnit);
+                ViewPick partMenu = new ViewPick();
+                _view.OpenMenu(actor, partOptions, partMenu);
+                yield return new WaitUntil(() => partMenu.Done);
+                if (partMenu.Index < 0 || partMenu.Index >= partOptions.Count - 1)
+                {
+                    continue; // 마지막 줄 Back
+                }
+                aim = (EnemyPart)partOptions[partMenu.Index].PartValue;
             }
             SuccessLevel? pre = null;
             if (actor.IsLeader && NeedsRoll(opt.Kind))
@@ -279,8 +292,12 @@ public sealed class PartyBattleDirector : MonoBehaviour
                 string key = SkillKeyOf(actor, opt.Kind);
                 Condition cond = opt.Kind == ActionKind.Melee || opt.Kind == ActionKind.Ranged ? _field.PreviewAttack(actor, opt.Kind, rank).Condition : Condition.Nomal;
                 int target = opt.Kind == ActionKind.Run
-                    ? LimbRuntime.FleeTarget(GameRoot.Instance.State, actor.Dex / Mathf.Max(1, _field.CountOn(Side.Enemy)))
+                    ? LimbRuntime.FleeTarget(GameRoot.Instance.State, actor.Dex / Mathf.Max(1, _field.CountOn(Side.Enemy)) + _field.RunBonus())
                     : actor.GetSkill(key);
+                if (aim.HasValue)
+                {
+                    target = EnemyPartRules.AimTarget(target); // 조준: 기능 목표치의 절반(룰렛이 신체 손상 보정을 그 위에 더한다)
+                }
                 yield return RollLeader("Fabian : " + opt.Label, key, target, cond, l => level = l, LeaderWeaponHands(actor, opt.Kind));
                 pre = level;
                 if (opt.Kind == ActionKind.Ranged)
@@ -289,7 +306,7 @@ public sealed class PartyBattleDirector : MonoBehaviour
                 }
             }
             _events.Clear();
-            _field.Resolve(new BattleCommand(actor, opt.Kind, rank, pre), UnityRng.Instance, _events);
+            _field.Resolve(new BattleCommand(actor, opt.Kind, rank, pre, null, aim), UnityRng.Instance, _events);
             yield return _player.Play(_events);
             yield break;
         }
@@ -366,6 +383,57 @@ public sealed class PartyBattleDirector : MonoBehaviour
         {
             Add(list, a, ActionKind.Run, "Run", "Dex check to flee for the whole party.", true);
         }
+        AddAimed(list, a);
+        return list;
+    }
+
+    /// <summary>조준 메뉴(LIMB-1 L8). 끔 모드·부위가 없는 적뿐이면 줄 자체를 만들지 않는다(출시판 메뉴와 같다).</summary>
+    private void AddAimed(List<ActionOption> list, PartyMember a)
+    {
+        AddAimedKind(list, a, ActionKind.Melee, LimbText.AimedLabel(false), LimbText.AimedTip());
+        if (PartyBattleRules.FindWeapon(a, true) != null)
+        {
+            AddAimedKind(list, a, ActionKind.Ranged, LimbText.AimedLabel(true), LimbText.AimedTip());
+        }
+    }
+
+    private void AddAimedKind(List<ActionOption> list, PartyMember a, ActionKind kind, string label, string tip)
+    {
+        if (!_field.AimAvailable(a, kind) || !AnyAimableEnemy())
+        {
+            return;
+        }
+        bool blocked = !LeaderActionGate(a, kind);
+        list.Add(new ActionOption { Label = label, Tip = blocked ? "Your injuries prevent this." : tip, Kind = kind, Aim = true, Enabled = !blocked && _field.AimTargets(a, kind).Count > 0 });
+    }
+
+    private bool AnyAimableEnemy()
+    {
+        for (int i = 0; i < BattleField.Ranks; i++)
+        {
+            EnemyUnit e = _field.At(Side.Enemy, i) as EnemyUnit;
+            if (e != null && EnemyPartRules.CanAim(e.State.Def))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>노릴 부위 고르기: 대상 적이 가진 부위 + 맨 끝 Back. PartValue 에 부위 값을 싣는다.</summary>
+    private static List<ActionOption> BuildPartOptions(EnemyUnit target)
+    {
+        List<ActionOption> list = new List<ActionOption>();
+        for (int i = 0; i < EnemyPartRules.AllParts.Length; i++)
+        {
+            EnemyPart p = EnemyPartRules.AllParts[i];
+            if (target != null && EnemyPartRules.Has(target.State.Def, p))
+            {
+                bool done = EnemyPartRules.IsHit(target.State, p);
+                list.Add(new ActionOption { Label = LimbText.EnemyPartName(p), Tip = LimbText.EnemyPartTip(p), Enabled = !done, PartValue = (int)p });
+            }
+        }
+        list.Add(new ActionOption { Label = "Back", Tip = string.Empty, Enabled = true, PartValue = -1 });
         return list;
     }
 

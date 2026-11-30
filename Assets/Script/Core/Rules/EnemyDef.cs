@@ -75,6 +75,8 @@ namespace SCoW.Core.Rules
         public int[] LimbWeights = LimbDefs.DefaultWeights;
         /// <summary>이 적 일반 공격의 부위 가중치 종류(찢기·던진 돌 덮어쓰기, LimbDefs.WeightsFor). 기본 Normal.</summary>
         public LimbAttackKind LimbAttack = LimbAttackKind.Normal;
+        /// <summary>조준(Aimed)으로 노릴 수 있는 부위(LIMB-1 L8). 비면 보스·면역으로 보고 조준 메뉴에서 숨긴다. 기본은 3종 전부.</summary>
+        public EnemyPart[] Parts = EnemyPartRules.AllParts;
 
         public int[] TargetWeightsFor(EnemyIntent intent)
         {
@@ -178,6 +180,12 @@ namespace SCoW.Core.Rules
         public int Evasion;
         /// <summary>사망 처리(오브젝트·턴 심볼 끄기, 사망 수 집계)를 이미 했는가. 재굴림하면 지워진다.</summary>
         public bool DeathHandled;
+        /// <summary>조준 부위 효과(LIMB-1 L8, EnemyPartRules). 새 전투 Roll 로 지워진다.</summary>
+        public bool HeadHit;
+        public bool ArmHit;
+        public bool LegHit;
+        /// <summary>머리 효과: 남은 시선 공격 불발 횟수.</summary>
+        public int SanBlock;
 
         public EnemyState(EnemyDef def)
         {
@@ -200,6 +208,10 @@ namespace SCoW.Core.Rules
             Swordsmanship = Def.Swordsmanship;
             Evasion = Def.Evasion;
             DeathHandled = false;
+            HeadHit = false;
+            ArmHit = false;
+            LegHit = false;
+            SanBlock = 0;
         }
 
         public void TakeDamage(int damage)
