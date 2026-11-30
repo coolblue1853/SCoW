@@ -48,6 +48,10 @@ public class Intel_ObtoUI : MonoBehaviour
         {
             canJudge = DoorPoliceCurrentOptions() != DoorPoliceOption.None;
         }
+        else if (this.name == "Kate Lizzie" && GameRoot.Instance != null && SCoW.Core.State.LimbRuntime.IsOn(GameRoot.Instance.State))
+        {
+            canJudge = HospitalClinic.Available; // L5: 신체 손상이 켜졌을 때만 병원 진료 칸(끔이면 출시판 그대로)
+        }
         if (DataBaseManager.cancelJudge == true)
         {
             CancelJudge();
@@ -369,6 +373,13 @@ public class Intel_ObtoUI : MonoBehaviour
         if (DataBaseManager.selectObject == "DoorPolice")
         {
             DoorPoliceJudge();
+        }
+        if (DataBaseManager.selectObject == "Kate Lizzie" && HospitalClinic.Available)
+        {
+            if (!HospitalClinic.Open(() => { DataBaseManager.cancelJudge = true; }))
+            {
+                DataBaseManager.cancelJudge = true;
+            }
         }
         if (DataBaseManager.selectObject == "DeadBody")
         {

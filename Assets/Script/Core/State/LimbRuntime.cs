@@ -1,4 +1,5 @@
 using SCoW.Core.Rules;
+using SCoW.Core.World;
 
 namespace SCoW.Core.State
 {
@@ -115,6 +116,157 @@ namespace SCoW.Core.State
             }
             float f = LimbRules.SpeedFactor(LimbStore.Load(s));
             return (int)(target * f);
+        }
+
+        // ---- L5: 시간 경과·응급처치·병원 ----
+
+        /// <summary>
+        /// 시간이 앞으로 갔을 때 1회(LimbTimeKeeper 가 부른다): 자연 회복(Hurt 4 타임)·고착(방치 Crippled 8 타임)을 적용하고,
+        /// Sound 로 돌아온 부위의 충격 기록(limb.seen)을 지운다. 끔이면 아무것도 하지 않는다. 바뀐 게 있으면 true.
+        /// </summary>
+        public static bool OnTimeAdvanced(GameState s)
+        {
+            if (!IsOn(s))
+            {
+                return false;
+            }
+            LimbSet before = LimbStore.Load(s);
+            LimbSet after = before.Clone();
+            LimbRules.Tick(after, s.GetCounter(CounterKeys.timeCount));
+            return Commit(s, before, after);
+        }
+
+        // 바뀐 부위만 기록한다. Sound 로 돌아온 부위는 충격 기록도 지운다.
+        private static bool Commit(GameState s, LimbSet before, LimbSet after)
+        {
+            if (LimbRules.LegacySummary(before) == LimbRules.LegacySummary(after) && SameMarks(before, after))
+            {
+                return false;
+            }
+            LimbStore.Save(s, after);
+            bool[] seen = new bool[LimbDefs.PartCount];
+            LimbStore.LoadSeen(s, seen);
+            if (LimbCare.ClearSeenOnRecovery(before, after, seen) > 0)
+            {
+                LimbStore.ReplaceSeen(s, seen);
+            }
+            return true;
+        }
+
+        private static bool SameMarks(LimbSet a, LimbSet b)
+        {
+            for (int i = 0; i < LimbDefs.PartCount; i++)
+            {
+                LimbPart p = (LimbPart)i;
+                if (a.IsPerm(p) != b.IsPerm(p) || a.IsUntreated(p) != b.IsUntreated(p) || a.IsAided(p) != b.IsAided(p) || a.SinceTime(p) != b.SinceTime(p))
+                {
+                    return false;
+                }
+            }
+            return a.HasCrutch == b.HasCrutch && a.HasWheelchair == b.HasWheelchair;
+        }
+
+        /// <summary>붕대가 있는가(응급처치 목표치 -20 면제).</summary>
+        public static bool HasGauze(GameState s)
+        {
+            return s.GetCounter(CounterKeys.bandages) > 0;
+        }
+
+        /// <summary>이 부위에 응급처치를 시도할 수 있는가. 끔이면 false.</summary>
+        public static bool CanFirstAid(GameState s, LimbPart p)
+        {
+            return IsOn(s) && LimbCare.CanFirstAid(LimbStore.Load(s), p);
+        }
+
+        /// <summary>응급처치 판정 목표치(의술 + 붕대 보정). 손 보정은 판정 룰렛(SetRollet)이 더한다.</summary>
+        public static int FirstAidTarget(GameState s, int medicine)
+        {
+            return LimbCare.FirstAidTarget(medicine, HasGauze(s));
+        }
+
+        /// <summary>
+        /// 응급처치 판정 결과 반영. 붕대는 판정 결과와 무관하게 1개 쓴다(usedGauze). 효과가 있었으면 true.
+        /// </summary>
+        public static bool FinishFirstAid(GameState s, LimbPart p, bool success, bool usedGauze)
+        {
+            if (!IsOn(s))
+            {
+                return false;
+            }
+            if (usedGauze && s.GetCounter(CounterKeys.bandages) > 0)
+            {
+                s.SetCounter(CounterKeys.bandages, s.GetCounter(CounterKeys.bandages) - 1);
+            }
+            LimbSet before = LimbStore.Load(s);
+            LimbSet after = before.Clone();
+            bool effect = LimbRules.FirstAid(after, p, success, usedGauze);
+            Commit(s, before, after);
+            return effect;
+        }
+
+        public enum ClinicStatus { Done, Unavailable, NoWealth, Nothing }
+
+        /// <summary>병원은 낮에만, 마지막 칸 전에만 연다(2-6).</summary>
+        public static bool ClinicOpen(GameState s)
+        {
+            if (!IsOn(s))
+            {
+                return false;
+            }
+            int t = s.GetCounter(CounterKeys.timeCount);
+            return WorldClock.Phase(t) == LimbCare.ClinicPhase && WorldClock.SlotsLeft(t) >= LimbCare.ClinicTimeCost;
+        }
+
+        /// <summary>
+        /// 진료 1회: 부위 치료(treat, 비용 ClinicFee) 와/또는 목발·휠체어 수령을 하고 시간 1을 쓴다.
+        /// 받을 것이 없으면 Nothing(시간·돈 안 씀). 재산이 모자라면 NoWealth(아무것도 안 함).
+        /// </summary>
+        public static ClinicStatus TryClinicVisit(GameState s, LimbPart? treat, out ClinicVisit result)
+        {
+            result = default(ClinicVisit);
+            if (!ClinicOpen(s))
+            {
+                return ClinicStatus.Unavailable;
+            }
+            LimbSet before = LimbStore.Load(s);
+            LimbSet after = before.Clone();
+            int t = s.GetCounter(CounterKeys.timeCount);
+            bool paid = treat.HasValue && after.Get(treat.Value) == LimbState.Crippled && !after.IsPerm(treat.Value);
+            if (paid && s.GetCounter(CounterKeys.weal) < LimbCare.ClinicFee)
+            {
+                return ClinicStatus.NoWealth;
+            }
+            result = LimbCare.Visit(after, treat, t);
+            if (!result.Any)
+            {
+                return ClinicStatus.Nothing;
+            }
+            if (result.Treated)
+            {
+                s.SetCounter(CounterKeys.weal, s.GetCounter(CounterKeys.weal) - LimbCare.ClinicFee);
+            }
+            Commit(s, before, after);
+            s.SetCounter(CounterKeys.timeCount, t + LimbCare.ClinicTimeCost);
+            return ClinicStatus.Done;
+        }
+
+        /// <summary>병원 붕대 구입가(재산). 사치 성향이면 3, 아니면 2(상점과 같음).</summary>
+        public static int BandagePrice(GameState s)
+        {
+            return s.GetFlag(FlagKeys.extravagant) ? 3 : 2;
+        }
+
+        /// <summary>병원에서 붕대 1개를 산다. 재산이 모자라거나 끔이면 false.</summary>
+        public static bool BuyBandage(GameState s)
+        {
+            int price = BandagePrice(s);
+            if (!IsOn(s) || s.GetCounter(CounterKeys.weal) < price)
+            {
+                return false;
+            }
+            s.SetCounter(CounterKeys.weal, s.GetCounter(CounterKeys.weal) - price);
+            s.SetCounter(CounterKeys.bandages, s.GetCounter(CounterKeys.bandages) + 1);
+            return true;
         }
     }
 }

@@ -18,6 +18,8 @@ namespace SCoW.Core.State
         public static string Since(LimbPart p) { return "limb." + PartNames[(int)p] + ".since"; }
         public static string Perm(LimbPart p) { return "limb." + PartNames[(int)p] + ".perm"; }
         public static string Untreated(LimbPart p) { return "limb." + PartNames[(int)p] + ".untreated"; }
+        /// <summary>응급처치로 Hurt 회복 시간을 이미 줄였다(L5 추가 키, Hurt 일 때만 기록).</summary>
+        public static string Aided(LimbPart p) { return "limb." + PartNames[(int)p] + ".aided"; }
         public static string Aid(LimbPart p) { return "limb.aid." + PartNames[(int)p]; }
         public static string Seen(LimbPart p) { return "limb.seen." + PartNames[(int)p]; }
 
@@ -93,6 +95,11 @@ namespace SCoW.Core.State
             }
             LimbSet set = new LimbSet();
             set.LoadAll(st, since, perm, untreated, aid);
+            for (int i = 0; i < n; i++)
+            {
+                LimbPart p = (LimbPart)i;
+                set.SetAided(p, set.Get(p) == LimbState.Hurt && s.GetFlag(LimbKeys.Aided(p)));
+            }
             set.HasCrutch = s.GetFlag(LimbKeys.ItemCrutch);
             set.HasWheelchair = s.GetFlag(LimbKeys.ItemWheelchair);
             return set;
@@ -110,6 +117,7 @@ namespace SCoW.Core.State
                 s.SetCounter(LimbKeys.Since(p), sound ? 0 : set.SinceTime(p));
                 s.SetFlag(LimbKeys.Perm(p), !sound && set.IsPerm(p));
                 s.SetFlag(LimbKeys.Untreated(p), !sound && set.IsUntreated(p));
+                s.SetFlag(LimbKeys.Aided(p), st == LimbState.Hurt && set.IsAided(p));
                 s.SetText(LimbKeys.Aid(p), LimbKeys.AidId(set.AidOf(p)));
             }
             s.SetFlag(LimbKeys.ItemCrutch, set.HasCrutch);
@@ -125,7 +133,7 @@ namespace SCoW.Core.State
             }
         }
 
-        /// <summary>충격 판정을 마친 부위를 기록한다. 켜진 것만 쓰고 이미 켜진 키는 끄지 않는다(치료로 되돌리는 쪽은 L5).</summary>
+        /// <summary>충격 판정을 마친 부위를 기록한다. 켜진 것만 쓰고 이미 켜진 키는 끄지 않는다(끄는 것은 ReplaceSeen, 회복 규칙은 LimbCare.ClearSeenOnRecovery).</summary>
         public static void SaveSeen(GameState s, bool[] seen)
         {
             for (int i = 0; i < LimbDefs.PartCount && i < seen.Length; i++)
@@ -134,6 +142,15 @@ namespace SCoW.Core.State
                 {
                     s.SetFlag(LimbKeys.Seen((LimbPart)i), true);
                 }
+            }
+        }
+
+        /// <summary>seen 배열 그대로 limb.seen.* 를 덮어쓴다(꺼진 것은 키를 지운다). 회복 규칙(L5)이 쓴다.</summary>
+        public static void ReplaceSeen(GameState s, bool[] seen)
+        {
+            for (int i = 0; i < LimbDefs.PartCount && i < seen.Length; i++)
+            {
+                s.SetFlag(LimbKeys.Seen((LimbPart)i), seen[i]);
             }
         }
 

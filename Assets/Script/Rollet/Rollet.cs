@@ -539,6 +539,10 @@ public class Rollet : MonoBehaviour
                 }
             }
         }
+        if (subject == "LimbAid") // LIMB-1 L5: 수첩 몸 탭의 응급처치 판정
+        {
+            LimbAidFlow.OnResult(IsResultSuccess);
+        }
         if (subject == "PT_Fabian") // PT-5: 다인원 전투 View 가 기다리는 파비안 판정
         {
             PartyBattleDirector.OnLeaderRoll(resultLevel);

@@ -38,6 +38,8 @@ public static class IntelBodyTab
     private static Image[] _parts;
     private static TextMeshProUGUI _list;
     private static bool _open;
+    private static int _cursor = -1; // 응급처치 커서(LimbPart 정수, 없으면 -1)
+    private static Outline[] _cursorMarks;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
@@ -48,6 +50,77 @@ public static class IntelBodyTab
         _parts = null;
         _list = null;
         _open = false;
+        _cursor = -1;
+        _cursorMarks = null;
+    }
+
+    /// <summary>응급처치 커서가 가리키는 부위(검증용). 없으면 -1.</summary>
+    public static int Cursor
+    {
+        get { return _cursor; }
+    }
+
+    /// <summary>
+    /// 몸 탭이 열려 있을 때 매 프레임 부르는 입력(IntelManager.Update). 응급처치 가능한 부위 사이를 위/아래(키보드 W·S, 패드 십자)로 옮기고
+    /// 확인(Interact, E / 패드 A)으로 의술 판정을 시작한다. 마우스는 부위 칸 클릭(Build 의 버튼).
+    /// </summary>
+    public static void Poll()
+    {
+        if (!_open || GameRoot.Instance == null)
+        {
+            return;
+        }
+        if (GameInput.NavDownDown)
+        {
+            MoveCursor(1);
+        }
+        else if (GameInput.NavUpDown)
+        {
+            MoveCursor(-1);
+        }
+        else if (GameInput.InteractDown && _cursor >= 0)
+        {
+            Aid(_cursor);
+        }
+    }
+
+    private static void MoveCursor(int dir)
+    {
+        LimbSet set = LimbStore.Load(GameRoot.Instance.State);
+        int n = LimbDefs.PartCount;
+        int start = _cursor < 0 ? (dir > 0 ? -1 : n) : _cursor;
+        for (int step = 1; step <= n; step++)
+        {
+            int i = ((start + dir * step) % n + n) % n;
+            if (LimbCare.CanFirstAid(set, (LimbPart)i))
+            {
+                SetCursor(i);
+                return;
+            }
+        }
+    }
+
+    private static void SetCursor(int i)
+    {
+        _cursor = i;
+        if (_cursorMarks == null)
+        {
+            return;
+        }
+        for (int k = 0; k < _cursorMarks.Length; k++)
+        {
+            _cursorMarks[k].enabled = k == i;
+        }
+    }
+
+    /// <summary>부위를 골라 응급처치 판정을 시작한다(클릭·확인 공통). 효과 없는 부위면 false.</summary>
+    public static bool Aid(int partIndex)
+    {
+        if (partIndex < 0 || partIndex >= LimbDefs.PartCount)
+        {
+            return false;
+        }
+        return LimbAidFlow.Begin((LimbPart)partIndex);
     }
 
     public static bool IsOpen
@@ -168,6 +241,10 @@ public static class IntelBodyTab
             return;
         }
         LimbSet set = LimbStore.Load(s);
+        if (_cursor >= 0 && !LimbCare.CanFirstAid(set, (LimbPart)_cursor))
+        {
+            SetCursor(-1);
+        }
         System.Text.StringBuilder sb = new System.Text.StringBuilder();
         sb.Append(LimbText.BodyTitle).Append(" - ").Append(LimbText.Mode(LimbStore.GetMode(s))).Append("\n\n");
         for (int i = 0; i < LimbDefs.PartCount; i++)
@@ -178,6 +255,15 @@ public static class IntelBodyTab
             Color c = StateColor(st);
             sb.Append("<color=#").Append(ColorUtility.ToHtmlStringRGB(st == LimbState.Sound ? new Color(0.2f, 0.4f, 0.2f) : c)).Append('>')
                 .Append(LimbText.Part(p)).Append(": ").Append(LimbText.State(st)).Append("</color>\n");
+        }
+        bool anyAid = false;
+        for (int i = 0; i < LimbDefs.PartCount; i++)
+        {
+            anyAid |= LimbCare.CanFirstAid(set, (LimbPart)i);
+        }
+        if (anyAid)
+        {
+            sb.Append('\n').Append(LimbText.AidHint(LimbRuntime.HasGauze(s)));
         }
         _list.text = sb.ToString();
     }
@@ -235,6 +321,22 @@ public static class IntelBodyTab
         for (int i = 0; i < _parts.Length; i++)
         {
             _parts[i] = MakeBox(parent, ((LimbPart)i).ToString(), PartPos[i], PartSize[i], StateColor(LimbState.Sound));
+        }
+        // L5: 부위 칸을 누르면 응급처치(효과 없는 부위는 아무 일도 없음). 커서 표시는 테두리.
+        _cursorMarks = new Outline[_parts.Length];
+        for (int i = 0; i < _parts.Length; i++)
+        {
+            int idx = i;
+            _parts[i].raycastTarget = true;
+            Button b = _parts[i].gameObject.AddComponent<Button>();
+            b.transition = Selectable.Transition.None;
+            b.navigation = new Navigation { mode = Navigation.Mode.None };
+            b.onClick.AddListener(() => Aid(idx));
+            Outline o = _parts[i].gameObject.AddComponent<Outline>();
+            o.effectColor = new Color(0.1f, 0.05f, 0f, 1f);
+            o.effectDistance = new Vector2(2f, -2f);
+            o.enabled = false;
+            _cursorMarks[i] = o;
         }
     }
 

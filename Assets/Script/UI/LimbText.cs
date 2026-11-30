@@ -99,4 +99,98 @@ public static class LimbText
     {
         get { return P("신체 손상 끔", "Body injury is off"); }
     }
+
+    // ---- L5 응급처치·병원(전부 임시 문구, I2 Limb_Aid_* / Limb_Clinic_*) ----
+
+    /// <summary>I2 키 Limb_Aid_Hint. 몸 탭 아래 안내.</summary>
+    public static string AidHint(bool hasGauze)
+    {
+        return hasGauze
+            ? P("부위를 눌러 응급처치 (붕대 사용)", "Select a part to treat (uses a bandage)")
+            : P("부위를 눌러 응급처치 (붕대 없음 -20)", "Select a part to treat (no bandage: -20)");
+    }
+
+    /// <summary>I2 키 Limb_Aid_Skill. 판정 창 제목.</summary>
+    public static string AidSkill(LimbPart p)
+    {
+        return "Fabian : First aid (" + PartEn[(int)p] + ")";
+    }
+
+    /// <summary>I2 키 Limb_Aid_Done.</summary>
+    public static string AidDone(LimbPart p)
+    {
+        return P("응급처치 성공: " + PartKo[(int)p], "First aid: " + PartEn[(int)p]);
+    }
+
+    /// <summary>I2 키 Limb_Aid_Failed.</summary>
+    public static string AidFailed
+    {
+        get { return P("응급처치에 실패했다", "First aid failed"); }
+    }
+
+    /// <summary>I2 키 Limb_Clinic_Title. 진료·선택지 창은 옛 Text 글꼴이라 SaveText.Pick(legacy) 를 쓴다.</summary>
+    public static string ClinicTitle
+    {
+        get { return SaveText.Pick("케이트의 진료", "Kate's clinic"); }
+    }
+
+    /// <summary>I2 키 Limb_Clinic_Treat. 예: "오른팔 치료 (진료비 4)".</summary>
+    public static string ClinicTreat(LimbPart p, int fee)
+    {
+        return SaveText.Pick(PartKo[(int)p] + " 치료 (진료비 " + fee + ")", "Treat " + PartEn[(int)p] + " (fee " + fee + ")");
+    }
+
+    /// <summary>I2 키 Limb_Clinic_Crutch.</summary>
+    public static string ClinicCrutch
+    {
+        get { return SaveText.Pick("목발을 받는다", "Receive a crutch"); }
+    }
+
+    /// <summary>I2 키 Limb_Clinic_Wheelchair.</summary>
+    public static string ClinicWheelchair
+    {
+        get { return SaveText.Pick("휠체어를 받는다", "Receive a wheelchair"); }
+    }
+
+    /// <summary>I2 키 Limb_Clinic_Bandage.</summary>
+    public static string ClinicBandage(int price)
+    {
+        return SaveText.Pick("붕대를 산다 (" + price + ")", "Buy a bandage (" + price + ")");
+    }
+
+    /// <summary>I2 키 Limb_Clinic_Leave.</summary>
+    public static string ClinicLeave
+    {
+        get { return SaveText.Pick("그만둔다", "Never mind"); }
+    }
+
+    /// <summary>I2 키 Limb_Clinic_Treated.</summary>
+    public static string ClinicTreated(LimbPart p)
+    {
+        return P(PartKo[(int)p] + ": 치료로 부상 단계로", PartEn[(int)p] + ": treated, now Hurt");
+    }
+
+    /// <summary>I2 키 Limb_Clinic_GotCrutch.</summary>
+    public static string ClinicGotCrutch
+    {
+        get { return P("목발을 받았다", "Received a crutch"); }
+    }
+
+    /// <summary>I2 키 Limb_Clinic_GotWheelchair.</summary>
+    public static string ClinicGotWheelchair
+    {
+        get { return P("휠체어를 받았다", "Received a wheelchair"); }
+    }
+
+    /// <summary>I2 키 Limb_Clinic_NoWealth.</summary>
+    public static string ClinicNoWealth
+    {
+        get { return P("돈이 모자란다", "Not enough wealth"); }
+    }
+
+    /// <summary>I2 키 Limb_Clinic_BandageBought.</summary>
+    public static string ClinicBandageBought
+    {
+        get { return P("붕대 +1", "Bandage +1"); }
+    }
 }

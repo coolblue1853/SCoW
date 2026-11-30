@@ -232,6 +232,10 @@ public class IntelManager : MonoBehaviour
         {
             OpenSetting();
         }
+        if (intelUI.activeSelf && IntelBodyTab.IsOpen && UiGate.Stack.IsTop(PanelKind.Intel))
+        {
+            IntelBodyTab.Poll(); // L5: 몸 탭 응급처치 커서·확인
+        }
     }
 
     // K5: 패드 Y 는 OpenIntel 과 Present 가 같은 버튼이다. 키워드 제시가 가능한 선택 행에서는 Present 가 우선이다.
