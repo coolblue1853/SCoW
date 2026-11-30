@@ -118,7 +118,7 @@ private void PlayDeftness(int slot, bool success);         // Deftness_attack, E
 | F5 **완료(11-30)** | SS_attack_Counter → `PlayMelee`(슬롯 선택 `IsPointer`, 실패 피격은 `MeleeFailHit`, 줌·회전·CamRotate 위치는 프로필 재사용). 30조합(3무기 x 5슬롯 x 성공/실패) 구·신 120프레임 트레이스 동일(적 HP 는 피해량으로 정규화, st·camP 잡음 제외). 불일치 보존: H1 단검만 성공 사운드가 피해 앞, H2·D1 배트만 `resetPlayer` 가 서기 스프라이트 앞, 단검·배트·도끼 아니면 시퀀스 없음(TurnEnd 건너뜀) | -700 |
 | F6 **완료(11-30)** | MS_attack → `PlayShoot`(슬롯 선택 `IsPointer`, 무기는 작은 enum `ShootKind`, 줌·회전·CamRotate 위치는 프로필 재사용). 40조합(4무기 x 5슬롯 x 성공/실패) 구·신 120프레임 트레이스 동일(적 HP 는 피해량으로 정규화, st·camP 잡음 제외, 조합 사이 KillAll·위치 복원). 불일치 보존: 준비 스프라이트는 오타 `"SmallPistoll"` 일 때만 권총용(실제 `"SmallPistol"` 은 안 바뀜), H3·H4 권총만 `SmallPisol_Hit` 없음, 4총 아니면 시퀀스 없음(TurnEnd 건너뜀), H4 만 `CamRotate(0)` 이 TurnEnd 앞 | -750 |
 | F7 **완료(11-30)** | `TurnEnd` Hybrid1 z 리셋 → 프로필 `ResetZOnTurnEnd`(H1 만), `RunYes` Hybrid1 Dex → 프로필 `RunAwayOpponent`(H1 만, `RunAwayOpponentSlot()`). 동작 불변(출시판 보존). 94조합(Deftness 24·Melee 30·Shoot 40) 구·신 120프레임 트레이스 동일(첫 실행 3조합은 hp 타이밍 흔들림, 재실행 동일) | 소 |
-| F8 | 빈 껍데기가 된 `RetrunRolletResult` 를 `switch` 로 정리, 도구 스크립트 제거 | |
+| F8 **완료(11-30)** | `RetrunRolletResult` 를 `switch`+`PlayOnFirstSlot` 으로 정리. 반영: 시퀀스 `NewSequence()`(SetLink), `RotateDeg` int, 프로필 `DaggerBeforeDamage`·`SkipPistolHitSound`, `IsSuccess` 헬퍼, `MeleeKind` enum, `HasEnemyDef` null 가드, 방어 분기 근거 주석, `AppendHitDamage` 공통화. 94조합 구·신 120프레임 트레이스 동일. 도구 스크립트(`FxF1Capture`)는 미추적 상태로 남김 | |
 
 단계마다 확인(스펙: 전후 스샷 비교):
 1. 변경 전 커밋에서 `BattlePlaytestDriver`(`Setup(party,hp,san)` → `Begin(mode, encounter)`)로 해당 행동·슬롯·성공/실패 조합을 **같은 시드**로 돌리고, 시퀀스 중 4시점(접근 끝·피격 순간·밀려남 끝·복귀 끝)을 스샷. `mode` 는 행동마다 필요(현재 `"attack"` 기본, 행동별 모드는 F0 에서 드라이버에 추가 — 이것만 Editor 파일 수정 허용).

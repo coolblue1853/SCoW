@@ -567,7 +567,7 @@ public class BattleManager : MonoBehaviour
                 DataBaseManager.nowSmallPistol += 1;
                 DataBaseManager.pistolAmmo -= 1;
             }
-            Sequence sequence = DOTween.Sequence()
+            Sequence sequence = NewSequence()
             .AppendCallback(() => OnSpriteChangeComplete(playerRender, smallPistolReload))
             .AppendInterval(2f) // 2초 대기
             .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
@@ -586,7 +586,7 @@ public class BattleManager : MonoBehaviour
                 DataBaseManager.nowRevolver += 1;
                 DataBaseManager.pistolAmmo -= 1;
             }
-            Sequence sequence = DOTween.Sequence()
+            Sequence sequence = NewSequence()
             .AppendCallback(() => OnSpriteChangeComplete(playerRender, revolverReload))
             .AppendInterval(2f) // 2초 대기
             .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
@@ -605,7 +605,7 @@ public class BattleManager : MonoBehaviour
                 DataBaseManager.nowRifle += 1;
                 DataBaseManager.rifleAmmo -= 1;
             }
-            Sequence sequence = DOTween.Sequence()
+            Sequence sequence = NewSequence()
             .AppendCallback(() => OnSpriteChangeComplete(playerRender, rifleReload))
             .AppendInterval(2f) // 2초 대기
             .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
@@ -624,7 +624,7 @@ public class BattleManager : MonoBehaviour
                 DataBaseManager.nowShotgun += 1;
                 DataBaseManager.shotgunAmmo -= 1;
             }
-            Sequence sequence = DOTween.Sequence()
+            Sequence sequence = NewSequence()
             .AppendCallback(() => OnSpriteChangeComplete(playerRender, shotgunReload))
             .AppendInterval(2f) // 2초 대기
             .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
@@ -715,7 +715,7 @@ public class BattleManager : MonoBehaviour
         _enemySCs[_actingEnemy].DeepOneSanAttackChange();
         cam.transform.DORotate(new Vector3(0, 0, -1), 0.5f);
         // 연출 삽입
-        Sequence sequence = DOTween.Sequence()
+        Sequence sequence = NewSequence()
         .AppendCallback(() => OnSpriteChangeComplete(playerRender, hitted))
         .AppendCallback(() => battlePlayer.PlayerHittedSanAttack())
         .AppendCallback(() => SoundManager.Instance.BattleSound("San_Attack"))
@@ -726,7 +726,7 @@ public class BattleManager : MonoBehaviour
     }
     public void EndDeepOneSanAttack()
     {
-        Sequence sequence = DOTween.Sequence()
+        Sequence sequence = NewSequence()
         .AppendCallback(() => { if (_actingEnemy >= 0) { _enemySCs[_actingEnemy].StandChange(); } })
         .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
         .AppendCallback(() => battlePlayer.resetPlayer())
@@ -780,6 +780,20 @@ public class BattleManager : MonoBehaviour
             }
         }
     }
+    // 연출 시퀀스는 BattleManager 오브젝트가 파괴되면 같이 죽게 묶는다(씬 전환 뒤 콜백이 파괴된 객체를 건드리는 것을 막음).
+    private Sequence NewSequence()
+    {
+        return DOTween.Sequence().SetLink(gameObject);
+    }
+    // 룰렛 결과 문자열: evasion·counter·MA·SS 는 짧은 형식("Success"), 나머지는 "Result : ..." 형식.
+    private static bool IsSuccess(string result, bool longForm)
+    {
+        if (longForm)
+        {
+            return result == "Result : Success" || result == "Result : Critical Success";
+        }
+        return result == "Success";
+    }
     private static void ApplyZoom(CamZoom zoom)
     {
         switch (zoom)
@@ -803,7 +817,7 @@ public class BattleManager : MonoBehaviour
         }
         sc.DeepOneHybridPunchChange();
         cam.transform.DORotate(new Vector3(0, 0, -fx.RotateDeg), 0.5f);
-        Sequence sequence = DOTween.Sequence()
+        Sequence sequence = NewSequence()
         .Append(obj.transform.DOMove(new Vector3(player.transform.position.x + 2.5f, player.transform.position.y - 0.2f, -1), 0.5f));
         if (success)
         {
@@ -837,9 +851,20 @@ public class BattleManager : MonoBehaviour
     // evasion·counterattack 실패(플레이어가 맞음) 공통 체인. 슬롯별 피격 스타일은 PlayerHitReaction 으로 재현한다.
     private void AppendPlayerHit(Sequence sequence, int slot, GameObject obj, PlayerHitReaction hit)
     {
-        // 옛 동작 보존: hitted 스프라이트가 없는 슬롯(H4)은 PlayerHittedDagger 가 피해 앞, 있는 슬롯은 피해 뒤
-        bool daggerFirst = hit.PlayerHit == PlayerHitStyle.Dagger && !hit.HittedSprite;
-        if (daggerFirst)
+        AppendHitDamage(sequence, slot, hit);
+        sequence
+        .AppendCallback(() => SoundManager.Instance.BattleSound(hit.HitSound))
+        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
+        .Join(ShakeFx.Position(player.transform, 1, 2, 90))
+        .Join(obj.transform.DOMove(new Vector3(player.transform.position.x + 1f, player.transform.position.y), 1.5f))
+        .Join(player.transform.DOMove(new Vector3(player.transform.position.x - 3f, player.transform.position.y, -1), 1f))
+        .AppendInterval(0.5f); // 2초 대기
+    }
+    // 플레이어가 맞는 순간 공통 체인: [단검 반응(앞)] hitted 스프라이트 → 피해 → [단검 반응(뒤)]. 앞·뒤는 프로필 DaggerBeforeDamage 로 정한다.
+    private void AppendHitDamage(Sequence sequence, int slot, PlayerHitReaction hit)
+    {
+        bool dagger = hit.PlayerHit == PlayerHitStyle.Dagger;
+        if (dagger && hit.DaggerBeforeDamage)
         {
             sequence.AppendCallback(() => battlePlayer.PlayerHittedDagger());
         }
@@ -848,17 +873,10 @@ public class BattleManager : MonoBehaviour
             sequence.AppendCallback(() => OnSpriteChangeComplete(playerRender, hitted));
         }
         sequence.AppendCallback(() => OnDamageObject("player", _enemies[slot].Def.AttackDamage.Roll(UnityRng.Instance)));
-        if (hit.PlayerHit == PlayerHitStyle.Dagger && !daggerFirst)
+        if (dagger && !hit.DaggerBeforeDamage)
         {
             sequence.AppendCallback(() => battlePlayer.PlayerHittedDagger());
         }
-        sequence
-        .AppendCallback(() => SoundManager.Instance.BattleSound(hit.HitSound))
-        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-        .Join(ShakeFx.Position(player.transform, 1, 2, 90))
-        .Join(obj.transform.DOMove(new Vector3(player.transform.position.x + 1f, player.transform.position.y), 1.5f))
-        .Join(player.transform.DOMove(new Vector3(player.transform.position.x - 3f, player.transform.position.y, -1), 1f))
-        .AppendInterval(0.5f); // 2초 대기
     }
     // P14b F2: counterattack 5슬롯 x 성공/실패 복제 블록을 통합. 줌은 성공·실패 모두 슬롯 분기 첫 줄(evasion 과 달리 항상).
     private void PlayCounter(int slot, bool success)
@@ -871,19 +889,18 @@ public class BattleManager : MonoBehaviour
         Vector3 enemyOrigin = obj.transform.position;
         sc.DeepOneHybridPunchChange();
         cam.transform.DORotate(new Vector3(0, 0, -fx.RotateDeg), 0.5f);
-        Sequence sequence = DOTween.Sequence()
+        Sequence sequence = NewSequence()
         .Append(obj.transform.DOMove(new Vector3(player.transform.position.x + 2.5f, player.transform.position.y - 0.2f, -1), 0.5f));
         if (success)
         {
             string enemyId = _enemies[slot].Def.Id;
-            int rotateDeg = (int)fx.RotateDeg;
             sequence
             .AppendCallback(() => SoundManager.Instance.BattleSound("Evaision"))
             .Append(player.transform.DOMove(new Vector3(playerOrigin.x - 4f, playerOrigin.y, -1), 0.5f))
             .AppendCallback(() => OnSpriteChangeComplete(playerRender, punch))
             .Append(player.transform.DOMove(new Vector3(playerOrigin.x - 1f, playerOrigin.y, -1), 0.2f))
             .AppendCallback(() => sc.HittedByPunchChange())
-            .AppendCallback(() => CamRotate(+rotateDeg))
+            .AppendCallback(() => CamRotate(fx.RotateDeg))
             .AppendCallback(() => OnDamageObject(enemyId, BattleDamage.Hit1D3.Roll(UnityRng.Instance)))
             .AppendCallback(() => SoundManager.Instance.BattleSound("MartialArts"))
             .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
@@ -920,7 +937,7 @@ public class BattleManager : MonoBehaviour
         playerRender.sprite = punch;
         cam.transform.DORotate(new Vector3(0, 0, fx.RotateDeg), 0.5f);
         // 연출 삽입
-        Sequence sequence = DOTween.Sequence()
+        Sequence sequence = NewSequence()
         .Append(player.transform.DOMove(new Vector3(obj.transform.position.x - 5.5f, obj.transform.position.y - 0.2f, -1), 0.5f));
         if (success)
         {
@@ -940,30 +957,15 @@ public class BattleManager : MonoBehaviour
         else
         {
             PlayerHitReaction hit = fx.MartialFailHit;
-            int rotateDeg = (int)fx.RotateDeg;
-            // 옛 동작 보존: hitted 스프라이트가 없는 슬롯(H4)은 PlayerHittedDagger 가 피해 앞, 있는 슬롯은 피해 뒤
-            bool daggerFirst = hit.PlayerHit == PlayerHitStyle.Dagger && !hit.HittedSprite;
             sequence
             .AppendCallback(() => SoundManager.Instance.BattleSound("Evaision"))
             .Append(obj.transform.DOMove(new Vector3(obj.transform.position.x + 2f, obj.transform.position.y), 0.5f))
             .AppendCallback(() => sc.DeepOneHybridPunchChange())
             .Append(obj.transform.DOMove(new Vector3(obj.transform.position.x - 2f, obj.transform.position.y, -2), 0.2f));
-            if (daggerFirst)
-            {
-                sequence.AppendCallback(() => battlePlayer.PlayerHittedDagger());
-            }
-            if (hit.HittedSprite)
-            {
-                sequence.AppendCallback(() => OnSpriteChangeComplete(playerRender, hitted));
-            }
-            sequence.AppendCallback(() => OnDamageObject("player", _enemies[slot].Def.AttackDamage.Roll(UnityRng.Instance)));
-            if (hit.PlayerHit == PlayerHitStyle.Dagger && !daggerFirst)
-            {
-                sequence.AppendCallback(() => battlePlayer.PlayerHittedDagger());
-            }
+            AppendHitDamage(sequence, slot, hit);
             sequence
             .AppendCallback(() => SoundManager.Instance.BattleSound(hit.HitSound))
-            .AppendCallback(() => CamRotate(-rotateDeg))
+            .AppendCallback(() => CamRotate(-fx.RotateDeg))
             .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
             .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
             .Join(player.transform.DOMove(new Vector3(obj.transform.position.x - 7f, obj.transform.position.y, -1), 1f))
@@ -1013,9 +1015,10 @@ public class BattleManager : MonoBehaviour
         cam.transform.DORotate(new Vector3(0, 0, fx.RotateDeg), 0.5f);
         if (!rock && !molotov)
         {
-            return; // 옛 동작 보존: 돌·화염병이 아니면 연출 시퀀스(TurnEnd 포함)가 없다
+            // 옛 동작 보존: 연출 시퀀스(TurnEnd 포함)가 없다. 돌·화염병일 때만 Deftness_attack 룰렛을 여는 경로라 정상 경로에서는 도달하지 않는 방어 분기다.
+            return;
         }
-        Sequence sequence = DOTween.Sequence();
+        Sequence sequence = NewSequence();
         if (success)
         {
             string enemyId = _enemies[slot].Def.Id;
@@ -1094,7 +1097,7 @@ public class BattleManager : MonoBehaviour
         }
         cam.transform.DORotate(new Vector3(0, 0, -fx.RotateDeg), 0.5f);
         // 연출 삽입
-        Sequence sequence = DOTween.Sequence();
+        Sequence sequence = NewSequence();
         if (success)
         {
             sequence.AppendCallback(() => OnSpriteChangeComplete(playerRender, hitted));
@@ -1136,16 +1139,26 @@ public class BattleManager : MonoBehaviour
         .Append(player.transform.DOMove(originPoint, 0.5f))
         .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
     }
+    private enum MeleeKind { None, Dagger, Bat, Axe }
+    private static MeleeKind MeleeKindOf(string weapon)
+    {
+        switch (weapon)
+        {
+            case "Dagger": return MeleeKind.Dagger;
+            case "Bat": return MeleeKind.Bat;
+            case "Axe": return MeleeKind.Axe;
+            default: return MeleeKind.None;
+        }
+    }
     // P14b F5: SS_attack_Counter(단검·배트·도끼) 5슬롯 x 성공/실패 x 3무기 복제 블록을 통합. 슬롯 차이는 EnemyFxProfiles(MeleeFailHit 포함)로 재현한다.
     private void PlayMelee(int slot, bool success)
     {
         EnemyFxProfile fx = EnemyFxProfiles.All[slot];
         GameObject obj = _enemyObs[slot];
         EnemySpriteChanger sc = _enemySCs[slot];
-        string weapon = DataBaseManager.battleWeapon;
-        bool dagger = weapon == "Dagger";
-        bool bat = weapon == "Bat";
-        bool axe = weapon == "Axe";
+        MeleeKind kind = MeleeKindOf(DataBaseManager.battleWeapon);
+        bool dagger = kind == MeleeKind.Dagger;
+        bool bat = kind == MeleeKind.Bat;
         ApplyZoom(fx.Zoom);
         Vector3 enemyOrigin = obj.transform.position;
         if (dagger)
@@ -1156,17 +1169,18 @@ public class BattleManager : MonoBehaviour
         {
             playerRender.sprite = batReady;
         }
-        else if (axe)
+        else if (kind == MeleeKind.Axe)
         {
             playerRender.sprite = axeReady;
         }
         cam.transform.DORotate(new Vector3(0, 0, fx.RotateDeg), 0.5f);
-        if (!dagger && !bat && !axe)
+        if (kind == MeleeKind.None)
         {
-            return; // 옛 동작 보존: 단검·배트·도끼가 아니면 연출 시퀀스(TurnEnd 포함)가 없다
+            // 옛 동작 보존: 연출 시퀀스(TurnEnd 포함)가 없다. SetEnemy 가 단검·배트·도끼일 때만 SS_attack_Counter 룰렛을 열기 때문에 정상 경로에서는 도달하지 않는 방어 분기다.
+            return;
         }
         Sprite attackSprite = dagger ? daggerAttack : (bat ? batAttack : axeAttack);
-        Sequence sequence = DOTween.Sequence();
+        Sequence sequence = NewSequence();
         if (success)
         {
             string enemyId = _enemies[slot].Def.Id;
@@ -1213,9 +1227,6 @@ public class BattleManager : MonoBehaviour
         else
         {
             PlayerHitReaction hit = fx.MeleeFailHit;
-            int rotateDeg = (int)fx.RotateDeg;
-            // 옛 동작 보존: hitted 스프라이트가 없는 슬롯(H4)은 PlayerHittedDagger 가 피해 앞, 있는 슬롯은 피해 뒤
-            bool daggerFirst = hit.PlayerHit == PlayerHitStyle.Dagger && !hit.HittedSprite;
             // 옛 동작 보존: H2·D1 의 배트만 resetPlayer 가 서기 스프라이트 앞(나머지 무기는 뒤)
             bool resetBeforeStand = bat && (slot == SlotHybrid2 || slot == SlotDeepOne1);
             sequence
@@ -1224,22 +1235,10 @@ public class BattleManager : MonoBehaviour
             .Append(obj.transform.DOMove(new Vector3(obj.transform.position.x + 2f, obj.transform.position.y), 0.5f))
             .AppendCallback(() => sc.DeepOneHybridPunchChange())
             .Append(obj.transform.DOMove(new Vector3(obj.transform.position.x - 2f, obj.transform.position.y, -2), 0.2f));
-            if (daggerFirst)
-            {
-                sequence.AppendCallback(() => battlePlayer.PlayerHittedDagger());
-            }
-            if (hit.HittedSprite)
-            {
-                sequence.AppendCallback(() => OnSpriteChangeComplete(playerRender, hitted));
-            }
-            sequence.AppendCallback(() => OnDamageObject("player", _enemies[slot].Def.AttackDamage.Roll(UnityRng.Instance)));
-            if (hit.PlayerHit == PlayerHitStyle.Dagger && !daggerFirst)
-            {
-                sequence.AppendCallback(() => battlePlayer.PlayerHittedDagger());
-            }
+            AppendHitDamage(sequence, slot, hit);
             sequence
             .AppendCallback(() => SoundManager.Instance.BattleSound(hit.HitSound))
-            .AppendCallback(() => CamRotate(-rotateDeg))
+            .AppendCallback(() => CamRotate(-fx.RotateDeg))
             .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
             .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
             .Join(player.transform.DOMove(new Vector3(obj.transform.position.x - 7f, obj.transform.position.y, -1), 1f))
@@ -1355,12 +1354,13 @@ public class BattleManager : MonoBehaviour
         cam.transform.DORotate(new Vector3(0, 0, fx.RotateDeg), 0.5f);
         if (kind == ShootKind.None)
         {
-            return; // 옛 동작 보존: 4총이 아니면 연출 시퀀스(TurnEnd 포함)가 없다
+            // 옛 동작 보존: 연출 시퀀스(TurnEnd 포함)가 없다. SetEnemy 가 4총일 때만 MS_attack 룰렛을 열기 때문에 정상 경로에서는 도달하지 않는 방어 분기다.
+            return;
         }
         Sprite attackSprite = ShootAttackSprite(kind);
         string soundPrefix = ShootSoundPrefix(kind);
         float retreat = (int)kind; // 후퇴 거리: 권총 1, 리볼버 2, 소총 3, 산탄 4
-        Sequence sequence = DOTween.Sequence();
+        Sequence sequence = NewSequence();
         if (success)
         {
             string enemyId = _enemies[slot].Def.Id;
@@ -1370,8 +1370,8 @@ public class BattleManager : MonoBehaviour
             .AppendCallback(() => OnSpriteChangeComplete(playerRender, attackSprite))
             .AppendCallback(() => OnDamageObject(enemyId, damage.Roll(UnityRng.Instance)))
             .AppendCallback(() => SoundManager.Instance.BattleSound(soundPrefix + "_Attack"));
-            // 옛 동작 보존: H3·H4 의 권총만 명중 사운드(SmallPisol_Hit)가 없다
-            if (kind != ShootKind.SmallPistol || (slot != SlotHybrid3 && slot != SlotHybrid4))
+            // 옛 동작 보존: H3·H4 의 권총만 명중 사운드(SmallPisol_Hit)가 없다(프로필 SkipPistolHitSound)
+            if (kind != ShootKind.SmallPistol || !fx.SkipPistolHitSound)
             {
                 sequence.AppendCallback(() => SoundManager.Instance.BattleSound(soundPrefix + "_Hit"));
             }
@@ -1407,81 +1407,59 @@ public class BattleManager : MonoBehaviour
         .Append(player.transform.DOMove(originPoint, 0.5f))
         .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
     }
+    // 룰렛 결과를 행동별 연출로 보낸다. 슬롯 하나만 고른다(첫 해당 슬롯).
     public void RetrunRolletResult(string PlayerAction, string Success, string Enemy)
     {
-        if (PlayerAction == "evasion")
+        switch (PlayerAction)
         {
-            for (int slot = 0; slot < _enemies.Length && slot < EnemyFxProfiles.All.Length; slot++)
-            {
-                if (IsEnemyAttack(slot))
+            case "evasion":
+                PlayOnFirstSlot(IsEnemyAttack, PlayEvade, IsSuccess(Success, false));
+                break;
+            case "counterattack":
+                PlayOnFirstSlot(IsEnemyAttack, PlayCounter, IsSuccess(Success, false));
+                break;
+            case "MA_attack_Counter":
+                PlayOnFirstSlot(IsPointer, PlayMartialAttack, IsSuccess(Success, false));
+                break;
+            case "SS_attack_Counter":
+                PlayOnFirstSlot(IsPointer, PlayMelee, IsSuccess(Success, false));
+                break;
+            case "MS_attack":
+                PlayOnFirstSlot(IsPointer, PlayShoot, IsSuccess(Success, true));
+                break;
+            case "Deftness_attack":
+                PlayOnFirstSlot(IsPointer, PlayDeftness, IsSuccess(Success, true));
+                break;
+            case "EnemyDeftness":
+                if (HasEnemyDef(SlotHybrid3))
                 {
-                    PlayEvade(slot, Success == "Success");
-                    break;
+                    PlayEnemyDeftness(SlotHybrid3, IsSuccess(Success, true));
                 }
-            }
-        }
-        if (PlayerAction == "counterattack")
-        {
-            for (int slot = 0; slot < _enemies.Length && slot < EnemyFxProfiles.All.Length; slot++)
-            {
-                if (IsEnemyAttack(slot))
+                break;
+            case "DeepOneDeftness":
+                if (HasEnemyDef(SlotDeepOne1))
                 {
-                    PlayCounter(slot, Success == "Success");
-                    break;
+                    PlayEnemyDeftness(SlotDeepOne1, IsSuccess(Success, true));
                 }
-            }
+                break;
         }
-        if (PlayerAction == "MA_attack_Counter")
+    }
+    private bool HasEnemyDef(int slot)
+    {
+        return slot < _enemies.Length && slot < EnemyFxProfiles.All.Length && _enemies[slot] != null && _enemies[slot].Def != null;
+    }
+    private void PlayOnFirstSlot(System.Func<int, bool> isTarget, System.Action<int, bool> play, bool success)
+    {
+        for (int slot = 0; slot < _enemies.Length && slot < EnemyFxProfiles.All.Length; slot++)
         {
-            for (int slot = 0; slot < _enemies.Length && slot < EnemyFxProfiles.All.Length; slot++)
+            if (isTarget(slot))
             {
-                if (IsPointer(slot))
+                if (HasEnemyDef(slot))
                 {
-                    PlayMartialAttack(slot, Success == "Success");
-                    break;
+                    play(slot, success);
                 }
+                return;
             }
-        }
-        if (PlayerAction == "SS_attack_Counter")
-        {
-            for (int slot = 0; slot < _enemies.Length && slot < EnemyFxProfiles.All.Length; slot++)
-            {
-                if (IsPointer(slot))
-                {
-                    PlayMelee(slot, Success == "Success");
-                    break;
-                }
-            }
-        }
-        if (PlayerAction == "MS_attack")
-        {
-            for (int slot = 0; slot < _enemies.Length && slot < EnemyFxProfiles.All.Length; slot++)
-            {
-                if (IsPointer(slot))
-                {
-                    PlayShoot(slot, Success == "Result : Success" || Success == "Result : Critical Success");
-                    break;
-                }
-            }
-        }
-        if (PlayerAction == "Deftness_attack")
-        {
-            for (int slot = 0; slot < _enemies.Length && slot < EnemyFxProfiles.All.Length; slot++)
-            {
-                if (IsPointer(slot))
-                {
-                    PlayDeftness(slot, Success == "Result : Success" || Success == "Result : Critical Success");
-                    break;
-                }
-            }
-        }
-        if (PlayerAction == "EnemyDeftness")
-        {
-            PlayEnemyDeftness(SlotHybrid3, Success == "Result : Success" || Success == "Result : Critical Success");
-        }
-        if (PlayerAction == "DeepOneDeftness")
-        {
-            PlayEnemyDeftness(SlotDeepOne1, Success == "Result : Success" || Success == "Result : Critical Success");
         }
     }
     void OnDamageObject(string subject, int damage, string Weapon = "")

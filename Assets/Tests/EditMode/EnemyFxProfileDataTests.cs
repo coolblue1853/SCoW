@@ -11,7 +11,7 @@ namespace SCoW.Tests
     {
         // 순서: H1, H2, H3, H4, D1 (EnemyDefs.All 과 같다)
         private static readonly CamZoom[] Zoom = { CamZoom.Midle, CamZoom.Down, CamZoom.Up, CamZoom.Up, CamZoom.None };
-        private static readonly float[] Rotate = { 5f, 5f, 5f, 1f, 1f };
+        private static readonly int[] Rotate = { 5, 5, 5, 1, 1 };
         private static readonly float[] EvadeSec = { 0.7f, 1f, 1f, 1f, 1f };
         private static readonly bool[] EvadeYFromEnemy = { true, false, false, false, false };
         private static readonly bool[] ZoomInEvadeFail = { true, true, true, false, false };
@@ -40,6 +40,19 @@ namespace SCoW.Tests
         {
             Assert.AreEqual(EnemyDefs.All.Length, EnemyFxProfiles.All.Length);
             Assert.AreEqual(5, EnemyFxProfiles.All.Length);
+        }
+
+        [Test]
+        public void PistolHitSoundSkippedOnlyOnHybrid3And4_DaggerBeforeDamageOnlyHybrid4()
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                EnemyFxProfile p = EnemyFxProfiles.All[i];
+                Assert.AreEqual(i == 2 || i == 3, p.SkipPistolHitSound, EnemyDefs.All[i].Id);
+                Assert.AreEqual(i == 3, p.EvadeFailHit.DaggerBeforeDamage, EnemyDefs.All[i].Id);
+                Assert.AreEqual(i == 3, p.MartialFailHit.DaggerBeforeDamage, EnemyDefs.All[i].Id);
+                Assert.AreEqual(i == 3, p.MeleeFailHit.DaggerBeforeDamage, EnemyDefs.All[i].Id);
+            }
         }
 
         [Test]

@@ -26,9 +26,12 @@ namespace SCoW.Core.Rules
         public readonly bool HittedSprite;
         /// <summary>battlePlayer.resetPlayer() 호출 여부.</summary>
         public readonly bool ResetPlayer;
+        /// <summary>PlayerHittedDagger 가 피해(OnDamageObject)보다 앞(H4 — hitted 스프라이트가 없는 슬롯). false 면 피해 뒤. PlayerHit 가 Dagger 일 때만 의미 있다.</summary>
+        public readonly bool DaggerBeforeDamage;
 
-        public PlayerHitReaction(PlayerHitStyle playerHit, string hitSound, bool hittedSprite, bool resetPlayer)
+        public PlayerHitReaction(PlayerHitStyle playerHit, string hitSound, bool hittedSprite, bool resetPlayer, bool daggerBeforeDamage = false)
         {
+            DaggerBeforeDamage = daggerBeforeDamage;
             PlayerHit = playerHit;
             HitSound = hitSound;
             HittedSprite = hittedSprite;
@@ -43,7 +46,7 @@ namespace SCoW.Core.Rules
     public readonly struct EnemyFxProfile
     {
         public readonly CamZoom Zoom;
-        public readonly float RotateDeg;
+        public readonly int RotateDeg;
         /// <summary>evasion·counterattack 실패(플레이어가 맞음).</summary>
         public readonly PlayerHitReaction EvadeFailHit;
         /// <summary>MA_attack_Counter 실패.</summary>
@@ -64,10 +67,12 @@ namespace SCoW.Core.Rules
         public readonly bool ResetZOnTurnEnd;
         /// <summary>도망(RunYes) 판정의 상대 Dex 로 쓰는 슬롯(출시판은 H1 고정).</summary>
         public readonly bool RunAwayOpponent;
+        /// <summary>MS_attack 명중 때 권총 명중 사운드(SmallPisol_Hit)를 생략(H3·H4 만, 출시판 동작).</summary>
+        public readonly bool SkipPistolHitSound;
 
         public EnemyFxProfile(
             CamZoom zoom,
-            float rotateDeg,
+            int rotateDeg,
             PlayerHitReaction evadeFailHit,
             PlayerHitReaction martialFailHit,
             PlayerHitReaction meleeFailHit,
@@ -77,8 +82,10 @@ namespace SCoW.Core.Rules
             bool camRotateResetOnAttack,
             bool camResetBeforeTurnEnd = false,
             bool resetZOnTurnEnd = false,
-            bool runAwayOpponent = false)
+            bool runAwayOpponent = false,
+            bool skipPistolHitSound = false)
         {
+            SkipPistolHitSound = skipPistolHitSound;
             ResetZOnTurnEnd = resetZOnTurnEnd;
             RunAwayOpponent = runAwayOpponent;
             CamResetBeforeTurnEnd = camResetBeforeTurnEnd;
@@ -104,35 +111,35 @@ namespace SCoW.Core.Rules
         {
             // DeepOneHybrid1
             new EnemyFxProfile(
-                CamZoom.Midle, 5f,
+                CamZoom.Midle, 5,
                 new PlayerHitReaction(PlayerHitStyle.None, Martial, true, false),
                 new PlayerHitReaction(PlayerHitStyle.None, Martial, true, false),
                 new PlayerHitReaction(PlayerHitStyle.None, Martial, true, false),
                 0.7f, true, true, false, resetZOnTurnEnd: true, runAwayOpponent: true),
             // DeepOneHybrid2
             new EnemyFxProfile(
-                CamZoom.Down, 5f,
+                CamZoom.Down, 5,
                 new PlayerHitReaction(PlayerHitStyle.Dagger, Dagger, true, true),
                 new PlayerHitReaction(PlayerHitStyle.None, Dagger, true, true),
                 new PlayerHitReaction(PlayerHitStyle.None, Martial, true, true),
                 1f, false, true, false),
             // DeepOneHybrid3
             new EnemyFxProfile(
-                CamZoom.Up, 5f,
+                CamZoom.Up, 5,
                 new PlayerHitReaction(PlayerHitStyle.None, Martial, true, false),
                 new PlayerHitReaction(PlayerHitStyle.None, Martial, true, false),
                 new PlayerHitReaction(PlayerHitStyle.None, Martial, true, false),
-                1f, false, true, false),
+                1f, false, true, false, skipPistolHitSound: true),
             // DeepOneHybrid4
             new EnemyFxProfile(
-                CamZoom.Up, 1f,
-                new PlayerHitReaction(PlayerHitStyle.Dagger, Dagger, false, true),
-                new PlayerHitReaction(PlayerHitStyle.Dagger, Dagger, false, true),
-                new PlayerHitReaction(PlayerHitStyle.Dagger, Dagger, false, true),
-                1f, false, false, true, true),
+                CamZoom.Up, 1,
+                new PlayerHitReaction(PlayerHitStyle.Dagger, Dagger, false, true, true),
+                new PlayerHitReaction(PlayerHitStyle.Dagger, Dagger, false, true, true),
+                new PlayerHitReaction(PlayerHitStyle.Dagger, Dagger, false, true, true),
+                1f, false, false, true, true, skipPistolHitSound: true),
             // DeepOne1
             new EnemyFxProfile(
-                CamZoom.None, 1f,
+                CamZoom.None, 1,
                 new PlayerHitReaction(PlayerHitStyle.Dagger, Dagger, true, true),
                 new PlayerHitReaction(PlayerHitStyle.None, Dagger, true, true),
                 new PlayerHitReaction(PlayerHitStyle.None, Dagger, true, true),
