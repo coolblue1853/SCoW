@@ -42,3 +42,4 @@
 - 11-30: P14b F6(b6f7007, MS_attack 4무기x5슬롯 → PlayShoot, 약 -750줄) push. 트레이스 40조합 동일(조합 사이 KillAll), EditMode 537, 리뷰 필수 없음. 옛 버그 발견: 권총 준비 스프라이트 "SmallPistoll" 오타로 미표시 → F8.
 - 11-30: P14b 완료 — F7(80e2429 TurnEnd z 리셋·RunYes Dex 프로필 플래그), F8(02a16db switch 정리·SetLink·DaggerBeforeDamage·SkipPistolHitSound·Def 가드), 권총 준비 자세 오타 수정(e48b6c4, 스샷 Logs/playtest/pistol_ready_*.png, 정상 속도에선 1프레임 이하). 트레이스 94조합 동일, EditMode 539, 리뷰 필수 없음. 권장: SetLink 추가 후 씬 전환 검증 1회. 남음: FxF1Capture.cs·cmp_tmp.py 임시 파일(사용자 삭제 대기).
 - 11-30: LIMB-1 문서 개정(58bc71b, 9부위·통짜 스프라이트, Q-LIMB-15~18), L0 순수 엔진(23baab6, Core/Rules/Limb 7파일 + 테스트 65개, EditMode 604) push. 게임 연동 미검증(L1~). 권장 넘김: LimbSet 일괄 로드, SkillMod 문자열 할당, LimbWeights 중복, LegacySummary 이름.
+- 11-30: LIMB-1 L1(35003d0, LimbStore·LimbKeys·LimbSet.LoadAll, GameState Flags/Counters/Texts 위에 얹음, SaveCodec 무변경) push. EditMode 619, 리뷰 필수 없음. 실제 슬롯 파일·게임 연동 미검증(L2~).
