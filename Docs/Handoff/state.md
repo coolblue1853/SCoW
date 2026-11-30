@@ -46,3 +46,5 @@
 - 11-30: LIMB-1 L2(a2d65ab, SkillMod·CanUse 메뉴 회색(LimbMenuGate)·GaugeFactor·월드 SpeedFactor, 끔 모드 원래 값 통과) push. EditMode 629, 실측 사격 60→45·속도 끔14.0/B9.8/A11.9/C5.6. 미검증: 실제 패드·키보드 메뉴 이동, 파티 게이지 실플레이, PreviewAttack 보정 없음. Q-LIMB-19(월드 달리기 입력 없음).
 - 11-30: LIMB-1 L3(피격 부위 굴림·출혈·SAN 충격, LimbBattle/BattleField.Limb/BattleManager.DamagePlayer) 구현. EditMode 648 통과(골든 끔 모드 동일 확인), 솔로·파티 실플레이로 부위 변화·저장 확인. 미검증: 솔로 Crippled/Lost·SAN 판정 실플레이(단위 테스트만), 순화 모드 솔로 행동 불가, 월드 복귀 후 부위 유지. Q-LIMB-20~22.
 - 11-30: LIMB-1 L4(부위 HUD 수첩 "몸" 탭·LimbToast·설정/생성 난이도 선택) 구현. EditMode 657 통과, 스샷 Docs/Screenshots/LimbL4/(미커밋). 미검증: 실제 솔로·파티 전투에서 피격 후 토스트, 타이틀->새 게임 실흐름, 실패널 마우스 클릭 경로.
+- 11-30 저녁: LIMB-1 L3(e7a0744)·L4(65c0914, 몸 탭·토스트·난이도)·L5(9c1d49a, 응급처치·병원·목발/휠체어·회복·고착)·UI 눈 검증 보정(187b7f3)·L7(8b382c7, 함정 엔진·limb.step·광기 자해·동료)·L6(139b38a, 스프라이트 세트 교체 View, 그림 칸 33개 비움 — 사용자 수정 그림 대기, 데이터 Assets/Resources/Limb/LimbSpriteSets.asset) push. EditMode 693.
+- 미검증: 실제 전투 종료 직후 부위 토스트, 몸 탭 마우스 클릭, 광기 자해·동료 실플레이, 연속 이동 걷기 프레임. 미연결: 함정(하수도에 위험 지점 없음), limb.step 장면 배치, 의수·의족·안대 상점. 한 손 결손이 오른쪽을 볼 때 양팔 없음 세트로 대체됨(뒤쪽 팔 세트 사용자 결정 대기). Assets/Screenshots/ 원본 PNG 남음(gitignore, 사용자 삭제).
