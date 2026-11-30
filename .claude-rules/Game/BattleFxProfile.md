@@ -116,7 +116,7 @@ private void PlayDeftness(int slot, bool success);         // Deftness_attack, E
 | F3 **완료(11-27)** | MA_attack_Counter → `PlayMartialAttack`(슬롯 선택은 `IsPointer`, 실패 피격은 `MartialFailHit`). 5슬롯 x 성공/실패 10조합 구·신 120프레임 트레이스 동일(위치·카메라·스프라이트·플레이어 HP·적 피해량). 불일치 보존: `CamRotate(0)` 위치가 H4 는 TurnEnd 앞·D1 은 뒤·H1~H3 없음 → 프로필 `CamResetBeforeTurnEnd`(H4 만 true) 추가, 성공 적 Id 는 `Def.Id` | -180 |
 | F4 **완료(11-30)** | Deftness_attack → `PlayDeftness`(슬롯 선택 `IsPointer`, 줌·회전·CamRotate 위치는 프로필 재사용), EnemyDeftness/DeepOneDeftness → `PlayEnemyDeftness`(slot 로 혼혈3 돌·심해인1 독 구분). 24조합(5슬롯x돌·화염병x성공/실패 20 + 적 손재주 4) 구·신 120프레임 트레이스 동일(적 HP 는 피해량으로 정규화, 1프레임 camP 0.001 흔들림 노이즈). 불일치 보존: H4 돌 명중은 H3 의 SC(`HittedByShotgunChange`) 호출, 돌·화염병 아닌 무기는 시퀀스 없음 | -400 |
 | F5 **완료(11-30)** | SS_attack_Counter → `PlayMelee`(슬롯 선택 `IsPointer`, 실패 피격은 `MeleeFailHit`, 줌·회전·CamRotate 위치는 프로필 재사용). 30조합(3무기 x 5슬롯 x 성공/실패) 구·신 120프레임 트레이스 동일(적 HP 는 피해량으로 정규화, st·camP 잡음 제외). 불일치 보존: H1 단검만 성공 사운드가 피해 앞, H2·D1 배트만 `resetPlayer` 가 서기 스프라이트 앞, 단검·배트·도끼 아니면 시퀀스 없음(TurnEnd 건너뜀) | -700 |
-| F6 | MS_attack → `PlayShoot` (4무기, 가장 큼) | -800 |
+| F6 **완료(11-30)** | MS_attack → `PlayShoot`(슬롯 선택 `IsPointer`, 무기는 작은 enum `ShootKind`, 줌·회전·CamRotate 위치는 프로필 재사용). 40조합(4무기 x 5슬롯 x 성공/실패) 구·신 120프레임 트레이스 동일(적 HP 는 피해량으로 정규화, st·camP 잡음 제외, 조합 사이 KillAll·위치 복원). 불일치 보존: 준비 스프라이트는 오타 `"SmallPistoll"` 일 때만 권총용(실제 `"SmallPistol"` 은 안 바뀜), H3·H4 권총만 `SmallPisol_Hit` 없음, 4총 아니면 시퀀스 없음(TurnEnd 건너뜀), H4 만 `CamRotate(0)` 이 TurnEnd 앞 | -750 |
 | F7 | `TurnEnd` Hybrid1 z 리셋, `RunYes` Hybrid1 Dex (아래 §5) | 소 |
 | F8 | 빈 껍데기가 된 `RetrunRolletResult` 를 `switch` 로 정리, 도구 스크립트 제거 | |
 

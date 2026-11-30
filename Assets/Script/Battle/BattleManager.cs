@@ -1259,6 +1259,142 @@ public class BattleManager : MonoBehaviour
         .Append(player.transform.DOMove(originPoint, 0.5f))
         .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
     }
+    private enum ShootKind { None = 0, SmallPistol = 1, Revolver = 2, Rifle = 3, Shotgun = 4 } // 값 1~4 는 플레이어 후퇴 거리(x)로도 쓴다
+    private static ShootKind ShootKindOf(string weapon)
+    {
+        switch (weapon)
+        {
+            case "SmallPistol": return ShootKind.SmallPistol;
+            case "Revolver": return ShootKind.Revolver;
+            case "Rifle": return ShootKind.Rifle;
+            case "Shotgun": return ShootKind.Shotgun;
+            default: return ShootKind.None;
+        }
+    }
+    private Sprite ShootAttackSprite(ShootKind kind)
+    {
+        switch (kind)
+        {
+            case ShootKind.SmallPistol: return smallPistolAttack;
+            case ShootKind.Revolver: return revolverAttack;
+            case ShootKind.Rifle: return rifleAttack;
+            default: return shotgunAttack;
+        }
+    }
+    private static DiceExpr ShootDamage(ShootKind kind)
+    {
+        switch (kind)
+        {
+            case ShootKind.SmallPistol: return BattleDamage.SmallPistol;
+            case ShootKind.Revolver: return BattleDamage.Revolver;
+            case ShootKind.Rifle: return BattleDamage.Rifle;
+            default: return BattleDamage.Shotgun;
+        }
+    }
+    // 사운드 키 접두(출시판 오디오 키라 권총의 "SmallPisol" 오타 유지)
+    private static string ShootSoundPrefix(ShootKind kind)
+    {
+        switch (kind)
+        {
+            case ShootKind.SmallPistol: return "SmallPisol";
+            case ShootKind.Revolver: return "Revolver";
+            case ShootKind.Rifle: return "Rifle";
+            default: return "Shotgun";
+        }
+    }
+    private static void ShootHitSprite(EnemySpriteChanger sc, ShootKind kind)
+    {
+        switch (kind)
+        {
+            case ShootKind.SmallPistol: sc.HittedBySmallPistolChange(); break;
+            case ShootKind.Revolver: sc.HittedByRevolverChange(); break;
+            case ShootKind.Rifle: sc.HittedByRifleChnage(); break;
+            default: sc.HittedByShotgunChange(); break;
+        }
+    }
+    // P14b F6: MS_attack(권총·리볼버·소총·산탄) 5슬롯 x 성공/실패 x 4무기 복제 블록을 통합. 슬롯 차이는 EnemyFxProfiles 로 재현한다.
+    private void PlayShoot(int slot, bool success)
+    {
+        EnemyFxProfile fx = EnemyFxProfiles.All[slot];
+        GameObject obj = _enemyObs[slot];
+        EnemySpriteChanger sc = _enemySCs[slot];
+        string weapon = DataBaseManager.battleWeapon;
+        ShootKind kind = ShootKindOf(weapon);
+        ApplyZoom(fx.Zoom);
+        Vector3 enemyOrigin = obj.transform.position;
+        Vector3 playerOrigin = player.transform.position;
+        // 옛 동작 보존: 준비 자세 스프라이트는 "SmallPistoll"(오타)일 때만 권총용이 들어가고, 실제 "SmallPistol" 은 준비 스프라이트를 바꾸지 않는다
+        if (weapon == "SmallPistoll")
+        {
+            playerRender.sprite = smallPistolReady;
+        }
+        else if (kind == ShootKind.Revolver)
+        {
+            playerRender.sprite = revolverReady;
+        }
+        else if (kind == ShootKind.Rifle)
+        {
+            playerRender.sprite = rifleReady;
+        }
+        else if (kind == ShootKind.Shotgun)
+        {
+            playerRender.sprite = shotgunReady;
+        }
+        cam.transform.DORotate(new Vector3(0, 0, fx.RotateDeg), 0.5f);
+        if (kind == ShootKind.None)
+        {
+            return; // 옛 동작 보존: 4총이 아니면 연출 시퀀스(TurnEnd 포함)가 없다
+        }
+        Sprite attackSprite = ShootAttackSprite(kind);
+        string soundPrefix = ShootSoundPrefix(kind);
+        float retreat = (int)kind; // 후퇴 거리: 권총 1, 리볼버 2, 소총 3, 산탄 4
+        Sequence sequence = DOTween.Sequence();
+        if (success)
+        {
+            string enemyId = _enemies[slot].Def.Id;
+            DiceExpr damage = ShootDamage(kind);
+            sequence
+            .AppendCallback(() => ShootHitSprite(sc, kind))
+            .AppendCallback(() => OnSpriteChangeComplete(playerRender, attackSprite))
+            .AppendCallback(() => OnDamageObject(enemyId, damage.Roll(UnityRng.Instance)))
+            .AppendCallback(() => SoundManager.Instance.BattleSound(soundPrefix + "_Attack"));
+            // 옛 동작 보존: H3·H4 의 권총만 명중 사운드(SmallPisol_Hit)가 없다
+            if (kind != ShootKind.SmallPistol || (slot != SlotHybrid3 && slot != SlotHybrid4))
+            {
+                sequence.AppendCallback(() => SoundManager.Instance.BattleSound(soundPrefix + "_Hit"));
+            }
+            sequence
+            .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
+            .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
+            .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
+            .Join(player.transform.DOMove(new Vector3(playerOrigin.x - retreat, playerOrigin.y, -1), 1f));
+        }
+        else
+        {
+            sequence
+            .AppendCallback(() => OnSpriteChangeComplete(playerRender, attackSprite))
+            .AppendCallback(() => SoundManager.Instance.BattleSound(soundPrefix + "_Attack"))
+            .Join(player.transform.DOMove(new Vector3(playerOrigin.x - retreat, playerOrigin.y, -1), 1f));
+        }
+        sequence
+        .AppendInterval(0.5f) // 2초 대기
+        .AppendCallback(() => sc.StandChange())
+        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand));
+        // 옛 동작 보존: H4 는 CamRotate(0) 이 TurnEnd 앞, D1 은 뒤, H1~H3 는 없음(TurnEnd 의 ResetCam 에 의존)
+        bool camResetFirst = fx.CamRotateResetOnAttack && fx.CamResetBeforeTurnEnd;
+        if (camResetFirst)
+        {
+            sequence.AppendCallback(() => CamRotate(0));
+        }
+        sequence.AppendCallback(() => TurnEnd());
+        if (fx.CamRotateResetOnAttack && !camResetFirst)
+        {
+            sequence.AppendCallback(() => CamRotate(0));
+        }
+        sequence
+        .Append(player.transform.DOMove(originPoint, 0.5f))
+        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
+    }
     public void RetrunRolletResult(string PlayerAction, string Success, string Enemy)
     {
         if (PlayerAction == "evasion")
@@ -1307,893 +1443,12 @@ public class BattleManager : MonoBehaviour
         }
         if (PlayerAction == "MS_attack")
         {
-            if (IsPointer(SlotHybrid1))
+            for (int slot = 0; slot < _enemies.Length && slot < EnemyFxProfiles.All.Length; slot++)
             {
-                BattleCameraMove.Instance.ZoomMidle();
-                Vector3 enemyOrigin = deepOneHybrid1Ob.transform.position;
-                Vector3 playerOrigin = player.transform.position;
-                GameObject obj = deepOneHybrid1Ob;
-                if (Success == "Result : Success" || Success == "Result : Critical Success")
+                if (IsPointer(slot))
                 {
-                    if (DataBaseManager.battleWeapon == "SmallPistoll")
-                    {
-                        playerRender.sprite = smallPistolReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Revolver")
-                    {
-                        playerRender.sprite = revolverReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Rifle")
-                    {
-                        playerRender.sprite = rifleReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Shotgun")
-                    {
-                        playerRender.sprite = shotgunReady;
-                    }
-                    cam.transform.DORotate(new Vector3(0, 0, 5), 0.5f);
-                    if (DataBaseManager.battleWeapon == "SmallPistol")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOneHybrid1SC.HittedBySmallPistolChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, smallPistolAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOneHybrid1", BattleDamage.SmallPistol.Roll(UnityRng.Instance)))//1D6
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("SmallPisol_Attack"))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("SmallPisol_Hit"))
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 1f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid1SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Revolver")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOneHybrid1SC.HittedByRevolverChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, revolverAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOneHybrid1", BattleDamage.Revolver.Roll(UnityRng.Instance)))//1d10+2
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Revolver_Attack"))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Revolver_Hit"))
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid1SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Rifle")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOneHybrid1SC.HittedByRifleChnage())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, rifleAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOneHybrid1", BattleDamage.Rifle.Roll(UnityRng.Instance)))//2D6+2
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Rifle_Attack"))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Rifle_Hit"))
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 3f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid1SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Shotgun")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOneHybrid1SC.HittedByShotgunChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, shotgunAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOneHybrid1", BattleDamage.Shotgun.Roll(UnityRng.Instance)))//1D6
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Shotgun_Attack"))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Shotgun_Hit"))
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 4f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid1SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                }
-                else
-                {
-                    if (DataBaseManager.battleWeapon == "SmallPistoll")
-                    {
-                        playerRender.sprite = smallPistolReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Revolver")
-                    {
-                        playerRender.sprite = revolverReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Rifle")
-                    {
-                        playerRender.sprite = rifleReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Shotgun")
-                    {
-                        playerRender.sprite = shotgunReady;
-                    }
-                    cam.transform.DORotate(new Vector3(0, 0, 5), 0.5f);
-                    if (DataBaseManager.battleWeapon == "SmallPistol")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, smallPistolAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("SmallPisol_Attack"))//1D6
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 1f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid1SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Revolver")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, revolverAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Revolver_Attack"))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid1SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Rifle")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, rifleAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Rifle_Attack"))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 3f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid1SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Shotgun")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, shotgunAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Shotgun_Attack"))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 4f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid1SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                }
-            }
-            else if (IsPointer(SlotHybrid2))
-            {
-                BattleCameraMove.Instance.ZoomDown();
-                Vector3 playerOrigin = player.transform.position;
-                Vector3 enemyOrigin = deepOneHybrid2Ob.transform.position;
-                GameObject obj = deepOneHybrid2Ob;
-                if (Success == "Result : Success" || Success == "Result : Critical Success")
-                {
-                    if (DataBaseManager.battleWeapon == "SmallPistoll")
-                    {
-                        playerRender.sprite = smallPistolReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Revolver")
-                    {
-                        playerRender.sprite = revolverReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Rifle")
-                    {
-                        playerRender.sprite = rifleReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Shotgun")
-                    {
-                        playerRender.sprite = shotgunReady;
-                    }
-                    cam.transform.DORotate(new Vector3(0, 0, 5), 0.5f);
-                    if (DataBaseManager.battleWeapon == "SmallPistol")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOneHybrid2SC.HittedBySmallPistolChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, smallPistolAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOneHybrid2", BattleDamage.SmallPistol.Roll(UnityRng.Instance)))//1D6
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("SmallPisol_Attack"))//1D6
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("SmallPisol_Hit"))
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 1f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid2SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Revolver")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOneHybrid2SC.HittedByRevolverChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, revolverAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOneHybrid2", BattleDamage.Revolver.Roll(UnityRng.Instance)))//1d10+2
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Revolver_Attack"))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Revolver_Hit"))
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid2SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Rifle")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOneHybrid2SC.HittedByRifleChnage())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, rifleAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOneHybrid2", BattleDamage.Rifle.Roll(UnityRng.Instance)))//2D6+2
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Rifle_Attack"))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Rifle_Hit"))
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 3f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid2SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Shotgun")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOneHybrid2SC.HittedByShotgunChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, shotgunAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOneHybrid2", BattleDamage.Shotgun.Roll(UnityRng.Instance)))//1D6
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Shotgun_Attack"))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Shotgun_Hit"))
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 4f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid2SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                }
-                else
-                {
-                    if (DataBaseManager.battleWeapon == "SmallPistoll")
-                    {
-                        playerRender.sprite = smallPistolReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Revolver")
-                    {
-                        playerRender.sprite = revolverReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Rifle")
-                    {
-                        playerRender.sprite = rifleReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Shotgun")
-                    {
-                        playerRender.sprite = shotgunReady;
-                    }
-                    cam.transform.DORotate(new Vector3(0, 0, 5), 0.5f);
-                    if (DataBaseManager.battleWeapon == "SmallPistol")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, smallPistolAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("SmallPisol_Attack"))//1D6
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 1f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid2SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Revolver")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, revolverAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Revolver_Attack"))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid2SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Rifle")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, rifleAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Rifle_Attack"))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 3f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid2SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Shotgun")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, shotgunAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Shotgun_Attack"))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 4f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid2SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                }
-            }
-            else if (IsPointer(SlotHybrid3))
-            {
-                BattleCameraMove.Instance.ZoomUp();
-                Vector3 playerOrigin = player.transform.position;
-                Vector3 enemyOrigin = deepOneHybrid3Ob.transform.position;
-                GameObject obj = deepOneHybrid3Ob;
-                if (Success == "Result : Success" || Success == "Result : Critical Success")
-                {
-                    if (DataBaseManager.battleWeapon == "SmallPistoll")
-                    {
-                        playerRender.sprite = smallPistolReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Revolver")
-                    {
-                        playerRender.sprite = revolverReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Rifle")
-                    {
-                        playerRender.sprite = rifleReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Shotgun")
-                    {
-                        playerRender.sprite = shotgunReady;
-                    }
-                    cam.transform.DORotate(new Vector3(0, 0, 5), 0.5f);
-                    if (DataBaseManager.battleWeapon == "SmallPistol")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOneHybrid3SC.HittedBySmallPistolChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, smallPistolAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOneHybrid3", BattleDamage.SmallPistol.Roll(UnityRng.Instance)))//1D6
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("SmallPisol_Attack"))//1D6
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 1f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid3SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Revolver")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOneHybrid3SC.HittedByRevolverChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, revolverAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOneHybrid3", BattleDamage.Revolver.Roll(UnityRng.Instance)))//1d10+2
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Revolver_Attack"))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Revolver_Hit"))
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid3SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Rifle")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOneHybrid3SC.HittedByRifleChnage())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, rifleAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOneHybrid3", BattleDamage.Rifle.Roll(UnityRng.Instance)))//2D6+2
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Rifle_Attack"))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Rifle_Hit"))
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 3f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid3SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Shotgun")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOneHybrid3SC.HittedByShotgunChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, shotgunAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOneHybrid3", BattleDamage.Shotgun.Roll(UnityRng.Instance)))//1D6
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Shotgun_Attack"))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Shotgun_Hit"))
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 4f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid3SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                }
-                else
-                {
-                    if (DataBaseManager.battleWeapon == "SmallPistoll")
-                    {
-                        playerRender.sprite = smallPistolReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Revolver")
-                    {
-                        playerRender.sprite = revolverReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Rifle")
-                    {
-                        playerRender.sprite = rifleReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Shotgun")
-                    {
-                        playerRender.sprite = shotgunReady;
-                    }
-                    cam.transform.DORotate(new Vector3(0, 0, 5), 0.5f);
-                    if (DataBaseManager.battleWeapon == "SmallPistol")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, smallPistolAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("SmallPisol_Attack"))//1D6
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 1f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid3SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Revolver")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, revolverAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Revolver_Attack"))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid3SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Rifle")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, rifleAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Rifle_Attack"))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 3f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid3SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Shotgun")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, shotgunAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Shotgun_Attack"))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 4f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid3SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                }
-            }
-            else if (IsPointer(SlotHybrid4))
-            {
-                BattleCameraMove.Instance.ZoomUp();
-                Vector3 playerOrigin = player.transform.position;
-                Vector3 enemyOrigin = deepOneHybrid4Ob.transform.position;
-                GameObject obj = deepOneHybrid4Ob;
-                if (Success == "Result : Success" || Success == "Result : Critical Success")
-                {
-                    if (DataBaseManager.battleWeapon == "SmallPistoll")
-                    {
-                        playerRender.sprite = smallPistolReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Revolver")
-                    {
-                        playerRender.sprite = revolverReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Rifle")
-                    {
-                        playerRender.sprite = rifleReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Shotgun")
-                    {
-                        playerRender.sprite = shotgunReady;
-                    }
-                    cam.transform.DORotate(new Vector3(0, 0, 1), 0.5f);
-                    if (DataBaseManager.battleWeapon == "SmallPistol")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOneHybrid4SC.HittedBySmallPistolChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, smallPistolAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOneHybrid4", BattleDamage.SmallPistol.Roll(UnityRng.Instance)))//1D6
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("SmallPisol_Attack"))//1D6
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 1f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid4SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => CamRotate(0))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Revolver")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOneHybrid4SC.HittedByRevolverChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, revolverAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOneHybrid4", BattleDamage.Revolver.Roll(UnityRng.Instance)))//1d10+2
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Revolver_Attack"))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Revolver_Hit"))
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid4SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => CamRotate(0))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Rifle")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOneHybrid4SC.HittedByRifleChnage())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, rifleAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOneHybrid4", BattleDamage.Rifle.Roll(UnityRng.Instance)))//2D6+2
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Rifle_Attack"))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Rifle_Hit"))
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 3f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid4SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => CamRotate(0))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Shotgun")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOneHybrid4SC.HittedByShotgunChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, shotgunAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOneHybrid4", BattleDamage.Shotgun.Roll(UnityRng.Instance)))//1D6
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Shotgun_Attack"))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Shotgun_Hit"))
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 4f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid4SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => CamRotate(0))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                }
-                else
-                {
-                    if (DataBaseManager.battleWeapon == "SmallPistoll")
-                    {
-                        playerRender.sprite = smallPistolReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Revolver")
-                    {
-                        playerRender.sprite = revolverReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Rifle")
-                    {
-                        playerRender.sprite = rifleReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Shotgun")
-                    {
-                        playerRender.sprite = shotgunReady;
-                    }
-
-                    cam.transform.DORotate(new Vector3(0, 0, 1), 0.5f);
-                    if (DataBaseManager.battleWeapon == "SmallPistol")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, smallPistolAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("SmallPisol_Attack"))//1D6
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 1f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid4SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => CamRotate(0))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Revolver")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, revolverAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Revolver_Attack"))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid4SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => CamRotate(0))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Rifle")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, rifleAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Rifle_Attack"))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 3f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid4SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => CamRotate(0))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Shotgun")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, shotgunAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Shotgun_Attack"))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 4f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid4SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => CamRotate(0))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                }
-            }
-            else if (IsPointer(SlotDeepOne1))
-            {
-                Vector3 playerOrigin = player.transform.position;
-                Vector3 enemyOrigin = deepOne1Ob.transform.position;
-                GameObject obj = deepOne1Ob;
-                if (Success == "Result : Success" || Success == "Result : Critical Success")
-                {
-                    if (DataBaseManager.battleWeapon == "SmallPistoll")
-                    {
-                        playerRender.sprite = smallPistolReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Revolver")
-                    {
-                        playerRender.sprite = revolverReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Rifle")
-                    {
-                        playerRender.sprite = rifleReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Shotgun")
-                    {
-                        playerRender.sprite = shotgunReady;
-                    }
-                    cam.transform.DORotate(new Vector3(0, 0, 1), 0.5f);
-                    if (DataBaseManager.battleWeapon == "SmallPistol")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOne1SC.HittedBySmallPistolChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, smallPistolAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOne1", BattleDamage.SmallPistol.Roll(UnityRng.Instance)))//1D6
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("SmallPisol_Attack"))//1D6
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("SmallPisol_Hit"))
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 1f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOne1SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .AppendCallback(() => CamRotate(0))
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Revolver")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOne1SC.HittedByRevolverChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, revolverAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOne1", BattleDamage.Revolver.Roll(UnityRng.Instance)))//1d10+2
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Revolver_Attack"))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Revolver_Hit"))
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOne1SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .AppendCallback(() => CamRotate(0))
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Rifle")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOne1SC.HittedByRifleChnage())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, rifleAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOne1", BattleDamage.Rifle.Roll(UnityRng.Instance)))//2D6+2
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Rifle_Attack"))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Rifle_Hit"))
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 3f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOne1SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .AppendCallback(() => CamRotate(0))
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Shotgun")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOne1SC.HittedByShotgunChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, shotgunAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOne1", BattleDamage.Shotgun.Roll(UnityRng.Instance)))//1D6
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Shotgun_Attack"))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Shotgun_Hit"))
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 4f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOne1SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .AppendCallback(() => CamRotate(0))
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                }
-                else
-                {
-                    if (DataBaseManager.battleWeapon == "SmallPistoll")
-                    {
-                        playerRender.sprite = smallPistolReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Revolver")
-                    {
-                        playerRender.sprite = revolverReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Rifle")
-                    {
-                        playerRender.sprite = rifleReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Shotgun")
-                    {
-                        playerRender.sprite = shotgunReady;
-                    }
-                    cam.transform.DORotate(new Vector3(0, 0, 1), 0.5f);
-                    if (DataBaseManager.battleWeapon == "SmallPistol")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, smallPistolAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("SmallPisol_Attack"))//1D6
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 1f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOne1SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .AppendCallback(() => CamRotate(0))
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Revolver")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, revolverAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Revolver_Attack"))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOne1SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .AppendCallback(() => CamRotate(0))
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Rifle")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, rifleAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Rifle_Attack"))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 3f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOne1SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .AppendCallback(() => CamRotate(0))
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Shotgun")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, shotgunAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Shotgun_Attack"))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x - 4f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOne1SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .AppendCallback(() => CamRotate(0))
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
+                    PlayShoot(slot, Success == "Result : Success" || Success == "Result : Critical Success");
+                    break;
                 }
             }
         }
