@@ -1334,8 +1334,7 @@ public class BattleManager : MonoBehaviour
         ApplyZoom(fx.Zoom);
         Vector3 enemyOrigin = obj.transform.position;
         Vector3 playerOrigin = player.transform.position;
-        // 옛 동작 보존: 준비 자세 스프라이트는 "SmallPistoll"(오타)일 때만 권총용이 들어가고, 실제 "SmallPistol" 은 준비 스프라이트를 바꾸지 않는다
-        if (weapon == "SmallPistoll")
+        if (kind == ShootKind.SmallPistol)
         {
             playerRender.sprite = smallPistolReady;
         }
