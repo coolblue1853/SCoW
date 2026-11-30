@@ -979,6 +979,151 @@ public class BattleManager : MonoBehaviour
         .Append(player.transform.DOMove(originPoint, 0.5f))
         .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
     }
+    // P14b F4: Deftness_attack(플레이어 돌·화염병 투척) 5슬롯 x 성공/실패 x 2무기 복제 블록을 통합. 슬롯 차이는 EnemyFxProfiles 값으로 재현한다.
+    private void PlayDeftness(int slot, bool success)
+    {
+        EnemyFxProfile fx = EnemyFxProfiles.All[slot];
+        GameObject obj = _enemyObs[slot];
+        EnemySpriteChanger sc = _enemySCs[slot];
+        bool rock = DataBaseManager.battleWeapon == "Rock";
+        bool molotov = DataBaseManager.battleWeapon == "Molotov";
+        ApplyZoom(fx.Zoom);
+        Vector3 playerOrigin = player.transform.position;
+        Vector3 enemyOrigin = obj.transform.position;
+        if (rock)
+        {
+            playerRender.sprite = rockReady;
+        }
+        if (molotov)
+        {
+            playerRender.sprite = molotovReady;
+        }
+        cam.transform.DORotate(new Vector3(0, 0, fx.RotateDeg), 0.5f);
+        if (!rock && !molotov)
+        {
+            return; // 옛 동작 보존: 돌·화염병이 아니면 연출 시퀀스(TurnEnd 포함)가 없다
+        }
+        Sequence sequence = DOTween.Sequence();
+        if (success)
+        {
+            string enemyId = _enemies[slot].Def.Id;
+            // 옛 동작 보존: H4 의 돌 명중은 피격 스프라이트를 H3 의 SC 로 바꾼다(화염병은 자기 SC)
+            EnemySpriteChanger rockHitSc = slot == SlotHybrid4 ? _enemySCs[SlotHybrid3] : sc;
+            if (rock)
+            {
+                sequence.AppendCallback(() => rockHitSc.HittedByShotgunChange());
+            }
+            else
+            {
+                sequence.AppendCallback(() => sc.HittedByMolotovChange());
+            }
+            sequence.AppendCallback(() => OnSpriteChangeComplete(playerRender, deftnessAttack));
+            if (rock)
+            {
+                sequence
+                .AppendCallback(() => OnDamageObject(enemyId, BattleDamage.Rock.Roll(UnityRng.Instance)))//1D6
+                .AppendCallback(() => SoundManager.Instance.BattleSound("Rock_Attack"));
+            }
+            else
+            {
+                sequence
+                .AppendCallback(() => OnDamageObject(enemyId, BattleDamage.Molotov.Roll(UnityRng.Instance)))//2d6+2
+                .AppendCallback(() => SoundManager.Instance.BattleSound("Molotov_Attack"));
+            }
+            sequence
+            .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
+            .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
+            .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
+            .Join(player.transform.DOMove(new Vector3(playerOrigin.x + 2f, playerOrigin.y, -1), 1f));
+        }
+        else
+        {
+            sequence
+            .AppendCallback(() => OnSpriteChangeComplete(playerRender, deftnessAttack))
+            .AppendCallback(() => SoundManager.Instance.BattleSound("DeftNess_Miss"))
+            .Join(player.transform.DOMove(new Vector3(playerOrigin.x + 2f, playerOrigin.y, -1), 1f));
+        }
+        sequence
+        .AppendInterval(0.5f) // 2초 대기
+        .AppendCallback(() => sc.StandChange())
+        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand));
+        // 옛 동작 보존: H4 는 CamRotate(0) 이 TurnEnd 앞, D1 은 뒤, H1~H3 는 없음(TurnEnd 의 ResetCam 에 의존)
+        bool camResetFirst = fx.CamRotateResetOnAttack && fx.CamResetBeforeTurnEnd;
+        if (camResetFirst)
+        {
+            sequence.AppendCallback(() => CamRotate(0));
+        }
+        sequence.AppendCallback(() => TurnEnd());
+        if (fx.CamRotateResetOnAttack && !camResetFirst)
+        {
+            sequence.AppendCallback(() => CamRotate(0));
+        }
+        sequence
+        .Append(player.transform.DOMove(originPoint, 0.5f))
+        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
+    }
+    // P14b F4: EnemyDeftness(혼혈3 돌 투척)·DeepOneDeftness(심해인1 독) 적 손재주 공격. 성공=플레이어가 맞음, 실패=뒤로 피함.
+    private void PlayEnemyDeftness(int slot, bool success)
+    {
+        EnemyFxProfile fx = EnemyFxProfiles.All[slot];
+        GameObject obj = _enemyObs[slot];
+        EnemySpriteChanger sc = _enemySCs[slot];
+        bool poison = slot == SlotDeepOne1;
+        ApplyZoom(fx.Zoom);
+        Vector3 playerOrigin = player.transform.position;
+        Vector3 enemyOrigin = obj.transform.position;
+        if (success && poison)
+        {
+            sc.DeepOnePoisonChange();
+        }
+        else
+        {
+            sc.DeepOneHybridPunchChange();
+        }
+        cam.transform.DORotate(new Vector3(0, 0, -fx.RotateDeg), 0.5f);
+        // 연출 삽입
+        Sequence sequence = DOTween.Sequence();
+        if (success)
+        {
+            sequence.AppendCallback(() => OnSpriteChangeComplete(playerRender, hitted));
+            if (poison)
+            {
+                sequence
+                .AppendCallback(() => DataBaseManager.posionDebuff = 3)
+                .AppendCallback(() => battlePlayer.PlayerHittedPosion())
+                .AppendCallback(() => SoundManager.Instance.BattleSound("Posion_Attack"));
+            }
+            else
+            {
+                sequence
+                .AppendCallback(() => OnDamageObject("player", _enemies[slot].Def.AttackDamage.Roll(UnityRng.Instance)))
+                .AppendCallback(() => battlePlayer.PlayerHittedRock())
+                .AppendCallback(() => SoundManager.Instance.BattleSound("MartialArts"));
+            }
+            sequence
+            .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
+            .Join(ShakeFx.Position(player.transform, 1, 2, 90))
+            .Join(player.transform.DOMove(new Vector3(player.transform.position.x - 3f, player.transform.position.y, -1), 1f))
+            .AppendInterval(0.5f) // 2초 대기
+            .AppendCallback(() => sc.StandChange())
+            .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
+            .AppendCallback(() => battlePlayer.resetPlayer());
+        }
+        else
+        {
+            sequence
+            .AppendCallback(() => SoundManager.Instance.BattleSound("Evaision"))
+            .Append(player.transform.DOMove(new Vector3(playerOrigin.x - 4f, playerOrigin.y, -1), 1f))
+            .AppendInterval(0.5f) // 2초 대기
+            .AppendCallback(() => sc.StandChange())
+            .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand));
+        }
+        sequence
+        .AppendCallback(() => TurnEnd())
+        .AppendCallback(() => CamRotate(0))
+        .Append(player.transform.DOMove(originPoint, 0.5f))
+        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
+    }
     public void RetrunRolletResult(string PlayerAction, string Success, string Enemy)
     {
         if (PlayerAction == "evasion")
@@ -2752,570 +2897,22 @@ public class BattleManager : MonoBehaviour
         }
         if (PlayerAction == "Deftness_attack")
         {
-            if (IsPointer(SlotHybrid1))
+            for (int slot = 0; slot < _enemies.Length && slot < EnemyFxProfiles.All.Length; slot++)
             {
-                BattleCameraMove.Instance.ZoomMidle();
-                Vector3 playerOrigin = player.transform.position;
-                Vector3 enemyOrigin = deepOneHybrid1Ob.transform.position;
-                GameObject obj = deepOneHybrid1Ob;
-                if (Success == "Result : Success" || Success == "Result : Critical Success")
+                if (IsPointer(slot))
                 {
-                    if (DataBaseManager.battleWeapon == "Rock")
-                    {
-                        playerRender.sprite = rockReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Molotov")
-                    {
-                        playerRender.sprite = molotovReady;
-                    }
-                    cam.transform.DORotate(new Vector3(0, 0, 5), 0.5f);
-                    if (DataBaseManager.battleWeapon == "Rock")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOneHybrid1SC.HittedByShotgunChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, deftnessAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOneHybrid1", BattleDamage.Rock.Roll(UnityRng.Instance)))//1D6
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Rock_Attack"))
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x + 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid1SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Molotov")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOneHybrid1SC.HittedByMolotovChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, deftnessAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOneHybrid1", BattleDamage.Molotov.Roll(UnityRng.Instance)))//2d6+2
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Molotov_Attack"))
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x + 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid1SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                }
-                else
-                {
-                    if (DataBaseManager.battleWeapon == "Rock")
-                    {
-                        playerRender.sprite = rockReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Molotov")
-                    {
-                        playerRender.sprite = molotovReady;
-                    }
-                    cam.transform.DORotate(new Vector3(0, 0, 5), 0.5f);
-                    if (DataBaseManager.battleWeapon == "Rock")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, deftnessAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("DeftNess_Miss"))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x + 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid1SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Molotov")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, deftnessAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("DeftNess_Miss"))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x + 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid1SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                }
-            }
-            else if (IsPointer(SlotHybrid2))
-            {
-                BattleCameraMove.Instance.ZoomDown();
-                Vector3 playerOrigin = player.transform.position;
-                Vector3 enemyOrigin = deepOneHybrid2Ob.transform.position;
-                GameObject obj = deepOneHybrid2Ob;
-
-                if (Success == "Result : Success" || Success == "Result : Critical Success")
-                {
-                    if (DataBaseManager.battleWeapon == "Rock")
-                    {
-                        playerRender.sprite = rockReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Molotov")
-                    {
-                        playerRender.sprite = molotovReady;
-                    }
-                    cam.transform.DORotate(new Vector3(0, 0, 5), 0.5f);
-                    if (DataBaseManager.battleWeapon == "Rock")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOneHybrid2SC.HittedByShotgunChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, deftnessAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOneHybrid2", BattleDamage.Rock.Roll(UnityRng.Instance)))//1D6
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Rock_Attack"))
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x + 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid2SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Molotov")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOneHybrid2SC.HittedByMolotovChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, deftnessAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOneHybrid2", BattleDamage.Molotov.Roll(UnityRng.Instance)))//2d6+2
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Molotov_Attack"))
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x + 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid2SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                }
-                else
-                {
-                    if (DataBaseManager.battleWeapon == "Rock")
-                    {
-                        playerRender.sprite = rockReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Molotov")
-                    {
-                        playerRender.sprite = molotovReady;
-                    }
-                    cam.transform.DORotate(new Vector3(0, 0, 5), 0.5f);
-                    if (DataBaseManager.battleWeapon == "Rock")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, deftnessAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("DeftNess_Miss"))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x + 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid2SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Molotov")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, deftnessAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("DeftNess_Miss"))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x + 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid2SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                }
-            }
-            else if (IsPointer(SlotHybrid3))
-            {
-                BattleCameraMove.Instance.ZoomUp();
-                Vector3 playerOrigin = player.transform.position;
-                Vector3 enemyOrigin = deepOneHybrid3Ob.transform.position;
-                GameObject obj = deepOneHybrid3Ob;
-                if (Success == "Result : Success" || Success == "Result : Critical Success")
-                {
-                    if (DataBaseManager.battleWeapon == "Rock")
-                    {
-                        playerRender.sprite = rockReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Molotov")
-                    {
-                        playerRender.sprite = molotovReady;
-                    }
-                    cam.transform.DORotate(new Vector3(0, 0, 5), 0.5f);
-                    if (DataBaseManager.battleWeapon == "Rock")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOneHybrid3SC.HittedByShotgunChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, deftnessAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOneHybrid3", BattleDamage.Rock.Roll(UnityRng.Instance)))//1D6
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Rock_Attack"))
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x + 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid3SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Molotov")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOneHybrid3SC.HittedByMolotovChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, deftnessAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOneHybrid3", BattleDamage.Molotov.Roll(UnityRng.Instance)))//2d6+2
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Molotov_Attack"))
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x + 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid3SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                }
-                else
-                {
-                    if (DataBaseManager.battleWeapon == "Rock")
-                    {
-                        playerRender.sprite = rockReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Molotov")
-                    {
-                        playerRender.sprite = molotovReady;
-                    }
-                    cam.transform.DORotate(new Vector3(0, 0, 5), 0.5f);
-                    if (DataBaseManager.battleWeapon == "Rock")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, deftnessAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("DeftNess_Miss"))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x + 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid3SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Molotov")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, deftnessAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("DeftNess_Miss"))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x + 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid3SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                }
-            }
-            else if (IsPointer(SlotHybrid4))
-            {
-                BattleCameraMove.Instance.ZoomUp();
-                Vector3 playerOrigin = player.transform.position;
-                Vector3 enemyOrigin = deepOneHybrid4Ob.transform.position;
-                GameObject obj = deepOneHybrid4Ob;
-                if (Success == "Result : Success" || Success == "Result : Critical Success")
-                {
-                    if (DataBaseManager.battleWeapon == "Rock")
-                    {
-                        playerRender.sprite = rockReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Molotov")
-                    {
-                        playerRender.sprite = molotovReady;
-                    }
-                    cam.transform.DORotate(new Vector3(0, 0, 1), 0.5f);
-                    if (DataBaseManager.battleWeapon == "Rock")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOneHybrid3SC.HittedByShotgunChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, deftnessAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOneHybrid4", BattleDamage.Rock.Roll(UnityRng.Instance)))//1D6
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Rock_Attack"))
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x + 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid4SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => CamRotate(0))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Molotov")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOneHybrid4SC.HittedByMolotovChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, deftnessAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOneHybrid4", BattleDamage.Molotov.Roll(UnityRng.Instance)))//2d6+2
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Molotov_Attack"))
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x + 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid4SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => CamRotate(0))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                }
-                else
-                {
-                    if (DataBaseManager.battleWeapon == "Rock")
-                    {
-                        playerRender.sprite = rockReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Molotov")
-                    {
-                        playerRender.sprite = molotovReady;
-                    }
-                    cam.transform.DORotate(new Vector3(0, 0, 1), 0.5f);
-                    if (DataBaseManager.battleWeapon == "Rock")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, deftnessAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("DeftNess_Miss"))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x + 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid4SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => CamRotate(0))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Molotov")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, deftnessAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("DeftNess_Miss"))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x + 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOneHybrid4SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => CamRotate(0))
-                        .AppendCallback(() => TurnEnd())
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                }
-            }
-            else if (IsPointer(SlotDeepOne1))
-            {
-                Vector3 playerOrigin = player.transform.position;
-                Vector3 enemyOrigin = deepOne1Ob.transform.position;
-                GameObject obj = deepOne1Ob;
-                if (Success == "Result : Success" || Success == "Result : Critical Success")
-                {
-                    if (DataBaseManager.battleWeapon == "Rock")
-                    {
-                        playerRender.sprite = rockReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Molotov")
-                    {
-                        playerRender.sprite = molotovReady;
-                    }
-                    cam.transform.DORotate(new Vector3(0, 0, 1), 0.5f);
-                    if (DataBaseManager.battleWeapon == "Rock")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOne1SC.HittedByShotgunChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, deftnessAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOne1", BattleDamage.Rock.Roll(UnityRng.Instance)))//1D6
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Rock_Attack"))
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x + 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOne1SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .AppendCallback(() => CamRotate(0))
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Molotov")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => deepOne1SC.HittedByMolotovChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, deftnessAttack))
-                        .AppendCallback(() => OnDamageObject("DeepOne1", BattleDamage.Molotov.Roll(UnityRng.Instance)))//2d6+2
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("Molotov_Attack"))
-                        .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                        .Join(ShakeFx.Position(obj.transform, 1, 2, 90))
-                        .Join(obj.transform.DOMove(new Vector3(obj.transform.position.x + 3f, obj.transform.position.y), 1.5f))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x + 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOne1SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .AppendCallback(() => CamRotate(0))
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                }
-                else
-                {
-                    if (DataBaseManager.battleWeapon == "Rock")
-                    {
-                        playerRender.sprite = rockReady;
-                    }
-                    if (DataBaseManager.battleWeapon == "Molotov")
-                    {
-                        playerRender.sprite = molotovReady;
-                    }
-                    cam.transform.DORotate(new Vector3(0, 0, 1), 0.5f);
-                    if (DataBaseManager.battleWeapon == "Rock")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, deftnessAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("DeftNess_Miss"))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x + 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOne1SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .AppendCallback(() => CamRotate(0))
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
-                    if (DataBaseManager.battleWeapon == "Molotov")
-                    {
-                        Sequence sequence = DOTween.Sequence()
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, deftnessAttack))
-                        .AppendCallback(() => SoundManager.Instance.BattleSound("DeftNess_Miss"))
-                        .Join(player.transform.DOMove(new Vector3(playerOrigin.x + 2f, playerOrigin.y, -1), 1f))
-                        .AppendInterval(0.5f) // 2초 대기
-                        .AppendCallback(() => deepOne1SC.StandChange())
-                        .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                        .AppendCallback(() => TurnEnd())
-                        .AppendCallback(() => CamRotate(0))
-                        .Append(player.transform.DOMove(originPoint, 0.5f))
-                        .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-                    }
+                    PlayDeftness(slot, Success == "Result : Success" || Success == "Result : Critical Success");
+                    break;
                 }
             }
         }
-
         if (PlayerAction == "EnemyDeftness")
         {
-
-            BattleCameraMove.Instance.ZoomUp();
-            Vector3 playerOrigin = player.transform.position;
-            Vector3 enemyOrigin = deepOneHybrid3Ob.transform.position;
-            GameObject obj = deepOneHybrid3Ob;
-            if (Success == "Result : Success" || Success == "Result : Critical Success")
-            {
-                deepOneHybrid3SC.DeepOneHybridPunchChange();
-                cam.transform.DORotate(new Vector3(0, 0, -5), 0.5f);
-                // 연출 삽입
-                Sequence sequence = DOTween.Sequence()
-                .AppendCallback(() => OnSpriteChangeComplete(playerRender, hitted))
-                .AppendCallback(() => OnDamageObject("player", _enemies[SlotHybrid3].Def.AttackDamage.Roll(UnityRng.Instance)))
-                .AppendCallback(() => battlePlayer.PlayerHittedRock())
-                .AppendCallback(() => SoundManager.Instance.BattleSound("MartialArts"))
-                .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                .Join(ShakeFx.Position(player.transform, 1, 2, 90))
-                .Join(player.transform.DOMove(new Vector3(player.transform.position.x - 3f, player.transform.position.y, -1), 1f))
-                .AppendInterval(0.5f) // 2초 대기
-                .AppendCallback(() => deepOneHybrid3SC.StandChange())
-                .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                .AppendCallback(() => battlePlayer.resetPlayer())
-                .AppendCallback(() => TurnEnd())
-                .AppendCallback(() => CamRotate(0))
-                .Append(player.transform.DOMove(originPoint, 0.5f))
-                .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-            }
-            else
-            {
-                deepOneHybrid3SC.DeepOneHybridPunchChange();
-                cam.transform.DORotate(new Vector3(0, 0, -5), 0.5f);
-                // 연출 삽입
-                Sequence sequence = DOTween.Sequence()
-                .AppendCallback(() => SoundManager.Instance.BattleSound("Evaision"))
-                .Append(player.transform.DOMove(new Vector3(playerOrigin.x - 4f, playerOrigin.y, -1), 1f))
-                .AppendInterval(0.5f) // 2초 대기
-                .AppendCallback(() => deepOneHybrid3SC.StandChange())
-                .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                .AppendCallback(() => TurnEnd())
-                .AppendCallback(() => CamRotate(0))
-                .Append(player.transform.DOMove(originPoint, 0.5f))
-                .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-            }
+            PlayEnemyDeftness(SlotHybrid3, Success == "Result : Success" || Success == "Result : Critical Success");
         }
         if (PlayerAction == "DeepOneDeftness")
         {
-            Vector3 playerOrigin = player.transform.position;
-            Vector3 enemyOrigin = deepOne1Ob.transform.position;
-            GameObject obj = deepOne1Ob;
-            if (Success == "Result : Success" || Success == "Result : Critical Success")
-            {
-                deepOne1SC.DeepOnePoisonChange();
-                cam.transform.DORotate(new Vector3(0, 0, -1), 0.5f);
-                // 연출 삽입
-                Sequence sequence = DOTween.Sequence()
-                .AppendCallback(() => OnSpriteChangeComplete(playerRender, hitted))
-                .AppendCallback(() => DataBaseManager.posionDebuff = 3)
-                .AppendCallback(() => battlePlayer.PlayerHittedPosion())
-                .AppendCallback(() => SoundManager.Instance.BattleSound("Posion_Attack"))
-                .Join(ShakeFx.Position(cam.transform, 1, 2, 90))
-                .Join(ShakeFx.Position(player.transform, 1, 2, 90))
-                .Join(player.transform.DOMove(new Vector3(player.transform.position.x - 3f, player.transform.position.y, -1), 1f))
-                .AppendInterval(0.5f) // 2초 대기
-                .AppendCallback(() => deepOne1SC.StandChange())
-                .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                .AppendCallback(() => battlePlayer.resetPlayer())
-                .AppendCallback(() => TurnEnd())
-                .AppendCallback(() => CamRotate(0))
-                .Append(player.transform.DOMove(originPoint, 0.5f))
-                .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-            }
-            else
-            {
-                deepOne1SC.DeepOneHybridPunchChange();
-                cam.transform.DORotate(new Vector3(0, 0, -1), 0.5f);
-                // 연출 삽입
-                Sequence sequence = DOTween.Sequence()
-                .AppendCallback(() => SoundManager.Instance.BattleSound("Evaision"))
-                .Append(player.transform.DOMove(new Vector3(playerOrigin.x - 4f, playerOrigin.y, -1), 1f))
-                .AppendInterval(0.5f) // 2초 대기
-                .AppendCallback(() => deepOne1SC.StandChange())
-                .AppendCallback(() => OnSpriteChangeComplete(playerRender, stand))
-                .AppendCallback(() => TurnEnd())
-                .AppendCallback(() => CamRotate(0))
-                .Append(player.transform.DOMove(originPoint, 0.5f))
-                .Join(obj.transform.DOMove(enemyOrigin, 0.5f));
-            }
+            PlayEnemyDeftness(SlotDeepOne1, Success == "Result : Success" || Success == "Result : Critical Success");
         }
     }
     void OnDamageObject(string subject, int damage, string Weapon = "")
