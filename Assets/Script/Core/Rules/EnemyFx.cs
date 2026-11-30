@@ -60,6 +60,10 @@ namespace SCoW.Core.Rules
         public readonly bool CamRotateResetOnAttack;
         /// <summary>MA 마무리에서 CamRotate(0) 이 TurnEnd 앞(H4 만). 나머지(D1)는 TurnEnd 뒤. CamRotateResetOnAttack 가 true 일 때만 의미 있다.</summary>
         public readonly bool CamResetBeforeTurnEnd;
+        /// <summary>TurnEnd 에서 이 슬롯 오브젝트 z 를 0 으로 되돌림(출시판은 H1 만, 다른 슬롯은 다음 연출의 DOMove 가 z 를 덮어씀).</summary>
+        public readonly bool ResetZOnTurnEnd;
+        /// <summary>도망(RunYes) 판정의 상대 Dex 로 쓰는 슬롯(출시판은 H1 고정).</summary>
+        public readonly bool RunAwayOpponent;
 
         public EnemyFxProfile(
             CamZoom zoom,
@@ -71,8 +75,12 @@ namespace SCoW.Core.Rules
             bool evadeYFromEnemy,
             bool zoomInEvadeFail,
             bool camRotateResetOnAttack,
-            bool camResetBeforeTurnEnd = false)
+            bool camResetBeforeTurnEnd = false,
+            bool resetZOnTurnEnd = false,
+            bool runAwayOpponent = false)
         {
+            ResetZOnTurnEnd = resetZOnTurnEnd;
+            RunAwayOpponent = runAwayOpponent;
             CamResetBeforeTurnEnd = camResetBeforeTurnEnd;
             Zoom = zoom;
             RotateDeg = rotateDeg;
@@ -100,7 +108,7 @@ namespace SCoW.Core.Rules
                 new PlayerHitReaction(PlayerHitStyle.None, Martial, true, false),
                 new PlayerHitReaction(PlayerHitStyle.None, Martial, true, false),
                 new PlayerHitReaction(PlayerHitStyle.None, Martial, true, false),
-                0.7f, true, true, false),
+                0.7f, true, true, false, resetZOnTurnEnd: true, runAwayOpponent: true),
             // DeepOneHybrid2
             new EnemyFxProfile(
                 CamZoom.Down, 5f,

@@ -43,6 +43,16 @@ namespace SCoW.Tests
         }
 
         [Test]
+        public void TurnEndZResetAndRunAwayOpponentAreHybrid1Only()
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                Assert.AreEqual(i == 0, EnemyFxProfiles.All[i].ResetZOnTurnEnd, EnemyDefs.All[i].Id);
+                Assert.AreEqual(i == 0, EnemyFxProfiles.All[i].RunAwayOpponent, EnemyDefs.All[i].Id);
+            }
+        }
+
+        [Test]
         public void CameraAndMoveValuesMatchRelease()
         {
             for (int i = 0; i < 5; i++)

@@ -657,8 +657,20 @@ public class BattleManager : MonoBehaviour
     public void RunYes()
     {
         SoundManager.Instance.ClickSoundPlay();
-        BattleRollet.Instance.SetBattleRollet("Fabian : Runaway", "DEX / " + enemyCount, DataBaseManager.dex / enemyCount, "RunAway", "DeepOneHybrid", "??? : Hold", "Dex", _enemies[SlotHybrid1].Dex);
+        BattleRollet.Instance.SetBattleRollet("Fabian : Runaway", "DEX / " + enemyCount, DataBaseManager.dex / enemyCount, "RunAway", "DeepOneHybrid", "??? : Hold", "Dex", _enemies[RunAwayOpponentSlot()].Dex);
         runAwayObject.SetActive(false);
+    }
+    // 도망 판정 상대 Dex 슬롯: 출시판은 혼혈1 고정(프로필 RunAwayOpponent). 규칙 변경 여부는 OpenQuestions 참고.
+    private static int RunAwayOpponentSlot()
+    {
+        for (int i = 0; i < EnemyFxProfiles.All.Length; i++)
+        {
+            if (EnemyFxProfiles.All[i].RunAwayOpponent)
+            {
+                return i;
+            }
+        }
+        return SlotHybrid1;
     }
     public void RunNo()
     {
@@ -1546,7 +1558,15 @@ public class BattleManager : MonoBehaviour
         playerDeftnessUi.SetActive(false);
 
         player.transform.position = new Vector3(player.transform.position.x, player.transform.position.y, 0);
-        deepOneHybrid1Ob.transform.position = new Vector3(deepOneHybrid1Ob.transform.position.x, deepOneHybrid1Ob.transform.position.y, 0);
+        // 출시판은 혼혈1 만 z 를 되돌린다(프로필 ResetZOnTurnEnd).
+        for (int i = 0; i < _enemyObs.Length && i < EnemyFxProfiles.All.Length; i++)
+        {
+            if (EnemyFxProfiles.All[i].ResetZOnTurnEnd)
+            {
+                Vector3 pos = _enemyObs[i].transform.position;
+                _enemyObs[i].transform.position = new Vector3(pos.x, pos.y, 0);
+            }
+        }
     }
 
     public void SetAciton(string action)
