@@ -38,3 +38,4 @@
 - 11-27 밤: P14b F1(be93047·후속 가드) push — evasion 5슬롯 통합, 구·신 120프레임 트레이스 10조합 동일(시드 777). 로컬 태그 p14b-f1-pre(push 안 함). 남은 임시 파일 Assets/Editor/FxF1Capture.cs(+meta) untracked — 삭제가 권한 분류기에 막혀 사용자 삭제 대기. 다음: F2~.
 - 11-27 밤: P14b F2(354ff79, counterattack 5슬롯 통합, 트레이스 10조합 동일) push. 리뷰 권장(시퀀스 SetLink, RotateDeg int 명시)은 F8 정리 때. LIMB-1 설계(c169eae, LimbLoss.md, Q-LIMB-1~8) push, 파비안 레이어 분리 규격을 픽셀렙 세션에 공유. 임시 Assets/Editor/FxF1Capture.cs untracked(사용자 삭제 대기, 또는 BattlePlaytestDriver 로 이관). 다음: P14b F3~, LIMB-1 L0.
 - 11-30: P14b F4(9452c3d, Deftness 돌·화염병 5슬롯 + 적 손재주 2종 → PlayDeftness·PlayEnemyDeftness, 약 -400줄) push. 트레이스 24조합 동일, EditMode 537. 리뷰 필수 없음, 권장 2건은 F8.
+- 11-30: P14b F5(29dada9, SS_attack_Counter 3무기x5슬롯 → PlayMelee, 약 -700줄) push. 트레이스 30조합 동일(2회차), EditMode 537. 리뷰 필수 없음, 권장은 F8.
