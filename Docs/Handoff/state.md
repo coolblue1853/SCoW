@@ -45,3 +45,4 @@
 - 11-30: LIMB-1 L1(35003d0, LimbStore·LimbKeys·LimbSet.LoadAll, GameState Flags/Counters/Texts 위에 얹음, SaveCodec 무변경) push. EditMode 619, 리뷰 필수 없음. 실제 슬롯 파일·게임 연동 미검증(L2~).
 - 11-30: LIMB-1 L2(a2d65ab, SkillMod·CanUse 메뉴 회색(LimbMenuGate)·GaugeFactor·월드 SpeedFactor, 끔 모드 원래 값 통과) push. EditMode 629, 실측 사격 60→45·속도 끔14.0/B9.8/A11.9/C5.6. 미검증: 실제 패드·키보드 메뉴 이동, 파티 게이지 실플레이, PreviewAttack 보정 없음. Q-LIMB-19(월드 달리기 입력 없음).
 - 11-30: LIMB-1 L3(피격 부위 굴림·출혈·SAN 충격, LimbBattle/BattleField.Limb/BattleManager.DamagePlayer) 구현. EditMode 648 통과(골든 끔 모드 동일 확인), 솔로·파티 실플레이로 부위 변화·저장 확인. 미검증: 솔로 Crippled/Lost·SAN 판정 실플레이(단위 테스트만), 순화 모드 솔로 행동 불가, 월드 복귀 후 부위 유지. Q-LIMB-20~22.
+- 11-30: LIMB-1 L4(부위 HUD 수첩 "몸" 탭·LimbToast·설정/생성 난이도 선택) 구현. EditMode 657 통과, 스샷 Docs/Screenshots/LimbL4/(미커밋). 미검증: 실제 솔로·파티 전투에서 피격 후 토스트, 타이틀->새 게임 실흐름, 실패널 마우스 클릭 경로.

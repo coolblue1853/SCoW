@@ -119,6 +119,7 @@ public sealed class PartyBattleDirector : MonoBehaviour
         _field.GaugeFactorOf = LeaderGaugeFactor;
         _limb = LimbRuntime.BeginBattle(GameRoot.Instance.State); // 끔이면 null(난수 없음)
         _field.Limb = _limb;
+        LimbToast.SetBattle(true); // 전투 중에는 신체 손상 토스트를 미룬다
         _enemyIndexById.Clear();
         for (int i = 0; i < enemies.Count && i < _enemyIndices.Count; i++)
         {
@@ -412,6 +413,7 @@ public sealed class PartyBattleDirector : MonoBehaviour
         PartyBattleBridge.WriteBack(s, _roster, DataBaseManager.timeCount);
         LimbRuntime.EndBattle(s, _limb);
         _limb = null;
+        LimbToast.SetBattle(false);
         PartyMember leader = _field.Leader;
         if (leader != null)
         {

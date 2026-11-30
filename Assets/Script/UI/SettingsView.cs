@@ -19,6 +19,9 @@ public sealed partial class SettingsView : MonoBehaviour
     private const float RowStep = 74f;
     private const float RowW = 580f;
     private const int TabCount = 5;
+    private const int GameTab = 2;
+    private const float GameRowH = 46f;
+    private const float GameRowStep = 52f;
     private const int KeysTab = 3;
     private const int EndingsTab = 4;
     private static readonly Color RowColor = new Color(0.13f, 0.12f, 0.14f, 1f);
@@ -147,6 +150,7 @@ public sealed partial class SettingsView : MonoBehaviour
         AddToggle(2, SaveText.Pick("키 안내 표시", "Key Hints"), () => SettingsService.Current.ShowHints, v => SaveSettings(d => d.ShowHints = v));
         AddToggle(2, SaveText.Pick("시간 표시", "Time HUD"), () => SettingsService.Current.ShowTimeHud, v => SaveSettings(d => d.ShowTimeHud = v));
         AddToggle(2, SaveText.Pick("빠른 판정", "Fast Roll"), () => SettingsService.Current.FastRoll, v => SaveSettings(d => d.FastRoll = v));
+        BuildLimbRow(2);
     }
 
     private static void SaveSettings(Action<SettingsData> change)
@@ -196,9 +200,10 @@ public sealed partial class SettingsView : MonoBehaviour
         RectTransform rt = (RectTransform)go.transform;
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
         bool compact = tab == KeysTab; // 키 탭은 행이 14개라 촘촘하게
-        float h = compact ? KeyRowH : RowH;
+        bool tight = tab == GameTab; // 게임 탭은 행이 7개(신체 손상 추가)라 조금 촘촘하게
+        float h = compact ? KeyRowH : (tight ? GameRowH : RowH);
         rt.sizeDelta = new Vector2(RowW, h);
-        rt.anchoredPosition = new Vector2(0f, compact ? KeyRowY0 - list.Count * KeyRowStep : 20f - list.Count * RowStep);
+        rt.anchoredPosition = new Vector2(0f, compact ? KeyRowY0 - list.Count * KeyRowStep : 20f - list.Count * (tight ? GameRowStep : RowStep));
         Row row = new Row { Root = go, Bg = go.GetComponent<Image>() };
         row.Bg.color = RowColor;
         Text lt = MakeText("Label", go.transform, label, TextAnchor.MiddleLeft);

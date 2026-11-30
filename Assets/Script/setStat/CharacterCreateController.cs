@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SCoW.Core.Rules;
+using SCoW.Core.State;
 using SCoW.Core.Ui;
 using UnityEngine;
 using UnityEngine.UI;
@@ -61,6 +62,9 @@ public sealed class CharacterCreateController : MonoBehaviour
     private int _index;
     private readonly List<Item> _items = new List<Item>(16);
     private Text _guide;
+    private RectTransform _limbRow;
+    private Text _limbLabel;
+    private LimbMode _limbShown = (LimbMode)(-1);
     private Mode _hintMode = (Mode)(-1);
     private bool _needBuild = true;
     private int _guideMode = -1;
@@ -79,6 +83,9 @@ public sealed class CharacterCreateController : MonoBehaviour
         _statEx = _stat.GetComponent<statExplain>();
         _pages = _skill != null ? _skill.GetComponent<changeStatPage>() : null;
         BuildGuide();
+        // 새 게임 기본 난이도는 표준(LimbLoss.md 4절). 이 씬은 새 게임에서만 열리며 슬롯 파일은 건드리지 않는다.
+        LimbStore.SetMode(GameRoot.Instance.State, LimbMode.Standard);
+        BuildLimbRow();
     }
 
     private void OnDisable()
@@ -105,6 +112,7 @@ public sealed class CharacterCreateController : MonoBehaviour
             Handle(nav, act, right, left, back);
         }
         RefreshGuide();
+        RefreshLimbRow();
         RefreshHints();
     }
 
@@ -231,6 +239,83 @@ public sealed class CharacterCreateController : MonoBehaviour
                 _items.Add(it);
             }
         }
+        if (_limbRow != null)
+        {
+            Item li = new Item { Rect = _limbRow };
+            li.Activate = () => CycleLimbMode(1);
+            li.Inc = () => CycleLimbMode(1);
+            li.Dec = () => CycleLimbMode(-1);
+            _items.Add(li);
+        }
+    }
+
+    // ---- 신체 손상 난이도 선택(LIMB-1 L4): 첫 화면 맨 아래 항목. 마우스는 클릭(다음 값), 키보드·패드는 A/D·LB/RB·확인 ----
+
+    private void CycleLimbMode(int dir)
+    {
+        SoundManager.Instance.ClickSoundPlay();
+        GameState s = GameRoot.Instance.State;
+        LimbRuntime.TrySetMode(s, LimbModeRules.Cycle(LimbStore.GetMode(s), dir), true);
+    }
+
+    private void BuildLimbRow()
+    {
+        Canvas canvas = _stat.GetComponentInParent<Canvas>();
+        if (canvas == null)
+        {
+            return;
+        }
+        Font font = null;
+        Sprite sprite;
+        if (settingManager.Instance != null)
+        {
+            settingManager.Instance.GetButtonStyle(out font, out sprite);
+        }
+        GameObject go = new GameObject("LimbModeRow", typeof(RectTransform), typeof(Image), typeof(Button));
+        go.transform.SetParent(canvas.rootCanvas.transform, false);
+        _limbRow = (RectTransform)go.transform;
+        // 캔버스 기준 800x450(중앙 기준). 왼쪽 쪽의 "Rand stats" 버튼 아래, 설명 상자 위 빈 띠.
+        _limbRow.anchorMin = _limbRow.anchorMax = new Vector2(0.5f, 0.5f);
+        _limbRow.pivot = new Vector2(0f, 0f);
+        _limbRow.anchoredPosition = new Vector2(-350f, -11f);
+        _limbRow.sizeDelta = new Vector2(320f, 26f);
+        go.GetComponent<Image>().color = new Color(0.25f, 0.12f, 0.05f, 0.55f);
+        go.GetComponent<Button>().onClick.AddListener(() => CycleLimbMode(1));
+        GameObject tgo = new GameObject("Label", typeof(RectTransform), typeof(Text));
+        tgo.transform.SetParent(go.transform, false);
+        _limbLabel = tgo.GetComponent<Text>();
+        _limbLabel.font = font != null ? font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        _limbLabel.fontSize = 10;
+        _limbLabel.alignment = TextAnchor.MiddleLeft;
+        _limbLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
+        _limbLabel.verticalOverflow = VerticalWrapMode.Overflow;
+        _limbLabel.color = new Color(1f, 0.95f, 0.85f, 1f);
+        _limbLabel.raycastTarget = false;
+        RectTransform tr = _limbLabel.rectTransform;
+        tr.anchorMin = Vector2.zero;
+        tr.anchorMax = Vector2.one;
+        tr.offsetMin = new Vector2(8f, 2f);
+        tr.offsetMax = new Vector2(-8f, -2f);
+    }
+
+    private void RefreshLimbRow()
+    {
+        if (_limbRow == null)
+        {
+            return;
+        }
+        bool show = _mode == Mode.Stat;
+        if (_limbRow.gameObject.activeSelf != show)
+        {
+            _limbRow.gameObject.SetActive(show);
+        }
+        LimbMode m = LimbStore.GetMode(GameRoot.Instance.State);
+        if (!show || m == _limbShown)
+        {
+            return;
+        }
+        _limbShown = m;
+        _limbLabel.text = "< " + LimbText.SettingLabel + ": " + LimbText.Mode(m, true) + " >\n" + LimbText.ModeDesc(m);
     }
 
     private void BuildSkillItems()

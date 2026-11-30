@@ -139,6 +139,7 @@ public class IntelManager : MonoBehaviour
             HintBar.Push(this, IntelHints);
             intelUI.SetActive(true);
             IntelTodoTab.Ensure(this);
+            IntelBodyTab.Ensure(this);
             KeywordToast.OnIntelOpened();
         }
     }
@@ -173,6 +174,7 @@ public class IntelManager : MonoBehaviour
         HintBar.Push(this, IntelHints);
         intelUI.SetActive(true);
         IntelTodoTab.Ensure(this);
+        IntelBodyTab.Ensure(this);
         _fromPickerFrame = Time.frameCount;
         switch (category)
         {
@@ -224,7 +226,7 @@ public class IntelManager : MonoBehaviour
         }
         else if (intelUI.activeSelf && GameInput.TodoTabDown && UiGate.Stack.IsTop(PanelKind.Intel))
         {
-            IntelTodoTab.Toggle(this);
+            IntelBodyTab.Cycle(this); // 할 일 -> 몸(신체 손상 켜짐일 때) -> 닫기
         }
         else if (GameInput.OpenIntelDown && intelUI.activeSelf == false && !IsPresentKeyDown())
         {

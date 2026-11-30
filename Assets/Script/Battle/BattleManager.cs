@@ -163,6 +163,7 @@ public class BattleManager : MonoBehaviour
             {
                 _limbChecked = true;
                 _limb = SCoW.Core.State.LimbRuntime.BeginBattle(GameRoot.Instance.State); // 끔이면 null: 부위 굴림·출혈·SAN 충격에 난수를 쓰지 않는다
+                LimbToast.SetBattle(true); // 전투 중에는 신체 손상 토스트를 미룬다(전투 UI 와 겹치지 않게)
             }
             if (BattleEngine.IsPlayerDown(DataBaseManager.nowHP, DataBaseManager.nowSan))
             {
@@ -181,6 +182,7 @@ public class BattleManager : MonoBehaviour
                 _limbChecked = false;
                 SCoW.Core.State.LimbRuntime.EndBattle(GameRoot.Instance.State, _limb); // 전투 종료: 자동 지혈, 부위 상태 기록
                 _limb = null;
+                LimbToast.SetBattle(false);
             }
         }
         if (DataBaseManager.nowPlace == "BattleRoad")
@@ -1529,12 +1531,17 @@ public class BattleManager : MonoBehaviour
         {
             return;
         }
-        // SAN 충격 판정 1회(2-5). 솔로는 룰렛 UI 없이 자동 판정하고 SAN 만 깎는다(룰렛 연결은 L4).
+        // SAN 충격 판정 1회(2-5). 솔로는 룰렛 UI 없이 자동 판정하고 SAN 만 깎는다(Q-LIMB-22: 3칸 룰렛은 쓰지 않고 결과 토스트만).
         RollResult r = SkillCheck.Roll(UnityRng.Instance, SkillCheck.ClampTarget(DataBaseManager.nowSan), Condition.Nomal);
         int loss = r.IsSuccess ? o.ShockOnSuccess : o.ShockOnFail;
         if (loss > 0)
         {
             BillowUIManager.Instance.SanDown(loss);
+            LimbToast.Post(LimbText.Shock(loss));
+        }
+        else
+        {
+            LimbToast.Post(LimbText.ShockHeld);
         }
     }
     void OnDamageObject(string subject, int damage, string Weapon = "")

@@ -1,0 +1,102 @@
+using SCoW.Core.Rules;
+
+/// <summary>
+/// 신체 손상 UI 문구의 한 자리(LIMB-1 L4). 키 이름은 I2 용어 키 Limb_* 와 같게 맞춰 두었다.
+/// 코드가 만드는 UI 는 I2 를 직접 조회하지 않는 현행 관례(SaveText.Pick, UiText)를 따르므로 I2Languages 에셋은 건드리지 않는다.
+/// 번역이 필요해지면 이 클래스만 I2 조회로 바꾼다. 문구는 모두 임시.
+/// TMP 화면(토스트·수첩)은 TMP 글꼴이 한글을 그릴 때만 한글(ObjectiveBoard.Pick), 옛 Text 화면(설정·캐릭터 생성)은 legacy 인자로 SaveText.Pick 을 쓴다.
+/// </summary>
+public static class LimbText
+{
+    private static readonly string[] PartKo = { "오른손", "왼손", "오른팔", "왼팔", "오른다리", "왼다리", "오른눈", "왼눈", "혀" };
+    private static readonly string[] PartEn = { "R.Hand", "L.Hand", "R.Arm", "L.Arm", "R.Leg", "L.Leg", "R.Eye", "L.Eye", "Tongue" };
+    private static readonly string[] StateKo = { "정상", "부상", "불구", "절단" };
+    private static readonly string[] StateEn = { "Sound", "Hurt", "Crippled", "Lost" };
+    private static readonly string[] ModeKo = { "끔", "표준", "순화" };
+    private static readonly string[] ModeEn = { "Off", "Standard", "Mild" };
+
+    private static string P(string ko, string en)
+    {
+        return ObjectiveBoard.Pick(ko, en);
+    }
+
+    /// <summary>I2 키 Limb_Part_HandR 등.</summary>
+    public static string Part(LimbPart p)
+    {
+        int i = (int)p;
+        return P(PartKo[i], PartEn[i]);
+    }
+
+    /// <summary>I2 키 Limb_State_Hurt 등.</summary>
+    public static string State(LimbState s)
+    {
+        int i = (int)s;
+        return P(StateKo[i], StateEn[i]);
+    }
+
+    /// <summary>I2 키 Limb_Mode_Standard 등. legacy 는 옛 Text 화면용.</summary>
+    public static string Mode(LimbMode m, bool legacy = false)
+    {
+        int i = (int)m;
+        return legacy ? SaveText.Pick(ModeKo[i], ModeEn[i]) : P(ModeKo[i], ModeEn[i]);
+    }
+
+    /// <summary>I2 키 Limb_ModeDesc_Standard 등. 새 게임 선택 화면(옛 Text)의 한 줄 설명.</summary>
+    public static string ModeDesc(LimbMode m)
+    {
+        switch (m)
+        {
+            case LimbMode.Standard: return SaveText.Pick("다치면 부위가 상한다. 절단도 있다.", "Wounds hurt body parts. Loss is possible.");
+            case LimbMode.Mild: return SaveText.Pick("부위가 상해도 절단은 없다.", "Wounds hurt body parts. No loss.");
+            default: return SaveText.Pick("신체 손상 없음. 원래 규칙.", "No body injury. Original rules.");
+        }
+    }
+
+    /// <summary>I2 키 Limb_Setting_Mode. 설정·생성(옛 Text) 화면용.</summary>
+    public static string SettingLabel
+    {
+        get { return SaveText.Pick("신체 손상", "Body Injury"); }
+    }
+
+    /// <summary>I2 키 Limb_Tab_Body.</summary>
+    public static string BodyTab
+    {
+        get { return P("몸", "Body"); }
+    }
+
+    /// <summary>I2 키 Limb_Toast_Change. 예: "오른팔: 불구".</summary>
+    public static string Change(LimbChange c)
+    {
+        return Part(c.Part) + ": " + State(c.After);
+    }
+
+    /// <summary>I2 키 Limb_Toast_Shock.</summary>
+    public static string Shock(int loss)
+    {
+        return P("충격으로 정신력 -" + loss, "Shock: SAN -" + loss);
+    }
+
+    /// <summary>I2 키 Limb_Toast_ShockHeld.</summary>
+    public static string ShockHeld
+    {
+        get { return P("충격을 견뎠다", "You hold steady"); }
+    }
+
+    /// <summary>I2 키 Limb_Mode_TurnedOn.</summary>
+    public static string ModeTurnedOn
+    {
+        get { return P("신체 손상을 켰다. 지금부터 적용", "Body injury on, from now"); }
+    }
+
+    /// <summary>I2 키 Limb_Body_Title.</summary>
+    public static string BodyTitle
+    {
+        get { return P("몸 상태", "Body"); }
+    }
+
+    /// <summary>I2 키 Limb_Body_Off.</summary>
+    public static string BodyOff
+    {
+        get { return P("신체 손상 끔", "Body injury is off"); }
+    }
+}

@@ -14,6 +14,31 @@ namespace SCoW.Core.State
             return s != null && LimbStore.GetMode(s) != LimbMode.Off;
         }
 
+        public enum ModeChange { Changed, Same, Blocked }
+
+        /// <summary>
+        /// 난이도 바꾸기(LimbLoss.md 4절). free 는 새 게임 생성 화면(어느 쪽이든), 아니면 더 쉬운 쪽이거나 끔에서 켜기만.
+        /// 끔에서 켜도 저장된 부위는 그대로 둔다(구세이브·새 게임은 원래 전부 Sound). 슬롯 파일은 건드리지 않고 GameState 만 바꾼다.
+        /// </summary>
+        public static ModeChange TrySetMode(GameState s, LimbMode to, bool free)
+        {
+            if (s == null)
+            {
+                return ModeChange.Blocked;
+            }
+            LimbMode from = LimbStore.GetMode(s);
+            if (from == to)
+            {
+                return ModeChange.Same;
+            }
+            if (!LimbModeRules.CanChange(from, to, free))
+            {
+                return ModeChange.Blocked;
+            }
+            LimbStore.SetMode(s, to);
+            return ModeChange.Changed;
+        }
+
         /// <summary>
         /// 전투 시작: 신체 손상 전투 상태를 만든다. 끔이면 null(전투가 부위 굴림·출혈·SAN 충격에 난수를 쓰지 않아 출시판과 같다).
         /// 전투 중에는 GameState 를 건드리지 않고, 종료 때 EndBattle 로 한 번 기록한다(전투 중 저장 금지).
