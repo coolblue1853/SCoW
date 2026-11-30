@@ -69,4 +69,5 @@
 - Q-LIMB-16 (LIMB-1, 11-30) 스프라이트 세트 near/far: 합격 기록에 R/L 대응과 `ArmN`·`ArmLeg_B`·`HandLeg_B` 의 측면이 없다 — 임시 가정: 키는 near/far, 대응은 `LimbSpriteTable` 한 곳(L6 에서 이미지 확인 후 채움), 모르면 near 기준. 안 그려진 조합(양팔+다리 Lost, 양다리+손·팔 Lost, far 팔 하나, `ArmN` 달리기, 목발 짚은 정상 다리)은 5-3 대체로 두고 필요 시 GraphicsNeeds 에 요청 — 대기
 - Q-LIMB-17 (LIMB-1, 11-30) 이동 수치 — 임시 가정: B 0.70·A 0.85(빠른 걷기, 일반 걷기는 x0.8 더)·C 0.40·W 0.75, 반대 다리 Hurt/Crippled 는 곱, 목발 보유 시 Hurt/Crippled 감소분 절반 회복, 휠체어·목발 중 양손 무기 불가, C 교환·도주 불가 / W 는 가능. 전부 초안·미검증 — 대기
 - Q-LIMB-18 (LIMB-1, 11-30) 수치·표시 — 임시 가정: 손 -5/-10/-25·팔 -5/-15/-15(팔 Lost 한 쪽 합계 -40 유지), 혀 -10(Hurt)/-30(Lost) 후순위 구현, 지팡이 `Cane` 삭제(병원은 목발만), 동료는 오버레이 없이 HUD 아이콘·틴트로 표시, 동료는 눈·혀 굴림 제외 — 대기
+- Q-LIMB-19 (LIMB-1) 월드에 달리기 입력이 없음(L2 실측: 이동 입력 하나뿐) — 그래픽은 달리기·빠른 걷기 모션을 만들었다. 임시 가정: 지금은 이동 입력=달리기 취급(B 는 걷기 속도, A 는 빠른 걷기 속도), 달리기 키(Shift/패드 버튼) 추가 여부는 UX 결정 대기, A 일반 걷기 WalkSlowMul 은 미연결 — 대기
 - Q-FX1 (P14b, BattleFxProfile.md §5) RunYes 도망 판정 상대 Dex 가 항상 Hybrid1(`_enemies[SlotHybrid1].Dex`). 임시 가정: 출시판 보존으로 H1 고정 유지(H1 사망 시에만 첫 생존 적 Dex), 최대 Dex·평균으로 바꿀지는 도망 규칙 판단이라 사용자 확인 대기. Hit1D3(반격 피해)는 Def.AttackDamage 와 별개 개념(플레이어 맨손)이라 값 유지·이름만 `Martial` 로 정리.
