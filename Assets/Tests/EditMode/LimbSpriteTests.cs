@@ -256,5 +256,28 @@ namespace SCoW.Tests
             }
             Assert.AreEqual(256, checkedCount);
         }
+
+        [Test]
+        public void FacingLeft_MirrorsNearFar()
+        {
+            // 오른손 Lost: 오른쪽을 보면 near 손 -> ArmN, 왼쪽을 보면 far 손 -> ArmsOut
+            LimbSet set = Lost(LimbPart.HandR);
+            Assert.AreEqual("ArmN", LimbSpriteTable.ResolveVisual(set, Gait.Idle, false).SetKey);
+            Assert.AreEqual("ArmsOut", LimbSpriteTable.ResolveVisual(set, Gait.Idle, true).SetKey);
+            // 왼다리 Lost: 오른쪽을 보면 far 다리, 왼쪽을 보면 near 다리
+            LimbSet leg = Lost(LimbPart.LegL);
+            Assert.AreEqual("LegB_F", LimbSpriteTable.ResolveVisual(leg, Gait.Idle, false).SetKey);
+            Assert.AreEqual("LegB_N", LimbSpriteTable.ResolveVisual(leg, Gait.Idle, true).SetKey);
+            // 기본 오버로드 = 오른쪽을 봄
+            Assert.AreEqual(LimbSpriteTable.ResolveVisual(leg, Gait.Walk).SetKey, LimbSpriteTable.ResolveVisual(leg, Gait.Walk, false).SetKey);
+        }
+
+        [Test]
+        public void FacingLeft_SoundAndBothSidesUnchanged()
+        {
+            Assert.AreEqual("Sound", LimbSpriteTable.ResolveVisual(new LimbSet(), Gait.Idle, true).SetKey);
+            LimbSet both = Lost(LimbPart.LegR, LimbPart.LegL);
+            Assert.AreEqual(LimbSpriteTable.ResolveVisual(both, Gait.Walk, false).SetKey, LimbSpriteTable.ResolveVisual(both, Gait.Walk, true).SetKey);
+        }
     }
 }

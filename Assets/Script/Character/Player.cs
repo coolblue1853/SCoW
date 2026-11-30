@@ -21,6 +21,11 @@ public class Player : MonoBehaviour
         trans = gameObject.GetComponent<Transform>();
         rigid = gameObject.GetComponent<Rigidbody2D>();
         anime = gameObject.GetComponent<Animator>();
+        // 결손 상태별 스프라이트 세트 교체(LIMB-1 L6). 끔·정상 상태에서는 아무것도 바꾸지 않는다.
+        if (gameObject.GetComponent<LimbSpriteView>() == null)
+        {
+            gameObject.AddComponent<LimbSpriteView>();
+        }
     }
     public void CheckChangeCoat()
     {

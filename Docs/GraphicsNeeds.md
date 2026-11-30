@@ -66,6 +66,8 @@
 
 부상·불구 단계는 별도 스프라이트가 없다는 임시 가정이다(Q-LIMB-11). 단 목발은 스프라이트를 만든다(11-28).
 
+적용할 데이터 위치(L6 View 완료, 그림 미적용): `Assets/Resources/Limb/LimbSpriteSets.asset` 의 칸(세트 키 x 자세)에 손본 그림을 frames 로 넣고 frameMs 를 맞춘다. 칸 note 에 원본 이름(`Docs/ArtCandidates/Fabian/limb/`)이 적혀 있고, 비어 있으면 기존 스프라이트 + 개발용 틴트로 대신한다.
+
 ## 그래픽 외(참고)
 
 - 한글 글꼴: Galmuri11 후보는 미적용 상태다. 미리보기는 `Docs/Review/UX10_font_preview.png`.

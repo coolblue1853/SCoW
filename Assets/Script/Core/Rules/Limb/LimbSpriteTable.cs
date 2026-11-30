@@ -24,6 +24,7 @@ namespace SCoW.Core.Rules
     /// </summary>
     public static class LimbSpriteTable
     {
+        // 스프라이트가 오른쪽을 볼 때의 near(화면 가까운 쪽) = 오른쪽. 왼쪽을 보면(flip) near 가 왼쪽이 된다(mirror).
         private const LimbPart NearArm = LimbPart.ArmR;
         private const LimbPart FarArm = LimbPart.ArmL;
         private const LimbPart NearHand = LimbPart.HandR;
@@ -111,8 +112,14 @@ namespace SCoW.Core.Rules
         /// <summary>요청 걸음 requested 에 맞는 세트와 걸음을 고른다. 5-3 규칙 1~5.</summary>
         public static LimbVisual ResolveVisual(LimbSet set, Gait requested)
         {
-            int lostMask = LostMask(set);
-            int unitMask = UnitMask(set);
+            return ResolveVisual(set, requested, false);
+        }
+
+        /// <summary>facingLeft(스프라이트를 flip 해 왼쪽을 봄)면 near 는 캐릭터의 왼쪽이다(Q-LIMB-16).</summary>
+        public static LimbVisual ResolveVisual(LimbSet set, Gait requested, bool facingLeft)
+        {
+            int lostMask = LostMask(set, facingLeft);
+            int unitMask = UnitMask(set, facingLeft);
             LegMode reqMode = (lostMask & (LegN | LegF)) == 0 ? LegMode.Normal : LimbRules.Move(set).Mode;
             int best = -1;
             int bestUncovered = 0;
@@ -157,22 +164,22 @@ namespace SCoW.Core.Rules
         }
 
         /// <summary>결손으로 실제 사라진 부위 비트(팔 Lost 이면 손 Lost 도 포함).</summary>
-        private static int LostMask(LimbSet set)
+        private static int LostMask(LimbSet set, bool mirror)
         {
             int m = 0;
-            m |= Lost(set, NearArm) ? ArmN : 0;
-            m |= Lost(set, FarArm) ? ArmF : 0;
-            m |= Lost(set, NearHand) ? HandN : 0;
-            m |= Lost(set, FarHand) ? HandF : 0;
-            m |= Lost(set, NearLeg) ? LegN : 0;
-            m |= Lost(set, FarLeg) ? LegF : 0;
+            m |= Lost(set, mirror ? FarArm : NearArm) ? ArmN : 0;
+            m |= Lost(set, mirror ? NearArm : FarArm) ? ArmF : 0;
+            m |= Lost(set, mirror ? FarHand : NearHand) ? HandN : 0;
+            m |= Lost(set, mirror ? NearHand : FarHand) ? HandF : 0;
+            m |= Lost(set, mirror ? FarLeg : NearLeg) ? LegN : 0;
+            m |= Lost(set, mirror ? NearLeg : FarLeg) ? LegF : 0;
             return m;
         }
 
         /// <summary>가려야 할 결손 단위: 팔 Lost 는 팔 하나(손 연쇄는 따로 세지 않음), 손만 Lost 면 손, 다리는 각각.</summary>
-        private static int UnitMask(LimbSet set)
+        private static int UnitMask(LimbSet set, bool mirror)
         {
-            int m = LostMask(set);
+            int m = LostMask(set, mirror);
             if ((m & ArmN) != 0)
             {
                 m &= ~HandN;

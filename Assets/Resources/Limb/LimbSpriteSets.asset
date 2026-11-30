@@ -1,0 +1,183 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73d8e166663ac1d47846152817d3a199, type: 3}
+  m_Name: LimbSpriteSets
+  m_EditorClassIdentifier: Assembly-CSharp::LimbSpriteSets
+  _slots:
+  - setKey: ArmsOut
+    pose: 0
+    frames: []
+    frameMs: 0
+    note: arm2_still
+  - setKey: ArmsOut
+    pose: 1
+    frames: []
+    frameMs: 170
+    note: a2idle_1
+  - setKey: ArmsOut
+    pose: 2
+    frames: []
+    frameMs: 120
+    note: a2walk_1
+  - setKey: ArmsOut
+    pose: 4
+    frames: []
+    frameMs: 90
+    note: "a2run_2 (\uB2EC\uB9AC\uAE30 \uB370\uC774\uD130\uB9CC, \uC6D4\uB4DC \uB2EC\uB9AC\uAE30
+      \uC785\uB825 \uC5C6\uC74C Q-LIMB-19)"
+  - setKey: ArmN
+    pose: 0
+    frames: []
+    frameMs: 0
+    note: limb/grab_1/f4
+  - setKey: ArmN
+    pose: 1
+    frames: []
+    frameMs: 150
+    note: "limb/idle_1 (ms \uCD94\uC815)"
+  - setKey: ArmN
+    pose: 2
+    frames: []
+    frameMs: 150
+    note: "limb/walk_1 8\uD504\uB808\uC784 (ms \uCD94\uC815)"
+  - setKey: LegB_N
+    pose: 0
+    frames: []
+    frameMs: 0
+    note: legB_still
+  - setKey: LegB_N
+    pose: 1
+    frames: []
+    frameMs: 170
+    note: "lidle_7 6\uD504\uB808\uC784"
+  - setKey: LegB_N
+    pose: 2
+    frames: []
+    frameMs: 120
+    note: "lwalk_2 8\uD504\uB808\uC784"
+  - setKey: LegB_F
+    pose: 0
+    frames: []
+    frameMs: 0
+    note: legF_still
+  - setKey: LegB_F
+    pose: 1
+    frames: []
+    frameMs: 170
+    note: "fidle_1 7\uD504\uB808\uC784"
+  - setKey: LegB_F
+    pose: 2
+    frames: []
+    frameMs: 120
+    note: "fwalk_1 8\uD504\uB808\uC784"
+  - setKey: LegA_N
+    pose: 0
+    frames: []
+    frameMs: 0
+    note: legA_still
+  - setKey: LegA_N
+    pose: 1
+    frames: []
+    frameMs: 150
+    note: "aidle_3 8\uD504\uB808\uC784"
+  - setKey: LegA_N
+    pose: 2
+    frames: []
+    frameMs: 130
+    note: "awalk_5c 7\uD504\uB808\uC784"
+  - setKey: LegA_N
+    pose: 3
+    frames: []
+    frameMs: 100
+    note: "afast_2c 8\uD504\uB808\uC784 (\uC6D4\uB4DC \uBE60\uB978 \uAC77\uAE30 \uC785\uB825
+      \uC5C6\uC74C, \uB370\uC774\uD130\uB9CC)"
+  - setKey: LegA_F
+    pose: 0
+    frames: []
+    frameMs: 0
+    note: legFA_still2
+  - setKey: LegA_F
+    pose: 1
+    frames: []
+    frameMs: 150
+    note: faidle_2
+  - setKey: LegA_F
+    pose: 2
+    frames: []
+    frameMs: 150
+    note: fawalk_5c
+  - setKey: LegA_F
+    pose: 3
+    frames: []
+    frameMs: 100
+    note: "fawalk_3c (\uC6D4\uB4DC \uBE60\uB978 \uAC77\uAE30 \uC785\uB825 \uC5C6\uC74C,
+      \uB370\uC774\uD130\uB9CC)"
+  - setKey: LegC
+    pose: 0
+    frames: []
+    frameMs: 0
+    note: leg2_still
+  - setKey: LegC
+    pose: 1
+    frames: []
+    frameMs: 150
+    note: "l2idle_4 (ms \uCD94\uC815)"
+  - setKey: LegC
+    pose: 2
+    frames: []
+    frameMs: 140
+    note: "l2crawl_1c \uAE30\uAE30"
+  - setKey: LegW
+    pose: 0
+    frames: []
+    frameMs: 0
+    note: wheel_still
+  - setKey: LegW
+    pose: 1
+    frames: []
+    frameMs: 170
+    note: widle_6
+  - setKey: LegW
+    pose: 2
+    frames: []
+    frameMs: 130
+    note: "wroll_5 \uAD74\uB9AC\uAE30(\uC81C\uC790\uB9AC)"
+  - setKey: ArmLeg_B
+    pose: 0
+    frames: []
+    frameMs: 0
+    note: armleg_still
+  - setKey: ArmLeg_B
+    pose: 1
+    frames: []
+    frameMs: 170
+    note: alidle_1
+  - setKey: ArmLeg_B
+    pose: 2
+    frames: []
+    frameMs: 120
+    note: "alwalk_1 \uAE61\uCDA9"
+  - setKey: HandLeg_B
+    pose: 0
+    frames: []
+    frameMs: 0
+    note: handleg_still2
+  - setKey: HandLeg_B
+    pose: 1
+    frames: []
+    frameMs: 170
+    note: hlidle_2
+  - setKey: HandLeg_B
+    pose: 2
+    frames: []
+    frameMs: 120
+    note: "hlwalk_2 \uAE61\uCDA9"
