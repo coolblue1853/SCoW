@@ -36,6 +36,7 @@
 | `Game/StoryImprove.md` | 스토리 개선안 P0/P1/P2: 설정 모순·막힘·흐름·자유도·SAN/광기 장면별 연출, 데이터 주도 얹는 법 |
 | `Game/Architecture.md` | 코드 전면 재작성 설계: 구조 실측, 상태 객체·저장·데이터 주도 대화·Core asmdef·GameInput, 단계 P0~P16(스트랭글러), UTF-8 변환 방침 |
 | `Game/Party.md` | 동료 동행(PARTY-1): 알버트·메이브 합류·능력치, 탐색 판정 보조, 3칸 대열 전투·SAN 발작·쓰러짐, 엔진 인터페이스, 세이브·입력, 단계 PT-0~7 |
+| `Game/GameplayGap.md` | GAMEPLAY-1: 타 게임 대비 게임성 비교(8축), 주사위 개선(행운 소모·밀어붙이기·실패 전진·확률 표시), 간소화 다키스트 전투(행동 4개·적 의도·SAN 스트레스·상태이상), 성장·가시화·난이도·재플레이, 단계 GP-0~10 |
 | `Game/KeywordUX.md` | KEYWORD-1: 키워드 시스템 현행 조작 단계·문제(파일:줄), 카탈로그·KeywordPicker·3경로 입력·횟수/오답·새 키워드 알림 개선 설계, 단계 K1~K7 |
 | `Game/UxImprove.md` | UX-1: 화면별 UI/UX 실측(타이틀·설정·생성·월드·대사·수첩·룰렛·HUD·전투·저장·사망)·장르 관례 대비, 개선안 P0~P2 표(3경로), 시간·목표 HUD·설정 재구성·HintBar·저장 토스트, 단계 UX-1~12 |
 | `Game/BattleFxProfile.md` | P14b 잔여: RetrunRolletResult 6행동x5슬롯 복제 블록 목록·슬롯별 연출 값, EnemyFxProfile 순수 C# 표, 행동별 통합 메서드와 단계 F0~F8(전후 스샷 비교), Hit1D3(플레이어 맨손)·Def.AttackDamage 구분, 위험·되돌리기 |
