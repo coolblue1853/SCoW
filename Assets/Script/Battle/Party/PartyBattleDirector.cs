@@ -474,7 +474,7 @@ public sealed class PartyBattleDirector : MonoBehaviour
     private void AddRetreat(List<ActionOption> list, PartyMember a)
     {
         int back = a.Rank + 1;
-        bool ok = back < BattleField.Ranks && _field.ValidTargets(a, ActionKind.Swap).Contains(back);
+        bool ok = back < BattleField.Ranks && LeaderActionGate(a, ActionKind.Swap) && _field.ValidTargets(a, ActionKind.Swap).Contains(back);
         list.Add(new ActionOption { Label = "Retreat", Tip = "Fall back one rank (swap with the one behind). No attack this turn.", Kind = ActionKind.Swap, NoTarget = true, Enabled = ok, FixedRankPlusOne = back + 1 });
     }
 

@@ -239,7 +239,7 @@ public static class BattlePlaytestDriver
                         int group = want == "Swap" ? 1 : (want == "Run" || want == "Retreat" ? 3 : (want == "Breathe" ? 2 : 0));
                         if (group < menu.Count && menu[group].Enabled) { idx = group; }
                         if (idx < 0) { idx = FirstEnabled(menu, -1); }
-                        Log("GROUP pick " + menu[idx].Label);
+                        Log("GROUP pick " + (idx >= 0 ? menu[idx].Label : "?"));
                     }
                     else
                     {

@@ -137,6 +137,10 @@ public sealed partial class PartyBattleView
             if (!kv.Value.Gone && kv.Value.Contains(pointer))
             {
                 IBattleUnit u = FindUnit(kv.Key);
+                if (u == null)
+                {
+                    continue;
+                }
                 TooltipView.Show(this, BattleTooltipText.ForUnit(u, default, IntentTip(u)), kv.Value.Rect);
                 _hoverUnitShown = true;
                 return;

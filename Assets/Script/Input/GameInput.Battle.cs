@@ -1,6 +1,6 @@
 using UnityEngine.InputSystem;
 
-/// <summary>전투 행동 메뉴용 직접 선택 입력(GP-6). 숫자키 1~9, 패드 십자키 4방향. 리바인드 대상이 아닌 고정 입력이다(Q-GP-9).</summary>
+/// <summary>전투 행동 메뉴용 직접 선택 입력(GP-6). 숫자키 1~9, 패드 십자키 4방향. 리바인드 대상이 아닌 고정 입력이다(Q-GP-11).</summary>
 public static partial class GameInput
 {
     /// <summary>이번 프레임에 눌린 숫자키(1~9), 없으면 0.</summary>

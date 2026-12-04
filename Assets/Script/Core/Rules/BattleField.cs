@@ -14,7 +14,7 @@ namespace SCoW.Core.Rules
         public bool ManualLeaderDefense;
         /// <summary>GP-6: SAN 구간 스트레스(공황·결의·대성공 불가·사격 불가·시선 가중)·약화·호흡 정리를 켠다. 기본 꺼짐(옛 시드 로그 불변).</summary>
         public bool StressEnabled;
-        /// <summary>파비안도 차례 시작 공황 판정을 받는가(StressEnabled 일 때만 의미). 기본 꺼짐(진행 막힘 방지, Q-GP-8).</summary>
+        /// <summary>파비안도 차례 시작 공황 판정을 받는가(StressEnabled 일 때만 의미). 기본 꺼짐(진행 막힘 방지, Q-GP-11).</summary>
         public bool LeaderStressPanic;
     }
 

@@ -74,7 +74,7 @@ namespace SCoW.Core.Rules
             return tier >= StressTier.Shaken && level == SuccessLevel.CriticalSuccess ? SuccessLevel.Success : level;
         }
 
-        /// <summary>위기에서 손이 떨려 사격을 못 한다(진정·방어·돕기·후퇴는 가능). Q-GP-8 임시 가정.</summary>
+        /// <summary>위기에서 손이 떨려 사격을 못 한다(진정·방어·돕기·후퇴는 가능). Q-GP-11 임시 가정.</summary>
         public static bool BlocksAction(StressTier tier, ActionKind kind)
         {
             return tier == StressTier.Crisis && kind == ActionKind.Ranged;
