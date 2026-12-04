@@ -92,19 +92,19 @@ public class BattleRollet : MonoBehaviour
             rolletSetUi.SetActive(false);
             DataBaseManager.isRollet = false;
         }
-        if (setUI.activeSelf == true && GameInput.InteractDown && activeCheck == true)
+        if (setUI.activeSelf == true && GameInput.ConfirmDown && activeCheck == true)
         {
             activeCheck = false;
             ActiveRollet();
         }
-        if (endButton.activeSelf == true && GameInput.InteractDown)
+        if (endButton.activeSelf == true && GameInput.ConfirmDown)
         {
             EndRollet();
         }
         {
             if (isClick == false && isActiveRollet == true)
             {
-                if (GameInput.AdvanceDown || GameInput.InteractDown)
+                if (GameInput.AdvanceDown || GameInput.ConfirmDown)
                 {
                     SoundManager.Instance.EndDice();
                     CancelInvoke();

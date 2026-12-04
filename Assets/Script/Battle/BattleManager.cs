@@ -320,8 +320,35 @@ public class BattleManager : MonoBehaviour
         FadingBackGround.Instance.FadeIn();
         Invoke("EndRoadBattle", 1f);
     }
+    /// <summary>키보드·패드 대상 선택용: 지금 고를 수 있는 적 오브젝트 이름을 화면 왼쪽부터 담는다.</summary>
+    private readonly List<float> _selectXs = new List<float>(5);
+    public void CollectSelectableEnemies(List<string> ids)
+    {
+        ids.Clear();
+        _selectXs.Clear();
+        for (int i = 0; i < _enemyObs.Length; i++)
+        {
+            GameObject ob = _enemyObs[i];
+            if (ob == null || !ob.activeInHierarchy || _enemies[i].IsDead || ob.GetComponent<EnemySelectButton>() == null)
+            {
+                continue;
+            }
+            float x = ob.transform.position.x;
+            int at = ids.Count;
+            while (at > 0 && x < _selectXs[at - 1])
+            {
+                at--;
+            }
+            ids.Insert(at, ob.name);
+            _selectXs.Insert(at, x);
+        }
+    }
     void Awake()
     {
+        if (GetComponent<BattleSoloInput>() == null)
+        {
+            gameObject.AddComponent<BattleSoloInput>();
+        }
         playerRender = player.GetComponent<SpriteRenderer>();
         _enemyObs = new[] { deepOneHybrid1Ob, deepOneHybrid2Ob, deepOneHybrid3Ob, deepOneHybrid4Ob, deepOne1Ob };
         _enemySCs = new[] { deepOneHybrid1SC, deepOneHybrid2SC, deepOneHybrid3SC, deepOneHybrid4SC, deepOne1SC };

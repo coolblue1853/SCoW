@@ -33,32 +33,31 @@ public class EnemySelectButton : MonoBehaviour
         if (BattleManager.Instance.battleState == BattlePhase.SelectEnemy)
         {
             isSetTrun = false;
-            // 패드 조준은 미설계(Docs/Playtest/InputMigration.md A-2). 마우스일 때만 적 선택 동작.
-            if (UnityEngine.InputSystem.Mouse.current == null)
+            // 키보드·패드로 고르는 중(BattleSoloInput.KeyTargeting)이면 마우스 레이캐스트가 onPointerEnemy 를 덮어쓰지 않는다.
+            if (!BattleSoloInput.KeyTargeting && UnityEngine.InputSystem.Mouse.current != null)
             {
-                return;
-            }
-            Vector2 mousePos = Camera.main.ScreenToWorldPoint(GameInput.PointerPosition); // 마우스 위치 가져오기
-            RaycastHit2D hit = Physics2D.Raycast(mousePos, Vector2.zero); // 마우스 위치에서 Raycast
-            if (hit.collider != null)
-            {
-                if (hit.collider.gameObject.name == this.transform.name)
+                Vector2 mousePos = Camera.main.ScreenToWorldPoint(GameInput.PointerPosition); // 마우스 위치 가져오기
+                RaycastHit2D hit = Physics2D.Raycast(mousePos, Vector2.zero); // 마우스 위치에서 Raycast
+                if (hit.collider != null)
                 {
-                    if (hit.collider.CompareTag("Enemy")) // Raycast가 무언가에 닿은 경우, 태그를 확인
+                    if (hit.collider.gameObject.name == this.transform.name)
                     {
-                        BattleManager.Instance.onPointerEnemy = this.transform.name;
-                        box2d.size = new Vector2(5f, 6.2f);
-                        if (GameInput.PointerHeld)
+                        if (hit.collider.CompareTag("Enemy")) // Raycast가 무언가에 닿은 경우, 태그를 확인
                         {
-                            ButtonClick();
+                            BattleManager.Instance.onPointerEnemy = this.transform.name;
+                            box2d.size = new Vector2(5f, 6.2f);
+                            if (GameInput.PointerHeld)
+                            {
+                                ButtonClick();
+                            }
                         }
                     }
                 }
-            }
-            else if (hit.collider == null)
-            {
-                BattleManager.Instance.onPointerEnemy = "";
-                box2d.size = new Vector2(3f, 5.2f);
+                else if (hit.collider == null)
+                {
+                    BattleManager.Instance.onPointerEnemy = "";
+                    box2d.size = new Vector2(3f, 5.2f);
+                }
             }
             if (BattleManager.Instance.onPointerEnemy != "")
             {

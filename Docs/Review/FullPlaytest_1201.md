@@ -27,7 +27,7 @@
 | 수첩(키워드) | 통과 | 통과 | 기존 |
 | 판정 룰렛 | 통과 | 통과 | 기존 |
 | 파티 전투 행동 선택 | 통과 | 통과 | 기존 |
-| 솔로 전투(1~2일차) | **불가** | **불가** | 마우스만 |
+| 솔로 전투(1~2일차) | 통과(12-04 보강) | 통과(12-04 보강) | 기존 |
 | 설정 | 통과 | 통과 | 기존 |
 | 사망 화면 | 통과 | 통과 | 기존 |
 
@@ -42,13 +42,13 @@
 | 버그 | 타이틀에서 Enter 가 확인으로 안 먹음 | `ManageMain.cs` Update·`EnterPressed()` | 수정(c848d8e) |
 | 버그 | 파티 전투 중 설정 "to Main" 이동 시 파티 전투 화면·코루틴·LimbToast 상태가 남음 | `PartyBattleDirector.AbortForSceneExit`, `settingManager.GoToMain` | 수정(ece2065) |
 | 버그 | 판정 룰렛 해상도 비례 안 됨 | `Main.unity` RolletCanvas | 수정(a44226e) |
-| 버그 | 솔로 전투 키보드·패드 이동 불가 | `EnemySelectButton.cs`·`BattleManager` | 미수정(아래 P0) |
+| 버그 | 솔로 전투 키보드·패드 이동 불가 | `BattleSoloInput.cs`·`EnemySelectButton.cs`·`BattleManager` | 수정(12-04, 아래 후속) |
 
 ## UI/UX 문제 등급
 | 등급 | 내용 | 처리 |
 |---|---|---|
-| P0 | 솔로 전투(1~2일차)가 마우스 전용: 행동·적 선택에 키보드·패드 경로 없음(3경로 원칙 위반) | Q-GP-6(1인 파티 통합)로 해결 예정. 임시: 옛 메뉴에 적 순환 이동 추가. Q-PT1 |
-| P1 | 수첩 탭(능력·키워드·몸 등) 전환 키 없음, 마우스로만 전환 | 설계 메모만. Q-PT2 |
+| P0 | 솔로 전투(1~2일차)가 마우스 전용: 행동·적 선택에 키보드·패드 경로 없음(3경로 원칙 위반) | 해결(12-04): 기존 솔로 UI 에 키·패드 경로 추가. 1인 파티 View 통합(Q-GP-6)은 GP 단계로 미룸 |
+| P1 | 수첩 탭(능력·키워드·몸 등) 전환 키 없음, 마우스로만 전환 | 해결(12-04): Q/R·LB/RB 순환. 미해결: 패드 LB/RB 는 페이지 넘김(PageNext/Prev)과 같은 버튼이라 페이지 버튼이 보이는 항목에서 탭 전환과 페이지 넘김이 같이 일어난다(숨은 창의 페이지라 화면 영향은 없음) |
 | P1 | 파티 전투 `hold` 모드가 BattlePlaytestDriver 에서 파티를 붙잡지 못해 자동 응답(검증 도구 한계) | `Stop()` 즉시 호출로 우회 |
 | P2 | 스킬 90 상한 때문에 생성 화면에서 한 줄에 몰아 배분 불가(의도된 규칙이나 안내 문구 부족) | 보류 |
 | P2 | Next/Complete 항목이 갱신되기 전에 이동하면 한 번 더 입력 필요 | 보류 |
@@ -58,3 +58,10 @@
 
 ## 미검증
 엔딩 CSV 전 분기 전체 플레이는 하지 않았다(사망·엔딩 기록 경로와 장면 전환만 확인). 광기 자해·동료 부상(LimbHazard) 실화면은 도구로 유발해 확인했으나 상세 판정은 단위 테스트에 의존.
+
+## 후속(12-04) 솔로 전투 키·패드, 수첩 탭 순환
+- 구현: `Battle/BattleSoloInput.cs`(BattleManager 가 Awake 에서 붙임). 열린 메뉴(행동·공격·무기·재장전·조준 부위·도주 확인·적 공격 대응)의 첫 버튼(행동 메뉴는 Attack)을 EventSystem 선택으로 올려 방향키/WASD/D패드/스틱 이동·Enter/Space/A 확인은 uGUI 가, Esc/B 뒤로는 이 클래스가 처리. 적 선택은 좌우(A D 화살표 D패드 스틱)·W S 로 이동, Enter/Space/E/A 확인, Esc/B 취소. 고른 적만 밝고 나머지는 흐려진다(EnemySelectButton 기존 연출). 키보드·패드 중에는 `KeyTargeting` 으로 마우스 레이캐스트가 선택을 덮지 않게 했다.
+- `GameInput.ConfirmDown`(Interact + Enter·Space·숫자 Enter) 신설, `BattleRollet`(솔로 전투 룰렛) 시작·정지·결과 넘김에 적용. 입력 에셋은 안 건드림.
+- 수첩: `IntelManager.CycleTab`(Q·LB 이전, R·RB 다음; 인물→사건→장소→할 일→몸(꺼짐이면 건너뜀)). 기존 TodoTab 의 Q 는 탭 순환이 우선하고 패드 R스틱 눌림은 그대로 할 일/몸.
+- 검증(VirtualInput, 플레이 모드): 키보드 Enter·Enter·D·Enter·Space·Enter·Enter 로 행동->무술->적 이동->확정->룰렛 시작·정지·결과, 패드 East(뒤로)·South·DpadRight·South 로 적 선택·대응(회피/반격) 선택, 수첩 R·Q·RB 순환 확인, 가상 마우스 클릭으로 적 선택 기존 경로 동작. EditMode 714(1 건너뜀) 통과, 콘솔 신규 에러 0. 스샷 `solo_target_pad.png`(패드로 고른 적만 밝음), `solo_choice_pad.png`(대응 선택), `notebook_tab_todo.png`.
+- 미검증: 실제 물리 패드·키보드(가상 장치만), 마우스 실제 호버 연출, 아이템 사용 UI(BattleItemManager) 키 경로.

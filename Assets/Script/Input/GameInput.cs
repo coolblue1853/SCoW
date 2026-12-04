@@ -152,6 +152,23 @@ public static partial class GameInput
     }
 
     public static bool InteractDown { get { return Down(_interact); } }
+
+    /// <summary>
+    /// 확인(E · 패드 A + Enter · Space · 숫자패드 Enter). 솔로 전투 룰렛 정지·결과 넘김·적 선택이 쓴다.
+    /// Enter/Space 는 입력 에셋 밖의 고정 키다(Interact 에 넣으면 월드 상호작용·대사 진행까지 바뀐다).
+    /// </summary>
+    public static bool ConfirmDown
+    {
+        get
+        {
+            if (InteractDown)
+            {
+                return true;
+            }
+            Keyboard kb = Keyboard.current;
+            return kb != null && (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame);
+        }
+    }
     /// <summary>대화 선택 행에서 키워드 제시 창을 바로 연다(F / 패드 Y). 입력 에셋에 없으면 항상 false.</summary>
     public static bool PresentDown { get { return Down(_present); } }
     public static bool AdvanceDown { get { return Down(_advance); } }

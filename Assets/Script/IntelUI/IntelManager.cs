@@ -224,6 +224,10 @@ public class IntelManager : MonoBehaviour
         {
             UseForQuestion();
         }
+        else if (intelUI.activeSelf && (GameInput.SwapLeftDown || GameInput.SwapRightDown) && UiGate.Stack.IsTop(PanelKind.Intel))
+        {
+            CycleTab(GameInput.SwapRightDown ? 1 : -1); // Q·LB 이전 탭, R·RB 다음 탭
+        }
         else if (intelUI.activeSelf && GameInput.TodoTabDown && UiGate.Stack.IsTop(PanelKind.Intel))
         {
             IntelBodyTab.Cycle(this); // 할 일 -> 몸(신체 손상 켜짐일 때) -> 닫기
@@ -235,6 +239,62 @@ public class IntelManager : MonoBehaviour
         if (intelUI.activeSelf && IntelBodyTab.IsOpen && UiGate.Stack.IsTop(PanelKind.Intel))
         {
             IntelBodyTab.Poll(); // L5: 몸 탭 응급처치 커서·확인
+        }
+    }
+
+    private const int TabCount = 5; // 0 인물 · 1 사건 · 2 장소 · 3 할 일 · 4 몸(신체 손상 켜짐일 때만)
+
+    private int CurrentTab()
+    {
+        if (IntelBodyTab.IsOpen)
+        {
+            return 4;
+        }
+        if (IntelTodoTab.IsOpen)
+        {
+            return 3;
+        }
+        return eventWindow.activeSelf ? 1 : (placeWindow.activeSelf ? 2 : 0);
+    }
+
+    /// <summary>수첩 탭 순환(Q-PT2): 인물 -> 사건 -> 장소 -> 할 일 -> 몸 -> 인물. 못 여는 탭(몸 꺼짐)은 건너뛴다.</summary>
+    public void CycleTab(int dir)
+    {
+        int tab = CurrentTab();
+        for (int i = 0; i < TabCount; i++)
+        {
+            tab = (tab + dir + TabCount) % TabCount;
+            if (tab == 4 && !IntelBodyTab.Available)
+            {
+                continue;
+            }
+            break;
+        }
+        if (tab < 3)
+        {
+            IntelBodyTab.Hide();
+        }
+        switch (tab)
+        {
+            case 0:
+                OpenCharacter();
+                break;
+            case 1:
+                OpenEvent();
+                break;
+            case 2:
+                OpenPlace();
+                break;
+            case 3:
+                IntelBodyTab.Hide();
+                if (!IntelTodoTab.IsOpen)
+                {
+                    IntelTodoTab.Show(this);
+                }
+                break;
+            default:
+                IntelBodyTab.Show(this);
+                break;
         }
     }
 
