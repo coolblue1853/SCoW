@@ -156,7 +156,6 @@ public sealed partial class SettingsView
                 carry.Refresh();
             }
         };
-        carry.Adjust = dir => carry.Activate();
         carry.Root.GetComponent<RowPointer>().OnClick = e => carry.Activate();
     }
 

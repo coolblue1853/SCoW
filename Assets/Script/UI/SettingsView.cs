@@ -404,11 +404,11 @@ public sealed partial class SettingsView : MonoBehaviour
         }
         else if (GameInput.PagePrevDown)
         {
-            Invoke(_focus[_index].Adjust, -1);
+            Invoke(PageTarget(), -1);
         }
         else if (GameInput.PageNextDown)
         {
-            Invoke(_focus[_index].Adjust, 1);
+            Invoke(PageTarget(), 1);
         }
         else if (GameInput.InteractDown || EnterPressed())
         {
@@ -424,6 +424,13 @@ public sealed partial class SettingsView : MonoBehaviour
     {
         _index = SettingsChoices.Cycle(_index, dir, _focus.Count);
         ApplyFocus();
+    }
+
+    /// <summary>좌우(A/D·패드 좌우·어깨 버튼) 대상. 조절할 게 없는 행(엔딩 목록 등)에서는 탭을 넘긴다.</summary>
+    private Action<int> PageTarget()
+    {
+        Action<int> adjust = _focus[_index].Adjust;
+        return adjust != null ? adjust : _tabRow.Adjust;
     }
 
     private static void Invoke(Action<int> a, int dir)
