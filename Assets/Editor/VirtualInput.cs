@@ -1,0 +1,292 @@
+using System.Collections.Generic;
+using System.Text;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+
+/// <summary>
+/// 가상 키보드·패드 입력 주입(에디터 플레이 모드 전용 시험 도구). 실제 장치처럼 상태 이벤트를 큐에 넣고,
+/// 누름→뗌을 서로 다른 프레임에 보낸다(WasPressedThisFrame 이 잡도록). 에디터 비포커스에서도 입력이 게임에 닿게 설정을 올리고 Teardown 에서 되돌린다.
+/// 사용(execute_code): VirtualInput.Setup(); VirtualInput.Seq("kb:Enter kb:Down pad:South"); VirtualInput.Teardown();
+/// 토큰: kb:<Key 이름>, pad:<GamepadButton 이름>(South·East·West·North·DpadUp·DpadDown·DpadLeft·DpadRight·LeftShoulder·RightShoulder·Start·Select·LeftStickButton·RightStickButton),
+/// pad:LTrigger·RTrigger(아날로그 1), pad:StickLeft/StickRight/StickUp/StickDown(왼쪽 스틱), wait:N(N*0.02초 대기). 토큰 사이 간격은 기본 hold+gap 시간(각 0.12초).
+/// </summary>
+public static class VirtualInput
+{
+    private const float HoldSec = 0.12f;
+    private const float GapSec = 0.12f;
+
+    private static Keyboard _kb;
+    private static Gamepad _pad;
+    private static InputSettings.EditorInputBehaviorInPlayMode _savedBehavior;
+    private static bool _behaviorSaved;
+    private static InputSettings.UpdateMode _savedUpdate;
+    private static readonly Queue<Step> Steps = new Queue<Step>();
+    private static Step _current;
+    private static bool _hasCurrent;
+    private static float _stepStart;
+    private static bool _released;
+    private static bool _hooked;
+    private static readonly StringBuilder LogBuf = new StringBuilder();
+
+    private struct Step
+    {
+        public string Token;
+        public float Hold;
+        public float Gap;
+    }
+
+    public static string Setup()
+    {
+        if (_kb == null)
+        {
+            for (int i = InputSystem.devices.Count - 1; i >= 0; i--)
+            {
+                InputDevice d = InputSystem.devices[i];
+                if (d.name.StartsWith("Virtual"))
+                {
+                    InputSystem.RemoveDevice(d);
+                }
+            }
+        }
+
+        if (_kb == null || !_kb.added)
+        {
+            _kb = InputSystem.AddDevice<Keyboard>("VirtualKeyboard");
+        }
+
+        if (_pad == null || !_pad.added)
+        {
+            _pad = InputSystem.AddDevice<Gamepad>("VirtualGamepad");
+        }
+
+        if (!_behaviorSaved)
+        {
+            _savedBehavior = InputSystem.settings.editorInputBehaviorInPlayMode;
+            _savedUpdate = InputSystem.settings.updateMode;
+            _behaviorSaved = true;
+        }
+
+        InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        if (Manual)
+        {
+            InputSystem.settings.updateMode = InputSettings.UpdateMode.ProcessEventsManually;
+        }
+        ForceFocus();
+        EnsureRunner();
+        _hooked = true;
+
+        return "ok kb=" + _kb.deviceId + " pad=" + _pad.deviceId;
+    }
+
+    public static string Teardown()
+    {
+        Steps.Clear();
+        _hasCurrent = false;
+        if (_hooked)
+        {
+            if (_runner != null)
+            {
+                Object.Destroy(_runner.gameObject);
+            }
+
+            _hooked = false;
+        }
+
+        if (_kb != null && _kb.added)
+        {
+            InputSystem.RemoveDevice(_kb);
+        }
+
+        if (_pad != null && _pad.added)
+        {
+            InputSystem.RemoveDevice(_pad);
+        }
+
+        _kb = null;
+        _pad = null;
+        if (_behaviorSaved)
+        {
+            InputSystem.settings.editorInputBehaviorInPlayMode = _savedBehavior;
+            InputSystem.settings.updateMode = _savedUpdate;
+            _behaviorSaved = false;
+        }
+
+        return "torn down";
+    }
+
+    /// <summary>토큰 목록(공백 구분)을 큐에 넣는다. 큐가 비는 것은 Pending 으로 확인한다.</summary>
+    public static string Seq(string tokens)
+    {
+        Setup();
+
+        string[] parts = tokens.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+        for (int i = 0; i < parts.Length; i++)
+        {
+            Steps.Enqueue(new Step { Token = parts[i], Hold = HoldSec, Gap = GapSec });
+        }
+
+        return "queued " + parts.Length;
+    }
+
+    public static int Pending { get { return Steps.Count + (_hasCurrent ? 1 : 0); } }
+
+    public static string Log()
+    {
+        string s = LogBuf.ToString();
+        LogBuf.Length = 0;
+        return s;
+    }
+
+    public static bool Trace;
+
+    /// <summary>
+    /// 에디터가 비포커스(최소화)면 Input System 이 앱 포커스 없음으로 보고 동적 업데이트로 이벤트를 처리하지 않는다(액션이 안 움직임).
+    /// 내부 InputManager 에 포커스를 알려 준다(reflection). 매 프레임 재확인(실제 포커스 이벤트가 되돌릴 수 있다).
+    /// </summary>
+    private static void ForceFocus()
+    {
+        object mgr = typeof(InputSystem).GetField("s_Manager", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).GetValue(null);
+        System.Reflection.FieldInfo has = mgr.GetType().GetField("m_HasFocus", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        if (!(bool)has.GetValue(mgr))
+        {
+            mgr.GetType().GetMethod("OnFocusChanged", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(mgr, new object[] { true });
+        }
+    }
+    public static bool Manual;
+
+    private static Runner _runner;
+
+    private static void EnsureRunner()
+    {
+        if (_runner != null || !Application.isPlaying)
+        {
+            return;
+        }
+
+        GameObject go = new GameObject("VirtualInputRunner");
+        go.hideFlags = HideFlags.HideAndDontSave;
+        Object.DontDestroyOnLoad(go);
+        _runner = go.AddComponent<Runner>();
+    }
+
+    /// <summary>게임 플레이어 루프 안에서 Tick 을 부른다(에디터 업데이트가 아니라 게임 프레임에서 입력을 주입).</summary>
+    [DefaultExecutionOrder(-32000)]
+    private class Runner : MonoBehaviour
+    {
+        private void Update()
+        {
+            ForceFocus();
+            if (InputSystem.settings.updateMode == InputSettings.UpdateMode.ProcessEventsManually)
+            {
+                InputSystem.Update();
+            }
+
+            if (Trace && _hasCurrent && !_released && _kb != null)
+            {
+                LogBuf.Append(Time.frameCount).Append(":kbS=").Append(_kb[Key.S].isPressed).Append(" nav=").Append(GameInput.NavDownDown).Append('|');
+            }
+
+            Tick();
+        }
+    }
+
+    private static void Tick()
+    {
+        if (!Application.isPlaying)
+        {
+            return;
+        }
+
+        float f = Time.realtimeSinceStartup;
+        if (_hasCurrent)
+        {
+            if (!_released && f - _stepStart >= _current.Hold)
+            {
+                Apply(_current.Token, false);
+                _released = true;
+            }
+
+            if (f - _stepStart >= _current.Hold + _current.Gap)
+            {
+                _hasCurrent = false;
+            }
+            else
+            {
+                return;
+            }
+        }
+
+        if (Steps.Count == 0)
+        {
+            return;
+        }
+
+        _current = Steps.Dequeue();
+        _hasCurrent = true;
+        _stepStart = f;
+        _released = false;
+        if (_current.Token.StartsWith("wait:"))
+        {
+            int n;
+            int.TryParse(_current.Token.Substring(5), out n);
+            _current.Hold = n * 0.02f;
+            _current.Gap = 0;
+            return;
+        }
+
+        Apply(_current.Token, true);
+    }
+
+    private static void Apply(string token, bool down)
+    {
+        if (token.StartsWith("wait:"))
+        {
+            return;
+        }
+
+        int c = token.IndexOf(':');
+        string dev = token.Substring(0, c);
+        string name = token.Substring(c + 1);
+        if (dev == "kb")
+        {
+            Key key;
+            if (!System.Enum.TryParse(name, true, out key))
+            {
+                LogBuf.AppendLine("bad key " + name);
+                return;
+            }
+
+            InputSystem.QueueStateEvent(_kb, down ? new KeyboardState(key) : new KeyboardState());
+        }
+        else if (dev == "pad")
+        {
+            GamepadState st = new GamepadState();
+            if (down)
+            {
+                switch (name)
+                {
+                    case "LTrigger": st.leftTrigger = 1f; break;
+                    case "RTrigger": st.rightTrigger = 1f; break;
+                    case "StickLeft": st.leftStick = new Vector2(-1f, 0f); break;
+                    case "StickRight": st.leftStick = new Vector2(1f, 0f); break;
+                    case "StickUp": st.leftStick = new Vector2(0f, 1f); break;
+                    case "StickDown": st.leftStick = new Vector2(0f, -1f); break;
+                    default:
+                        GamepadButton b;
+                        if (!System.Enum.TryParse(name, true, out b))
+                        {
+                            LogBuf.AppendLine("bad button " + name);
+                            return;
+                        }
+
+                        st.buttons = 1u << (int)b;
+                        break;
+                }
+            }
+
+            InputSystem.QueueStateEvent(_pad, st);
+        }
+    }
+}

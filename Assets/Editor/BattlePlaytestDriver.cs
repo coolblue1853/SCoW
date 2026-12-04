@@ -58,6 +58,16 @@ public static class BattlePlaytestDriver
         return "begin " + mode + " enc=" + encounter;
     }
 
+    /// <summary>전투를 새로 열지 않고 구동기만 다시 켠다(수동 입력 시험 뒤 나머지를 자동 진행).</summary>
+    public static string Resume(string mode)
+    {
+        Mode = mode;
+        if (_runner != null) { Object.Destroy(_runner); }
+        _runner = new GameObject("BattlePlaytestRunner");
+        _runner.AddComponent<Runner>();
+        return "resume " + mode;
+    }
+
     public static void Stop()
     {
         if (_runner != null) { Object.Destroy(_runner); _runner = null; }

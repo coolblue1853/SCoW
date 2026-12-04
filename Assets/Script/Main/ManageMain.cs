@@ -229,7 +229,7 @@ public class ManageMain : MonoBehaviour
         {
             MoveNav(1);
         }
-        else if (GameInput.InteractDown)
+        else if (GameInput.InteractDown || EnterPressed())
         {
             if (_navIndex >= 0 && _navIndex < _navItems.Count && _navItems[_navIndex] != null)
             {
@@ -242,6 +242,13 @@ public class ManageMain : MonoBehaviour
                 OpenContinue(); // 선택 없이 E/패드 남쪽: 이어하기(기존 동작)
             }
         }
+    }
+
+    // 설정·슬롯·사망 창과 같게 키보드 Enter 도 확인으로 받는다(타이틀만 E 였다. 전체 플레이 검증 12-04).
+    private static bool EnterPressed()
+    {
+        UnityEngine.InputSystem.Keyboard kb = UnityEngine.InputSystem.Keyboard.current;
+        return kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame);
     }
 
     public void OpenContinue()

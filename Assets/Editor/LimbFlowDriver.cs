@@ -13,7 +13,7 @@ public static class LimbFlowDriver
 {
     private static GameState State { get { return GameRoot.Instance.State; } }
 
-    /// <summary>시드를 고정하고 하수도 입구에 선 뒤 난이도를 정한다(0 끔, 1 순화, 2 표준).</summary>
+    /// <summary>시드를 고정하고 하수도 입구에 선 뒤 난이도를 정한다(LimbMode 정수: 0 끔, 1 표준, 2 순화).</summary>
     public static string Prep(int seed, int mode)
     {
         Random.InitState(seed);
