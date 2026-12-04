@@ -168,6 +168,7 @@ public class Rollet : MonoBehaviour
         this.subject = subject;
         subDialog = skill; // 나중에 다이얼로그 결과 전송시 사용
         ConfigureLuckPush(subject, point_sting, skill);
+        rollLuckSpent = 0;
         ResetString();
         rolletSetUi.SetActive(true);
         this.skill.text = skill;
@@ -585,6 +586,7 @@ public class Rollet : MonoBehaviour
                 {
                     state.SetCounter(LuckKeys.Spent, state.GetCounter(LuckKeys.Spent) + spent);
                 }
+                rollLuckSpent += spent;
                 resultInt = after.Value;
                 resultLevel = after.Level;
                 resultString.text = "Dice : " + resultInt;
@@ -649,8 +651,28 @@ public class Rollet : MonoBehaviour
                 break;
         }
     }
+    private int rollLuckSpent;
+    // GP-4: 확정된 판정 한 줄을 수첩 기록 탭에 남긴다. 가려진 판정("???")과 아이템 사용 굴림은 남기지 않는다.
+    private void RecordActionLog()
+    {
+        if (GameRoot.Instance == null || string.IsNullOrEmpty(subDialog) || subject == "Item" || subDialog.StartsWith("???", System.StringComparison.Ordinal))
+        {
+            return;
+        }
+        SCoW.Core.State.LogEntry e = new SCoW.Core.State.LogEntry();
+        e.Kind = SCoW.Core.State.LogKind.Check;
+        e.Label = subDialog;
+        e.Skill = pointName ?? string.Empty;
+        e.Roll = resultInt;
+        e.Target = skillPoint;
+        e.Level = (int)resultLevel;
+        e.Pushed = pushed;
+        e.LuckSpent = rollLuckSpent;
+        SCoW.Core.State.ActionLog.Add(GameRoot.Instance.State, e);
+    }
     public void EndRollet()
     {
+        RecordActionLog();
         if (growthSkill != null && !growthSwapped && IsResultSuccess)
         {
             GrowthRuntime.RecordCheck(GameRoot.Instance.State, growthSkill, growthTarget); // 행운·밀어붙이기로 얻은 성공도 체크(7판, Q-GP-9)

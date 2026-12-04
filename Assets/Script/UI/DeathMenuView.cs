@@ -1,4 +1,5 @@
 using SCoW.Core.Save;
+using SCoW.Core.State;
 using SCoW.Core.Ui;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -196,6 +197,16 @@ public sealed class DeathMenuView : MonoBehaviour
         Text title = MakeText("Title", transform, "You Died!", 96, TextAnchor.MiddleCenter);
         title.color = new Color(0.8f, 0.12f, 0.1f, 1f);
         SetRect(title.rectTransform, new Vector2(0f, 260f), new Vector2(1200f, 140f));
+
+        // GP-4: 사망 원인(HP/SAN)과 마지막 판정 한 줄. 기록이 없으면 원인만.
+        GameRoot root = GameRoot.Instance;
+        if (root != null)
+        {
+            DeathCause cause = DataBaseManager.nowHP <= 0 ? DeathCause.Hp : DeathCause.Sanity;
+            Text summary = MakeText("Summary", transform, ActionLog.DeathSummary(root.State, cause, SaveText.IsKorean), 28, TextAnchor.MiddleCenter);
+            summary.color = new Color(0.85f, 0.8f, 0.72f, 1f);
+            SetRect(summary.rectTransform, new Vector2(0f, 172f), new Vector2(1500f, 80f));
+        }
 
         for (int i = 0; i < _choices.Length; i++)
         {

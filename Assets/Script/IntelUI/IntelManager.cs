@@ -140,6 +140,7 @@ public class IntelManager : MonoBehaviour
             intelUI.SetActive(true);
             IntelTodoTab.Ensure(this);
             IntelBodyTab.Ensure(this);
+            IntelLogTab.Ensure(this);
             KeywordToast.OnIntelOpened();
         }
     }
@@ -175,6 +176,7 @@ public class IntelManager : MonoBehaviour
         intelUI.SetActive(true);
         IntelTodoTab.Ensure(this);
         IntelBodyTab.Ensure(this);
+        IntelLogTab.Ensure(this);
         _fromPickerFrame = Time.frameCount;
         switch (category)
         {
@@ -240,12 +242,20 @@ public class IntelManager : MonoBehaviour
         {
             IntelBodyTab.Poll(); // L5: 몸 탭 응급처치 커서·확인
         }
+        if (intelUI.activeSelf && IntelLogTab.IsOpen && UiGate.Stack.IsTop(PanelKind.Intel))
+        {
+            IntelLogTab.Poll(); // GP-4: 기록 탭 스크롤
+        }
     }
 
-    private const int TabCount = 5; // 0 인물 · 1 사건 · 2 장소 · 3 할 일 · 4 몸(신체 손상 켜짐일 때만)
+    private const int TabCount = 6; // 0 인물 · 1 사건 · 2 장소 · 3 할 일 · 4 몸(신체 손상 켜짐일 때만) · 5 기록
 
     private int CurrentTab()
     {
+        if (IntelLogTab.IsOpen)
+        {
+            return 5;
+        }
         if (IntelBodyTab.IsOpen)
         {
             return 4;
@@ -257,7 +267,7 @@ public class IntelManager : MonoBehaviour
         return eventWindow.activeSelf ? 1 : (placeWindow.activeSelf ? 2 : 0);
     }
 
-    /// <summary>수첩 탭 순환(Q-PT2): 인물 -> 사건 -> 장소 -> 할 일 -> 몸 -> 인물. 못 여는 탭(몸 꺼짐)은 건너뛴다.</summary>
+    /// <summary>수첩 탭 순환(Q-PT2): 인물 -> 사건 -> 장소 -> 할 일 -> 몸 -> 기록 -> 인물. 못 여는 탭(몸 꺼짐)은 건너뛴다.</summary>
     public void CycleTab(int dir)
     {
         int tab = CurrentTab();
@@ -273,6 +283,7 @@ public class IntelManager : MonoBehaviour
         if (tab < 3)
         {
             IntelBodyTab.Hide();
+            IntelLogTab.Hide();
         }
         switch (tab)
         {
@@ -287,13 +298,17 @@ public class IntelManager : MonoBehaviour
                 break;
             case 3:
                 IntelBodyTab.Hide();
+                IntelLogTab.Hide();
                 if (!IntelTodoTab.IsOpen)
                 {
                     IntelTodoTab.Show(this);
                 }
                 break;
-            default:
+            case 4:
                 IntelBodyTab.Show(this);
+                break;
+            default:
+                IntelLogTab.Show(this);
                 break;
         }
     }

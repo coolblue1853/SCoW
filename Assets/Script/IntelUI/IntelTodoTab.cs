@@ -154,6 +154,7 @@ public static class IntelTodoTab
     /// <summary>할 일 창을 닫는다. restore 가 true 면 열기 전 창을 되돌린다(수첩 닫기). 다른 탭이 열릴 때는 false(그 탭이 직접 켠다).</summary>
     public static void Hide(IntelManager im, bool restore)
     {
+        IntelLogTab.Hide();
         IntelBodyTab.Hide(); // 몸 창은 할 일 창 위에 겹쳐 있으므로 같이 닫는다
         if (!_open)
         {

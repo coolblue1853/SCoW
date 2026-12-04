@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SCoW.Core.State;
 using SCoW.Core.Story;
 using UnityEngine;
 
@@ -91,6 +92,7 @@ public static class StoryDatabase
         {
             Debug.LogError("StoryDatabase " + JudgeScript + "/" + key + ": " + errors[i]);
         }
+        if (res != null && res.FailedForward) { ActionLog.MarkLastFailForward(GameRoot.Instance.State, key); } // GP-4 기록 탭 표지
         if (res == null || res.Lines.Count == 0) { return false; }
         dialogs = ToDialogs(res);
         EndingService.NoteJudge(key);

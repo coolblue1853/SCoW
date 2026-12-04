@@ -21,6 +21,11 @@ public class Intel_ObtoUI : MonoBehaviour
     public string activeDilaog;
     public string lookDilaog;
 
+    private void Start()
+    {
+        ClueMarker.Attach(gameObject, transform.name); // GP-4: 핵심 단서 지점 "?" 표지
+    }
+
     public void Update()
     {
         if (DataBaseManager.timeCount == 8 && this.name == "Meave" && isJudge == false)

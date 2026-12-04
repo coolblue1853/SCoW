@@ -210,5 +210,32 @@ namespace SCoW.Tests
             Assert.AreEqual(1, all.Count);
             Assert.AreEqual("party.join", all[0].Label);
         }
+
+        [Test]
+        public void ClueMarkers_PendingUntilAllCoreChecksLogged()
+        {
+            GameState s = AtTime(5);
+            Assert.IsTrue(ClueMarkers.IsPending(s, "DeadBody"));
+            ActionLog.Add(s, Check("DeadBody : Diagnosis", 10, 50, SuccessLevel.Success));
+            Assert.IsTrue(ClueMarkers.IsPending(s, "DeadBody")); // Look 이 남았다
+            ActionLog.Add(s, Check("DeadBody : Look", 90, 50, SuccessLevel.Failure)); // 핵심은 실패해도 전진한다
+            Assert.IsFalse(ClueMarkers.IsPending(s, "DeadBody"));
+        }
+
+        [Test]
+        public void ClueMarkers_NonClueObjectOrNullState_NotPending()
+        {
+            Assert.IsFalse(ClueMarkers.IsPending(GameState.New(), "Chair"));
+            Assert.IsFalse(ClueMarkers.IsPending(null, "Sewer"));
+            Assert.IsFalse(ClueMarkers.IsPending(GameState.New(), null));
+        }
+
+        [Test]
+        public void ClueMarkers_ChoiceEntryDoesNotCountAsCheck()
+        {
+            GameState s = AtTime(5);
+            ActionLog.AddChoice(s, "Sewer : Picking", "x");
+            Assert.IsTrue(ClueMarkers.IsPending(s, "Sewer"));
+        }
     }
 }

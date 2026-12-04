@@ -206,6 +206,7 @@ public static class IntelBodyTab
         {
             return;
         }
+        IntelLogTab.Hide();
         if (!IntelTodoTab.IsOpen)
         {
             IntelTodoTab.Show(im); // 아래 창들을 가리는 일은 할 일 탭이 맡는다(닫을 때 원래 창 복원도 같이)
