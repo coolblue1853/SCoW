@@ -115,7 +115,9 @@ public sealed class BattleEventPlayer
             case BattleCueKind.Status:
                 if (unit != null)
                 {
-                    unit.SetStatusText(BattleTooltipText.StatusLabel(_view.FindUnit(c.UnitId)));
+                    IBattleUnit statusUnit = _view.FindUnit(c.UnitId);
+                    unit.SetStatusText(BattleTooltipText.StatusLabel(statusUnit));
+                    unit.SetEffects(statusUnit);
                 }
                 return 0f;
             case BattleCueKind.Text:

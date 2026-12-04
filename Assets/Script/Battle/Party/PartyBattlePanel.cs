@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using DG.Tweening;
 using SCoW.Core.Rules;
 using SCoW.Core.Ui;
@@ -30,6 +31,10 @@ public sealed class PartyBattlePanel
     private readonly Color _baseColor;
     private readonly CanvasGroup _group;
     private readonly Text _intent;
+    private readonly Image _tierBox;
+    private readonly Text _tier;
+    private readonly Image[] _chipBoxes = new Image[StatusRules.MaxEffects];
+    private readonly Text[] _chipTexts = new Text[StatusRules.MaxEffects];
     private bool _focused;
     private bool _threatened;
     private int _maxHp;
@@ -68,6 +73,19 @@ public sealed class PartyBattlePanel
             _intent = PartyBattleUi.Label((RectTransform)tag.transform, font, "IntentText", new Vector2(150f, 40f), Vector2.zero, 26, TextAnchor.MiddleCenter);
             tag.gameObject.SetActive(false);
         }
+        if (unit.Side == Side.Ally)
+        {
+            // GP-6: SAN 구간 꼬리표(왼쪽 위)와 상태이상 칩 3칸(초상화 아래쪽). 임시 글자·단색(그래픽은 GraphicsNeeds 에 기록).
+            _tierBox = PartyBattleUi.Box(Rect, "TierTag", new Vector2(96f, 26f), new Vector2(-Width * 0.5f + 62f, 82f), new Color(0.2f, 0.2f, 0.3f, 0.9f));
+            _tier = PartyBattleUi.Label((RectTransform)_tierBox.transform, font, "TierText", new Vector2(96f, 26f), Vector2.zero, 18, TextAnchor.MiddleCenter);
+            _tierBox.gameObject.SetActive(false);
+            for (int i = 0; i < _chipBoxes.Length; i++)
+            {
+                _chipBoxes[i] = PartyBattleUi.Box(Rect, "Fx" + i, new Vector2(64f, 24f), new Vector2(-70f + i * 70f, -12f), Color.gray);
+                _chipTexts[i] = PartyBattleUi.Label((RectTransform)_chipBoxes[i].transform, font, "FxText", new Vector2(64f, 24f), Vector2.zero, 16, TextAnchor.MiddleCenter);
+                _chipBoxes[i].gameObject.SetActive(false);
+            }
+        }
         _name.text = BattleTooltipText.UnitName(unit);
         Refresh(unit);
     }
@@ -80,6 +98,38 @@ public sealed class PartyBattlePanel
         _maxSan = m != null ? m.MaxSan : 0;
         SetBars(unit.Hp, unit.San, false);
         _status.text = BattleTooltipText.StatusLabel(unit);
+        SetEffects(unit);
+    }
+
+    private static readonly Color[] TierColors =
+    {
+        new Color(0.25f, 0.45f, 0.3f, 0.9f), new Color(0.65f, 0.55f, 0.15f, 0.95f), new Color(0.8f, 0.4f, 0.1f, 0.95f), new Color(0.75f, 0.12f, 0.12f, 0.95f)
+    };
+
+    /// <summary>SAN 구간 꼬리표(안정이면 숨김)와 상태이상 칩(중독 초록·공황 보라·약화 주황)을 갱신한다. 적은 해당 없음.</summary>
+    public void SetEffects(IBattleUnit unit)
+    {
+        PartyMember m = unit as PartyMember;
+        if (m == null || _tierBox == null)
+        {
+            return;
+        }
+        StressTier tier = StressRules.TierOf(m.San, m.MaxSan);
+        _tierBox.gameObject.SetActive(tier != StressTier.Stable);
+        _tierBox.color = TierColors[(int)tier];
+        _tier.text = StressRules.Label(tier).ToUpperInvariant();
+        List<StatusEffect> fx = StatusRules.Of(m);
+        for (int i = 0; i < _chipBoxes.Length; i++)
+        {
+            bool on = i < fx.Count;
+            _chipBoxes[i].gameObject.SetActive(on);
+            if (on)
+            {
+                _chipTexts[i].text = BattleTooltipText.EffectChip(fx[i]);
+                _chipBoxes[i].color = fx[i].Kind == StatusKind.Poison ? new Color(0.2f, 0.55f, 0.25f, 0.95f)
+                    : (fx[i].Kind == StatusKind.Panic ? new Color(0.5f, 0.25f, 0.65f, 0.95f) : new Color(0.8f, 0.5f, 0.15f, 0.95f));
+            }
+        }
     }
 
     /// <summary>막대 길이를 바꾼다. animate 면 짧게 줄어든다.</summary>

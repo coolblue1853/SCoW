@@ -210,6 +210,12 @@ public static class BattlePlaytestDriver
             }
         }
 
+        private static int FirstEnabled(List<ActionOption> menu, int excludeIndex)
+        {
+            for (int i = 0; i < menu.Count; i++) { if (i != excludeIndex && menu[i].Enabled) { return i; } }
+            return -1;
+        }
+
         private static void DrivePartyView(PartyBattleView v)
         {
             if (v == null) { return; }
@@ -217,48 +223,43 @@ public static class BattlePlaytestDriver
             if (mode == "Menu")
             {
                 List<ActionOption> menu = (List<ActionOption>)F(v, "_menu");
-                int idx = -1;
+                PartyMember actor = (PartyMember)F(v, "_actor");
                 bool response = menu.Count == 2 && menu[0].Label == "Dodge";
+                int idx = -1;
                 if (response) { idx = Mode == "evade" ? 0 : 1; }
                 else
                 {
-                    string want = Mode == "aim" ? "Aimed" : "Attack";
-                    PartyMember actor = (PartyMember)F(v, "_actor");
+                    string want = Mode == "aim" ? "Aimed" : (Mode == "breathe" ? "Breathe" : "Attack");
                     if (actor != null && actor.IsLeader && Swaps < 2) { want = "Swap"; }
                     if (actor != null && actor.IsLeader && Mode == "flee") { want = "Run"; }
-                    for (int i = 0; i < menu.Count; i++)
+                    if (actor != null && Mode == "retreat" && !actor.IsLeader) { want = "Retreat"; }
+                    if (v.DebugGroupMenu)
                     {
-                        if (menu[i].Label == want && menu[i].Enabled) { idx = i; }
+                        // 묶음 메뉴(GP-6): 공격 0 · 돕기 1 · 버티기 2 · 물러서기 3
+                        int group = want == "Swap" ? 1 : (want == "Run" || want == "Retreat" ? 3 : (want == "Breathe" ? 2 : 0));
+                        if (group < menu.Count && menu[group].Enabled) { idx = group; }
+                        if (idx < 0) { idx = FirstEnabled(menu, -1); }
+                        Log("GROUP pick " + menu[idx].Label);
                     }
-                    if (Mode == "aim" && menu.Count > 0 && menu[menu.Count - 1].Label == "Back")
+                    else
                     {
-                        // 부위 고르기 메뉴: 켜진 첫 부위
-                        for (int i = 0; i < menu.Count - 1 && idx < 0; i++) { if (menu[i].Enabled) { idx = i; } }
-                        Log("AIM part menu pick idx " + idx);
-                    }
-                    if (idx < 0 && Mode == "aim")
-                    {
-                        for (int i = 0; i < menu.Count; i++) { if (menu[i].Label == "Aimed" && menu[i].Enabled) { idx = i; } }
-                    }
-                    if (idx < 0)
-                    {
-                        for (int i = 0; i < menu.Count; i++)
+                        for (int i = 0; i < menu.Count; i++) { if (menu[i].Label == want && menu[i].Enabled) { idx = i; } }
+                        if (idx < 0 && Mode == "aim") { idx = FirstEnabled(menu, menu.Count - 1); } // 부위 고르기 메뉴: 켜진 첫 부위(마지막 줄 Back 제외)
+                        if (idx < 0)
                         {
-                            if ((menu[i].Label == "Attack" || menu[i].Label == "Shoot") && menu[i].Enabled) { idx = i; }
+                            for (int i = 0; i < menu.Count; i++)
+                            {
+                                if ((menu[i].Label == "Attack" || menu[i].Label == "Shoot") && menu[i].Enabled) { idx = i; }
+                            }
                         }
+                        if (idx < 0) { idx = FirstEnabled(menu, menu.Count - 1); }
+                        if (idx >= 0 && menu[idx].Label == "Swap" && want == "Swap") { Swaps++; }
+                        Turns++;
+                        Log("PICK " + (idx >= 0 && idx < menu.Count ? menu[idx].Label : "?"));
                     }
-                    if (idx < 0)
-                    {
-                        for (int i = 0; i < menu.Count; i++)
-                        {
-                            if (menu[i].Enabled && menu[i].Label != "Run") { idx = i; break; }
-                        }
-                    }
-                    if (want == "Swap" && idx >= 0 && menu[idx].Label == "Swap") { Swaps++; }
-                    Turns++;
                 }
-                if (idx < 0) { idx = 0; }
-                Log("PICK " + (idx < menu.Count ? menu[idx].Label : "?"));
+                if (idx < 0) { idx = menu.Count - 1; } // 아무것도 못 고르면 마지막 줄(Back)
+                if (response) { Log("PICK " + menu[idx].Label); }
                 v.DebugAnswer(idx);
             }
             else if (mode == "Target")

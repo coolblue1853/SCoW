@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text;
 using SCoW.Core.Rules;
 
@@ -39,15 +40,46 @@ namespace SCoW.Core.Ui
                 case UnitStatus.Broken: return "Broken";
                 case UnitStatus.Recovering: return "Recovering";
             }
-            if (m.Bout != BoutKind.None)
-            {
-                return "Panic: " + m.Bout;
-            }
-            if (m.Poison > 0)
-            {
-                return "Poisoned";
-            }
+            // 상태이상(중독·공황·약화)은 패널의 칩과 툴팁이 따로 보인다(GP-6). 여기는 방어 태세만.
             return m.Guarding ? "Guard" : string.Empty;
+        }
+
+        /// <summary>상태이상 칩 글자(3자). 지속 턴을 뒤에 붙인다.</summary>
+        public static string EffectChip(StatusEffect fx)
+        {
+            string tag = fx.Kind == StatusKind.Poison ? "PSN" : (fx.Kind == StatusKind.Panic ? "PNC" : "WEK");
+            return tag + " " + fx.Turns;
+        }
+
+        /// <summary>툴팁에 덧붙일 아군 상태 줄들(스트레스 구간 + 상태이상 이름·설명). 안정이고 상태이상이 없으면 빈 문자열.</summary>
+        public static string EffectLines(IBattleUnit u)
+        {
+            PartyMember m = u as PartyMember;
+            if (m == null)
+            {
+                return string.Empty;
+            }
+            StringBuilder sb = new StringBuilder();
+            StressTier tier = StressRules.TierOf(m.San, m.MaxSan);
+            if (tier != StressTier.Stable)
+            {
+                sb.Append("Stress: ").Append(StressRules.Label(tier)).Append(" - ").Append(StressRules.Tip(tier));
+            }
+            List<StatusEffect> list = StatusRules.Of(m);
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (sb.Length > 0)
+                {
+                    sb.Append('\n');
+                }
+                string name = list[i].Kind == StatusKind.Panic ? "Panic (" + m.Bout + ")" : StatusRules.Label(list[i].Kind);
+                sb.Append(name).Append(' ').Append(list[i].Turns).Append(": ").Append(StatusRules.Tip(list[i].Kind));
+            }
+            if (m.ResolveCharge)
+            {
+                sb.Append(sb.Length > 0 ? "\n" : string.Empty).Append("Resolve: next action has a bonus die.");
+            }
+            return sb.ToString();
         }
 
         public static string Vitals(IBattleUnit u)
@@ -76,6 +108,11 @@ namespace SCoW.Core.Ui
                 sb.Append("  [").Append(status).Append(']');
             }
             sb.Append('\n').Append(Vitals(u));
+            string effects = EffectLines(u);
+            if (effects.Length > 0)
+            {
+                sb.Append('\n').Append(effects);
+            }
             if (!string.IsNullOrEmpty(extraLine))
             {
                 sb.Append('\n').Append(extraLine);

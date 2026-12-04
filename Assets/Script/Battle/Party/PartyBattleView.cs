@@ -20,6 +20,10 @@ public struct ActionOption
     public bool Aim;
     /// <summary>부위 선택 줄이 싣는 EnemyPart 값(-1 = 돌아가기).</summary>
     public int PartValue;
+    /// <summary>0 이 아니면 대상을 고르지 않고 (이 값 - 1) 칸으로 정해진다(개인 후퇴 = 바로 뒤 칸과 교환). 기본 0 = 없음.</summary>
+    public int FixedRankPlusOne;
+    /// <summary>대열 교체 단축키(Q/R·LB/RB)를 이 줄에서 받을 수 있다(묶음 메뉴의 돕기 줄).</summary>
+    public bool QuickSwap;
 }
 
 /// <summary>행동·대상 선택 결과를 코루틴에 돌려주는 상자.</summary>
@@ -92,6 +96,9 @@ public sealed partial class PartyBattleView : MonoBehaviour
     private string _activeId;
     private bool _blocked;
     private int _swapMenuIndex = -1;
+    private bool _menuGroups;
+    private bool _menuCancelable;
+    private bool _hoverUnitShown;
 
 
     private void Build()
@@ -425,10 +432,13 @@ public sealed partial class PartyBattleView : MonoBehaviour
     // ---------- 선택 ----------
 
     /// <summary>행동 메뉴를 연다. 결과는 pick.Index(선택한 줄). 비활성 줄은 고를 수 없다.</summary>
-    public void OpenMenu(PartyMember actor, List<ActionOption> options, ViewPick pick)
+    public void OpenMenu(PartyMember actor, List<ActionOption> options, ViewPick pick, bool groups = false, bool cancelable = false)
     {
         _actor = actor;
         _pick = pick;
+        _menuGroups = groups;
+        _menuCancelable = cancelable;
+        _hoverUnitShown = false;
         _menu.Clear();
         _menu.AddRange(options);
         for (int i = 0; i < _menuRects.Count; i++)
@@ -454,14 +464,14 @@ public sealed partial class PartyBattleView : MonoBehaviour
         _swapMenuIndex = -1;
         for (int i = 0; i < _menu.Count; i++)
         {
-            if (_menu[i].Kind == ActionKind.Swap && _menu[i].Enabled)
+            if (_menu[i].Enabled && _menu[i].FixedRankPlusOne == 0 && (_menu[i].QuickSwap || (!_menuGroups && _menu[i].Kind == ActionKind.Swap && !_menu[i].Aim)))
             {
                 _swapMenuIndex = i;
             }
         }
         _cursor = FirstEnabled();
         _menuRoot.gameObject.SetActive(true);
-        SetPrompt(BattleTooltipText.UnitName(actor) + ": choose an action");
+        SetPrompt(BattleTooltipText.UnitName(actor) + (groups ? ": choose an action (1-4)" : ": choose"));
         SetMode(Mode.Menu);
         PaintMenu();
     }
@@ -513,9 +523,13 @@ public sealed partial class PartyBattleView : MonoBehaviour
         }
         if (_swapMenuIndex >= 0)
         {
-            return new[] { new Hint(HintAction.Navigate, "Choose"), new Hint(HintAction.Confirm, "Select"), new Hint(HintAction.Swap, "Swap") };
+            return _menuCancelable
+                ? new[] { new Hint(HintAction.Navigate, "Choose"), new Hint(HintAction.Confirm, "Select"), new Hint(HintAction.Cancel, "Back"), new Hint(HintAction.Swap, "Swap") }
+                : new[] { new Hint(HintAction.Navigate, "Choose"), new Hint(HintAction.Confirm, "Select"), new Hint(HintAction.Swap, "Swap") };
         }
-        return new[] { new Hint(HintAction.Navigate, "Choose"), new Hint(HintAction.Confirm, "Select") };
+        return _menuCancelable
+            ? new[] { new Hint(HintAction.Navigate, "Choose"), new Hint(HintAction.Confirm, "Select"), new Hint(HintAction.Cancel, "Back") }
+            : new[] { new Hint(HintAction.Navigate, "Choose"), new Hint(HintAction.Confirm, "Select") };
     }
 
     private int FirstEnabled()

@@ -176,6 +176,26 @@ namespace SCoW.Core.Ui
                 case BattleEventKind.SanResist:
                     c.Add(new BattleCue(BattleCueKind.Popup, s, e.TargetId, text: "Resist", tone: CueTone.Neutral));
                     break;
+                case BattleEventKind.Stress:
+                    c.Add(new BattleCue(BattleCueKind.Popup, s, e.TargetId, value: e.Value, text: StressRules.Label((StressTier)e.Value), tone: CueTone.SanLoss));
+                    c.Add(new BattleCue(BattleCueKind.Status, s, e.TargetId, parallel: true));
+                    break;
+                case BattleEventKind.Resolve:
+                    c.Add(new BattleCue(BattleCueKind.Popup, s, e.TargetId, text: "Resolve", tone: CueTone.Heal));
+                    c.Add(new BattleCue(BattleCueKind.Status, s, e.TargetId, parallel: true));
+                    break;
+                case BattleEventKind.Breathe:
+                    c.Add(new BattleCue(BattleCueKind.Popup, s, e.TargetId, value: e.Value, text: "SAN +" + e.Value, tone: CueTone.Heal));
+                    c.Add(new BattleCue(BattleCueKind.Bars, s, e.TargetId, hp: e.Hp, san: e.San, parallel: true));
+                    c.Add(new BattleCue(BattleCueKind.Status, s, e.TargetId, parallel: true));
+                    break;
+                case BattleEventKind.Weakened:
+                    c.Add(new BattleCue(BattleCueKind.Popup, s, e.TargetId, value: e.Value, text: "Weak", tone: CueTone.Miss));
+                    c.Add(new BattleCue(BattleCueKind.Status, s, e.TargetId, parallel: true));
+                    break;
+                case BattleEventKind.StatusEnd:
+                    c.Add(new BattleCue(BattleCueKind.Status, s, e.TargetId, value: e.Value));
+                    break;
             }
         }
 
@@ -230,6 +250,11 @@ namespace SCoW.Core.Ui
                 case BattleEventKind.Bleed: return t + " bleeds for " + e.Value;
                 case BattleEventKind.Limb: return t + "'s " + e.LimbPartOf + " is " + e.LimbAfter;
                 case BattleEventKind.EnemyPart: return t + "'s " + (EnemyPart)e.Value + " is struck";
+                case BattleEventKind.Stress: return t + " is " + StressRules.Label((StressTier)e.Value);
+                case BattleEventKind.Resolve: return t + " steels their resolve";
+                case BattleEventKind.Breathe: return t + " catches a breath (+" + e.Value + " SAN)";
+                case BattleEventKind.Weakened: return t + " is weakened";
+                case BattleEventKind.StatusEnd: return t + " shakes off " + StatusRules.Label((StatusKind)e.Value);
                 default: return null;
             }
         }

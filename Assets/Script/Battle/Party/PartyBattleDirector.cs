@@ -114,7 +114,7 @@ public sealed class PartyBattleDirector : MonoBehaviour
         _enemyIndices = enemyIndices ?? new List<int>();
         _manager = manager;
         _onEnd = onEnd;
-        _field = new BattleField(roster, enemies, new BattleOptions { ManualLeaderDefense = true });
+        _field = new BattleField(roster, enemies, new BattleOptions { ManualLeaderDefense = true, StressEnabled = true });
         _field.ActionGate = LeaderActionGate;
         _field.GaugeFactorOf = LeaderGaugeFactor;
         _limb = LimbRuntime.BeginBattle(GameRoot.Instance.State); // 끔이면 null(난수 없음)
@@ -254,16 +254,40 @@ public sealed class PartyBattleDirector : MonoBehaviour
         _view.SetActiveUnit(actor.Id);
         while (true)
         {
-            List<ActionOption> options = BuildOptions(actor);
-            ViewPick menu = new ViewPick();
-            _view.OpenMenu(actor, options, menu);
-            yield return new WaitUntil(() => menu.Done);
-            ActionOption opt = options[menu.Index];
+            List<ActionOption> all = BuildOptions(actor);
+            // GP-6: 행동은 4묶음(공격·돕기·버티기·물러서기)을 먼저 고르고 세부를 고른다(깊이 2). Q/R·LB/RB 교체는 묶음 메뉴에서 바로 된다.
+            List<ActionOption> groups = BuildGroupOptions(all);
+            ViewPick groupPick = new ViewPick();
+            _view.OpenMenu(actor, groups, groupPick, true);
+            yield return new WaitUntil(() => groupPick.Done);
+            ActionOption opt;
+            int quickRank = groupPick.QuickRank;
+            if (quickRank >= 0)
+            {
+                opt = SwapOption(all);
+            }
+            else
+            {
+                List<ActionOption> sub = BuildSubOptions(all, ActionGroups.MenuOrder[groupPick.Index]);
+                ViewPick subPick = new ViewPick();
+                _view.OpenMenu(actor, sub, subPick, false, true);
+                yield return new WaitUntil(() => subPick.Done);
+                if (subPick.Cancelled || subPick.Index < 0 || subPick.Index >= sub.Count - 1)
+                {
+                    continue; // 뒤로(마지막 줄 Back)
+                }
+                quickRank = subPick.QuickRank;
+                opt = quickRank >= 0 ? SwapOption(all) : sub[subPick.Index];
+            }
             int rank = actor.Rank;
             EnemyPart? aim = null;
-            if (menu.QuickRank >= 0)
+            if (quickRank >= 0)
             {
-                rank = menu.QuickRank;
+                rank = quickRank;
+            }
+            else if (opt.FixedRankPlusOne > 0)
+            {
+                rank = opt.FixedRankPlusOne - 1;
             }
             else if (!opt.NoTarget)
             {
@@ -280,9 +304,9 @@ public sealed class PartyBattleDirector : MonoBehaviour
             {
                 List<ActionOption> partOptions = BuildPartOptions(_field.At(Side.Enemy, rank) as EnemyUnit);
                 ViewPick partMenu = new ViewPick();
-                _view.OpenMenu(actor, partOptions, partMenu);
+                _view.OpenMenu(actor, partOptions, partMenu, false, true);
                 yield return new WaitUntil(() => partMenu.Done);
-                if (partMenu.Index < 0 || partMenu.Index >= partOptions.Count - 1)
+                if (partMenu.Cancelled || partMenu.Index < 0 || partMenu.Index >= partOptions.Count - 1)
                 {
                     continue; // 마지막 줄 Back
                 }
@@ -313,6 +337,60 @@ public sealed class PartyBattleDirector : MonoBehaviour
             yield return _player.Play(_events);
             yield break;
         }
+    }
+
+    /// <summary>묶음 메뉴 4줄(공격·돕기·버티기·물러서기). 줄 하나는 그 묶음의 세부가 하나라도 켜져 있으면 켜진다.</summary>
+    private static List<ActionOption> BuildGroupOptions(List<ActionOption> all)
+    {
+        List<ActionOption> groups = new List<ActionOption>();
+        for (int i = 0; i < ActionGroups.MenuOrder.Length; i++)
+        {
+            ActionGroup g = ActionGroups.MenuOrder[i];
+            bool enabled = false;
+            bool quickSwap = false;
+            for (int k = 0; k < all.Count; k++)
+            {
+                if (GroupOfOption(all[k]) == g && all[k].Enabled)
+                {
+                    enabled = true;
+                    quickSwap |= all[k].Kind == ActionKind.Swap && all[k].FixedRankPlusOne == 0;
+                }
+            }
+            groups.Add(new ActionOption { Label = ActionGroups.Label(g), Tip = ActionGroups.Tip(g), Enabled = enabled, QuickSwap = quickSwap && g == ActionGroup.Assist });
+        }
+        return groups;
+    }
+
+    /// <summary>한 묶음의 세부 줄들 + 맨 끝 Back.</summary>
+    private static List<ActionOption> BuildSubOptions(List<ActionOption> all, ActionGroup group)
+    {
+        List<ActionOption> list = new List<ActionOption>();
+        for (int i = 0; i < all.Count; i++)
+        {
+            if (GroupOfOption(all[i]) == group)
+            {
+                list.Add(all[i]);
+            }
+        }
+        list.Add(new ActionOption { Label = "Back", Tip = string.Empty, Enabled = true, PartValue = -1 });
+        return list;
+    }
+
+    private static ActionGroup GroupOfOption(ActionOption o)
+    {
+        return o.FixedRankPlusOne > 0 ? ActionGroup.Withdraw : ActionGroups.GroupOf(o.Kind);
+    }
+
+    private static ActionOption SwapOption(List<ActionOption> all)
+    {
+        for (int i = 0; i < all.Count; i++)
+        {
+            if (all[i].Kind == ActionKind.Swap && all[i].FixedRankPlusOne == 0)
+            {
+                return all[i];
+            }
+        }
+        return default;
     }
 
     private static bool NeedsRoll(ActionKind kind)
@@ -378,7 +456,8 @@ public sealed class PartyBattleDirector : MonoBehaviour
         {
             Add(list, a, ActionKind.Ranged, "Shoot", "Fire at any foe. A front-rank shooter has a penalty.", false);
         }
-        Add(list, a, ActionKind.Guard, "Guard", "Bonus to evade until your next turn.", true);
+        Add(list, a, ActionKind.Guard, "Guard", "Bonus to evade until your next turn. Shakes off Weak.", true);
+        Add(list, a, ActionKind.Breathe, "Breathe", "Recover 5 SAN, no roll. Twice per battle.", true);
         Add(list, a, ActionKind.FirstAid, "First Aid", "Medicine check: stabilize a downed ally or heal 5 HP.", false);
         Add(list, a, ActionKind.Calm, "Calm", "Calm a panicking ally. Middle or back rank only.", false);
         Add(list, a, ActionKind.Swap, "Swap", "Trade places with a neighbor. Uses your turn.", false);
@@ -386,8 +465,17 @@ public sealed class PartyBattleDirector : MonoBehaviour
         {
             Add(list, a, ActionKind.Run, "Run", "Dex check to flee for the whole party.", true);
         }
+        AddRetreat(list, a);
         AddAimed(list, a);
         return list;
+    }
+
+    /// <summary>개인 후퇴(물러서기 하위): 바로 뒤 칸과 자리를 바꾼다. 그 턴은 공격하지 못한다. 맨 뒤거나 뒤 칸이 비면 꺼진다.</summary>
+    private void AddRetreat(List<ActionOption> list, PartyMember a)
+    {
+        int back = a.Rank + 1;
+        bool ok = back < BattleField.Ranks && _field.ValidTargets(a, ActionKind.Swap).Contains(back);
+        list.Add(new ActionOption { Label = "Retreat", Tip = "Fall back one rank (swap with the one behind). No attack this turn.", Kind = ActionKind.Swap, NoTarget = true, Enabled = ok, FixedRankPlusOne = back + 1 });
     }
 
     /// <summary>조준 메뉴(LIMB-1 L8). 끔 모드·부위가 없는 적뿐이면 줄 자체를 만들지 않는다(출시판 메뉴와 같다).</summary>
@@ -443,7 +531,8 @@ public sealed class PartyBattleDirector : MonoBehaviour
     private void Add(List<ActionOption> list, PartyMember a, ActionKind kind, string label, string tip, bool noTarget)
     {
         bool blocked = !LeaderActionGate(a, kind);
-        list.Add(new ActionOption { Label = label, Tip = blocked ? "Your injuries prevent this." : tip, Kind = kind, NoTarget = noTarget, Enabled = !blocked && _field.ValidTargets(a, kind).Count > 0 });
+        bool shaken = _field.StressEnabled && StressRules.BlocksAction(_field.TierOf(a), kind);
+        list.Add(new ActionOption { Label = label, Tip = blocked ? "Your injuries prevent this." : (shaken ? "Too shaken to aim." : tip), Kind = kind, NoTarget = noTarget, Enabled = !blocked && _field.ValidTargets(a, kind).Count > 0 });
     }
 
     // ---------- 룰렛 ----------

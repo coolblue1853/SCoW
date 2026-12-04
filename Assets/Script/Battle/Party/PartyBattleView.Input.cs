@@ -36,7 +36,7 @@ public sealed partial class PartyBattleView
         _prevMoveX = mx;
         if (_mode == Mode.Menu)
         {
-            UpdateMenu(confirm, click, moved, pointer);
+            UpdateMenu(confirm, cancel, click, moved, pointer);
         }
         else
         {
@@ -62,11 +62,30 @@ public sealed partial class PartyBattleView
         TooltipView.Hide(this);
     }
 
-    private void UpdateMenu(bool confirm, bool click, bool moved, Vector2 pointer)
+    private void UpdateMenu(bool confirm, bool cancel, bool click, bool moved, Vector2 pointer)
     {
         int move = (GameInput.NavDownDown ? 1 : 0) - (GameInput.NavUpDown ? 1 : 0);
         if (_menu.Count == 0)
         {
+            return;
+        }
+        if (cancel && _menuCancelable)
+        {
+            Finish(-1, true);
+            return;
+        }
+        // GP-6: 숫자 1~9 = 그 줄, 묶음 메뉴에서는 십자키 위·오른쪽·아래·왼쪽 = 공격·돕기·버티기·물러서기(같은 순서의 1~4 줄)
+        int direct = GameInput.BattleDigitDown - 1;
+        int dpad = _menuGroups ? GameInput.DpadDownDirection : -1;
+        if (dpad >= 0)
+        {
+            direct = dpad;
+            move = 0; // 십자키 위·아래는 커서 이동으로도 읽히므로 이 프레임은 직접 선택만
+        }
+        if (direct >= 0 && direct < _menu.Count && _menu[direct].Enabled)
+        {
+            _cursor = direct;
+            Finish(direct, false);
             return;
         }
         if (move != 0)
@@ -99,10 +118,34 @@ public sealed partial class PartyBattleView
                 _cursor = hover;
                 PaintMenu();
             }
+            else if (hover < 0 && moved)
+            {
+                HoverUnitDuringMenu(pointer);
+            }
         }
         if ((confirm || (click && hover >= 0)) && _menu[_cursor].Enabled)
         {
             Finish(_cursor, false);
+        }
+    }
+
+    /// <summary>행동 메뉴가 열려 있는 동안에도 마우스를 초상화 위에 올리면 그 유닛 툴팁(GP-5 잔여). 벗어나면 현재 줄 툴팁으로 돌아간다.</summary>
+    private void HoverUnitDuringMenu(Vector2 pointer)
+    {
+        foreach (KeyValuePair<string, PartyBattlePanel> kv in Panels)
+        {
+            if (!kv.Value.Gone && kv.Value.Contains(pointer))
+            {
+                IBattleUnit u = FindUnit(kv.Key);
+                TooltipView.Show(this, BattleTooltipText.ForUnit(u, default, IntentTip(u)), kv.Value.Rect);
+                _hoverUnitShown = true;
+                return;
+            }
+        }
+        if (_hoverUnitShown)
+        {
+            _hoverUnitShown = false;
+            PaintMenu();
         }
     }
 
@@ -200,7 +243,11 @@ public sealed partial class PartyBattleView
     /// <summary>플레이 확인용(스크립트로 선택): 입력 없이 결과를 정한다.</summary>
     public void DebugAnswer(int index)
     {
-        if (_mode == Mode.Menu && index >= 0 && index < _menu.Count && _menu[index].Enabled)
+        if (_mode == Mode.Menu && index == -1 && _menuCancelable)
+        {
+            Finish(-1, true);
+        }
+        else if (_mode == Mode.Menu && index >= 0 && index < _menu.Count && _menu[index].Enabled)
         {
             Finish(index, false);
         }
@@ -210,6 +257,12 @@ public sealed partial class PartyBattleView
             _pick.Rank = _targetKeys[index].rank;
             Finish(index, false);
         }
+    }
+
+    /// <summary>플레이 확인용: 지금 메뉴가 묶음(4개) 메뉴인가.</summary>
+    public bool DebugGroupMenu
+    {
+        get { return _mode == Mode.Menu && _menuGroups; }
     }
 
     public string DebugMode
