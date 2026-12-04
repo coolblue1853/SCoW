@@ -39,6 +39,10 @@ namespace SCoW.Core.State
         /// <summary>스토리 효과(join:id)용. 읽기·쓰기 창구만 쓴다.</summary>
         public static void Join(IStateReader r, IStateWriter w, CompanionDef def)
         {
+            if (!r.GetFlag(PartyKeys.Joined(def.Id)))
+            {
+                ActionLog.AddChoice(r, w, "party.join", def.Id); // GP-4 기록 탭
+            }
             w.SetFlag(PartyKeys.Joined(def.Id), true);
             w.SetFlag(PartyKeys.Declined(def.Id), false);
             w.SetFlag(PartyKeys.Standby(def.Id), false);
@@ -61,6 +65,10 @@ namespace SCoW.Core.State
         /// <summary>영구 사망. 합류 기록은 남기고 활성 목록에서만 빠진다.</summary>
         public static void Kill(GameState s, string id)
         {
+            if (!s.GetFlag(PartyKeys.Dead(id)))
+            {
+                ActionLog.AddChoice(s, "party.dead", id);
+            }
             s.SetFlag(PartyKeys.Dead(id), true);
             s.SetCounter(PartyKeys.Hp(id), 0);
             s.SetCounter(PartyKeys.Status(id), (int)UnitStatus.Fallen);
