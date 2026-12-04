@@ -45,6 +45,7 @@ public class settingManager : MonoBehaviour
 
     public void GoToMain()
     {
+        PartyBattleDirector.AbortForSceneExit(); // 전투 중에 나가면 파티 전투 화면이 남지 않게
         DataBaseManager.instance.ResetData();
         setting.SetActive(false);
         SceneRouter.Go(SceneIds.Insert);

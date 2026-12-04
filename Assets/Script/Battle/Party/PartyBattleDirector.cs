@@ -490,6 +490,33 @@ public sealed class PartyBattleDirector : MonoBehaviour
 
     // ---------- 종료 ----------
 
+    /// <summary>
+    /// 전투 중 설정창의 "to Main" 처럼 전투 결과 없이 씬을 떠날 때 부른다. 진행 코루틴을 멈추고 View 를 닫는다(정산·저장은 하지 않는다).
+    /// 이 객체는 Persist.Keep 이라 씬이 바뀌어도 남아, 그대로 두면 파티 전투 화면이 타이틀·생성 화면 위에 남아 입력을 가로챈다(12-04 실플레이).
+    /// </summary>
+    public static void AbortForSceneExit()
+    {
+        if (Instance != null && Instance._running)
+        {
+            Instance.Abort();
+        }
+    }
+
+    private void Abort()
+    {
+        StopAllCoroutines();
+        _waitingRoll = false;
+        _rollDone = false;
+        _limb = null;
+        LimbToast.SetBattle(false);
+        if (_view != null)
+        {
+            _view.SetInputBlocked(false);
+            _view.Close();
+        }
+        _running = false;
+    }
+
     private void Finish(BattleOutcome outcome)
     {
         GameState s = GameRoot.Instance.State;
