@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-public class Rollet : MonoBehaviour
+public partial class Rollet : MonoBehaviour
 {
     bool activeCheck = false;
     bool activeCheck2 = false;
@@ -63,6 +63,7 @@ public class Rollet : MonoBehaviour
     public GameObject rolletUI;
     private void Update()
     {
+        OverheadTick();
         if (rolletUI.activeSelf == true && setUI.activeSelf == true && UiGate.TryCancel(PanelKind.Rollet) && (subDialog != "SAN : Check" || subDialog != "Fabian : Sneak Out"))
         {
             activeCheck = false;
@@ -102,7 +103,7 @@ public class Rollet : MonoBehaviour
         {
             if (isClick == false && isActiveRollet == true)
             {
-                if (GameInput.AdvanceDown || GameInput.InteractDown)
+                if ((GameInput.AdvanceDown || GameInput.InteractDown) && HoldGuardPassed)
                 {
                     StopRollet(SettingsService.Current.FastRoll ? 0f : 0.5f);
                 }
@@ -230,7 +231,8 @@ public class Rollet : MonoBehaviour
             skillPoint10 = point_int / 10;
         }
         RefreshExpect();
-        OpenAssist(subject);
+        bool assistOpen = OpenAssist(subject);
+        OverheadBegin(assistOpen);
         Invoke("WaitOneSec", 0.1f);
     }
     /// <summary>
@@ -312,19 +314,20 @@ public class Rollet : MonoBehaviour
     {
         return AssistChipsView.ClickOnAnyChip;
     }
-    private void OpenAssist(string subj)
+    private bool OpenAssist(string subj)
     {
         if (subDialog != null && subDialog.StartsWith("???", System.StringComparison.Ordinal))
         {
-            return; // 기능치를 가린 판정은 칩이 수치를 드러내지 않게 열지 않는다
+            return false; // 기능치를 가린 판정은 칩이 수치를 드러내지 않게 열지 않는다
         }
         GameState state = GameRoot.Instance.State;
         System.Collections.Generic.List<AssistOption> options = PartyAssist.Options(state, subj, pointName, fabianPoint);
         if (options.Count == 0)
         {
-            return;
+            return false;
         }
         AssistChipsView.Get().Open(options, OnAssistChanged);
+        return true;
     }
     private void OnAssistChanged(AssistOption choice)
     {
@@ -335,6 +338,10 @@ public class Rollet : MonoBehaviour
         skillPoint = swap ? SkillCheck.ClampTarget(choice.Skill) : fabianPoint;
         point.text = pointName + " : " + skillPoint + (swap ? " (" + choice.Def.DisplayName + ")" : string.Empty);
         RefreshExpect();
+        if (_overhead)
+        {
+            OverheadRetarget();
+        }
     }
     private static System.Collections.Generic.IList<SCoW.Core.Story.StoryLine> partyLines;
     private static string ReactionText(string companionId, ReactionKind kind, bool success)
@@ -413,12 +420,18 @@ public class Rollet : MonoBehaviour
     public void WaitOneSec()
     {
         activeCheck = true;
+        OverheadOnReady();
     }
     public void ActiveRollet()
     {
         AssistChipsView.LockIfAny();
         setUI.SetActive(false);
         activeUI.SetActive(true);
+        if (_overhead)
+        {
+            OverheadStartRoll();
+            return;
+        }
         if (SettingsService.Current.FastRoll)
         {
             // 빠른 판정(UX-6): 굴림 0.3초 뒤 자동 정지, 결과는 지연 없이. 규칙·눈 굴리는 방식은 그대로다.
@@ -440,6 +453,10 @@ public class Rollet : MonoBehaviour
     }
     void StopRollet(float resultDelay)
     {
+        if (_overhead)
+        {
+            resultDelay = OverheadStopDelay();
+        }
         SoundManager.Instance.EndDice();
         CancelInvoke();
         isClick = true;
@@ -469,6 +486,10 @@ public class Rollet : MonoBehaviour
         badRollet10Txt.text = TensText(f.BadTens);
         goodRollet1Txt.text = f.GoodUnits.ToString();
         goodRollet10Txt.text = TensText(f.GoodTens);
+        if (_overhead)
+        {
+            OverheadRolling(f);
+        }
     }
     static string TensText(int tens)
     {
@@ -482,7 +503,7 @@ public class Rollet : MonoBehaviour
             int.Parse(goodRollet1Txt.text), int.Parse(goodRollet10Txt.text));
         resultInt = SkillCheck.ResolveValueWithBonus(ActiveCondition, faces, assistDice, assistTens);
         resultString.text = "Dice : " + resultInt.ToString();
-        Invoke("GetStringResult", SettingsService.Current.FastRoll ? 0f : 0.5f);
+        Invoke("GetStringResult", _overhead ? OverheadResultDelay() : (SettingsService.Current.FastRoll ? 0f : 0.5f));
     }
     // 판정 결과. 분기는 문자열이 아니라 이 값으로 한다(resultEnd.text 는 표시와 옛 콜백 전달용).
     SuccessLevel resultLevel;
@@ -499,6 +520,10 @@ public class Rollet : MonoBehaviour
             ResolvePushedRoll();
         }
         resultEnd.text = SkillCheck.ToLegacyString(resultLevel);
+        if (_overhead)
+        {
+            OverheadShowResult();
+        }
         if (@string == "Sanity")
         {
             ReactToResult();
@@ -511,6 +536,7 @@ public class Rollet : MonoBehaviour
     }
     // GP-2: 실패 직후 행운 소모 / 밀어붙이기 / 받아들이기. 규칙은 Core(SkillCheck.SpendLuck·PushPolicy), 여기는 표시·입력 연결만.
     private RollChoicePanel choicePanel;
+    private RollChoicePanel choicePanelOverhead;
     private bool pushed;
     private string growthSkill;
     private int growthTarget;
@@ -532,6 +558,10 @@ public class Rollet : MonoBehaviour
         {
             choicePanel.Hide();
         }
+        if (choicePanelOverhead != null)
+        {
+            choicePanelOverhead.Hide();
+        }
     }
     private void OfferChoices()
     {
@@ -545,10 +575,7 @@ public class Rollet : MonoBehaviour
             ShowEndButton();
             return;
         }
-        if (choicePanel == null)
-        {
-            choicePanel = RollChoicePanel.Create(resultEnd);
-        }
+        RollChoicePanel panel = ChoicePanelFor();
         RollChoicePanel.Choice[] choices = new RollChoicePanel.Choice[3];
         string[] labels = new string[3];
         bool[] enabled = new bool[3];
@@ -569,13 +596,14 @@ public class Rollet : MonoBehaviour
         enabled[n] = true;
         labels[n] = (n + 1) + " Accept";
         n++;
-        choicePanel.Show(n, choices, labels, enabled, OnChoice);
+        panel.Show(n, choices, labels, enabled, OnChoice);
     }
     private void OnChoice(RollChoicePanel.Choice c)
     {
         if (c == RollChoicePanel.Choice.Luck)
         {
             int luck = DataBaseManager.luk;
+            int beforeValue = resultInt;
             RollResult after;
             int spent = SkillCheck.SpendLuck(new RollResult(resultInt, skillPoint, resultLevel), ref luck, rollKind, pushed, DataBaseManager.isDebuffPerfectionism, out after);
             if (spent > 0)
@@ -592,6 +620,10 @@ public class Rollet : MonoBehaviour
                 resultString.text = "Dice : " + resultInt;
                 resultEnd.text = SkillCheck.ToLegacyString(resultLevel);
                 SoundManager.Instance.PenCircle();
+                if (_overhead)
+                {
+                    OverheadLuck(beforeValue);
+                }
             }
             Invoke("ShowEndButton", 0.3f);
         }
@@ -617,6 +649,7 @@ public class Rollet : MonoBehaviour
     {
         ReactToResult();
         endButton.SetActive(true);
+        OverheadEndPrompt();
     }
     // 밀어붙인 재굴림: 실패면 더 나쁜 결과(대실패)로 격상하고 대가를 치른다. 대가는 판정 없이 직접 깎는다(SAN 판정·광기와 이중 적용 금지).
     private void ResolvePushedRoll()

@@ -56,6 +56,12 @@ namespace SCoW.Core.Ui
         }
 
         public bool IsSuccess => Level == SuccessLevel.Success || Level == SuccessLevel.CriticalSuccess;
+
+        /// <summary>같은 눈에 다른 규칙 단계를 입힌다(밀어붙인 재굴림 실패의 대실패 격상 등). 값·눈은 그대로.</summary>
+        public DiceShow WithLevel(SuccessLevel level)
+        {
+            return new DiceShow(Tens, Unit, ChosenTensIndex, Value, Target, level, Bonus, Penalty);
+        }
     }
 
     public static class DiceShowBuilder
@@ -73,6 +79,13 @@ namespace SCoW.Core.Ui
                 return Plain(f, c, value, target, level);
             }
             return Assisted(f, c, a, assistTens, value, target, level);
+        }
+
+        /// <summary>눈 없이 값만 알 때(행운 소모 뒤 새 값). 십의 자리 하나+일의 자리로 나눠 보인다(100 은 00+0).</summary>
+        public static DiceShow FromValue(int value, int target, SuccessLevel level)
+        {
+            int v = value >= 100 ? 0 : value;
+            return new DiceShow(new[] { v / 10 * 10 }, v % 10, 0, value, target, level, 0, 0);
         }
 
         private static int UnitsOf(Condition c, DiceFaces f)

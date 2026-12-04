@@ -395,9 +395,9 @@ public sealed class DiceTiming { float Appear, Roll, Settle, Hold; static DiceTi
 
 | 단계 | 내용 | 바꾸는 파일 | Core 순수 계산·테스트 | 검증 |
 |---|---|---|---|---|
-| DX-0 | 설정 `DiceStyle`(Overhead/Classic)·`DiceHold` 추가, 기본 Overhead(탐색)/Classic(전투는 DX-5 전까지) | `Core/Save/SettingsData.cs`(필드 추가만, 키 불변), `UI/SettingsView.cs`(`:155~168` 부근 토글 추가), I2 신규 키(추가만) | 설정 직렬화 테스트(구세이브 로드 시 기본값) | 구세이브 로드 후 설정 화면 스샷 |
-| DX-1 | `RollTier`·`DiceShow` 순수 계산 | `Core/Ui/DiceShow.cs`(신규), `Tests/EditMode/DiceShowTests.cs` | `TierOf` 경계(target 55: 55 보통, 27 어려움, 11 극단, 1·대성공/100·대실패 우선), 보너스/페널티 채택 인덱스가 `ResolveValueWithBonus` 와 일치(전수 10^4 눈 x 보정) | EditMode 통과 |
-| DX-2 | `DiceOverhead`·`DiceAnchor` View(코드 그리기), 탐색 `Rollet` 연동. 표시 값은 기존 `ChangeRollet` 소비 그대로 | `UI/Dice/DiceOverhead.cs`·`DiceAnchor.cs`(신규), `Rollet/Rollet.cs`(`:93~110`, `:417~486` 표시 호출 분기, `DiceStyle` 로 옛 패널 병행) | 없음 | 대사 중 판정 스샷 전후, `FastRoll` 0.5초 측정, 시드 고정 판정 결과 동치 |
+| DX-0 | **완료(12-04)** 설정 `DiceStyle`(Overhead/Classic)·`DiceHold` 추가, 기본 Overhead(탐색)/Classic(전투는 DX-5 전까지) | `Core/Save/SettingsData.cs`(필드 추가만, 키 불변), `UI/SettingsView.cs`(`:155~168` 부근 토글 추가), I2 신규 키(추가만) | 설정 직렬화 테스트(구세이브 로드 시 기본값) | 구세이브 로드 후 설정 화면 스샷 |
+| DX-1 | **완료(12-04)** `RollTier`·`DiceShow` 순수 계산 | `Core/Ui/DiceShow.cs`(신규), `Tests/EditMode/DiceShowTests.cs` | `TierOf` 경계(target 55: 55 보통, 27 어려움, 11 극단, 1·대성공/100·대실패 우선), 보너스/페널티 채택 인덱스가 `ResolveValueWithBonus` 와 일치(전수 10^4 눈 x 보정) | EditMode 통과 |
+| DX-2 | **완료(12-04)** `DiceOverhead`·`DiceAnchor` View(코드 그리기), 탐색 `Rollet` 연동. 표시 값은 기존 `ChangeRollet` 소비 그대로 | `UI/Dice/DiceOverhead.cs`·`DiceAnchor.cs`(신규), `Rollet/Rollet.cs`(`:93~110`, `:417~486` 표시 호출 분기, `DiceStyle` 로 옛 패널 병행) | 없음 | 대사 중 판정 스샷 전후, `FastRoll` 0.5초 측정, 시드 고정 판정 결과 동치 |
 | DX-3 | 성공 단계 연출·`ReduceFlash` 반영·소리 호출점 | `DiceOverhead.cs`, `Rollet.cs`(`GetStringResult` 이후) | 단계별 시간·색 테이블 | 6단계 스샷 모음, `ReduceFlash` ON 번쩍임 없음 |
 | DX-4 | `DiceChoiceChip`, 확률 하단 바 이동, `RollChoicePanel` Classic 전용으로 | `UI/Dice/DiceChoiceChip.cs`, `Rollet/RollChoicePanel.cs`(재사용 부분 추출만), `Rollet.cs`(`:513~572`, `:258~311`) | 선택 가능 여부는 기존 `LuckNeeded`·`SpendLuck`(변경 없음) | 운·밀기·받아들이기 3경로 스샷, 패드 입력 프로브 |
 | DX-5 | (3A 로 순서 재배열: 아래 6-1 표 참고) 솔로 전투 `BattleRollet` → `DiceOverhead`(플레이어·적 d100) | `Rollet/BattleRollet.cs`(`:247~296`), `Battle/BattleManager.cs`(필요한 호출만) | `ToLegacyString` 비교를 `SuccessLevel` 로 | 솔로 전투 1회 스샷, 결과 동치 |

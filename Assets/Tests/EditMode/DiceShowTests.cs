@@ -94,6 +94,45 @@ namespace SCoW.Tests
         }
 
         [Test]
+        public void SameSeed_ShowValueEqualsRollResult()
+        {
+            // 연출은 난수를 쓰지 않는다: 같은 시드로 RollWithAssist 가 굴린 값과, 같은 난수열에서 만든 DiceShow 값이 같다.
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                foreach (Condition c in new[] { Condition.Nomal, Condition.Best, Condition.Worst })
+                {
+                    for (int assist = 0; assist <= 2; assist++)
+                    {
+                        RollResult r = SkillCheck.RollWithAssist(new SeededRng(seed), 50, c, assist);
+                        SeededRng rng = new SeededRng(seed);
+                        DiceFaces f = SkillCheck.RollFaces(rng);
+                        int[] extra = new int[assist];
+                        for (int i = 0; i < assist; i++)
+                        {
+                            extra[i] = rng.Next(0, 10) * 10;
+                        }
+                        DiceShow s = DiceShowBuilder.From(f, c, 50, assist, extra);
+                        Assert.AreEqual(r.Value, s.Value);
+                        Assert.AreEqual(r.Level, s.Level);
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void FromValue_SplitsAndHundredIsDoubleZero()
+        {
+            DiceShow s = DiceShowBuilder.FromValue(100, 55, SuccessLevel.Fumble);
+            Assert.AreEqual(0, s.Tens[0]);
+            Assert.AreEqual(0, s.Unit);
+            DiceShow t = DiceShowBuilder.FromValue(47, 55, SuccessLevel.Success).WithLevel(SuccessLevel.Failure);
+            Assert.AreEqual(40, t.Tens[0]);
+            Assert.AreEqual(7, t.Unit);
+            Assert.AreEqual(RollTier.Failure, t.Tier);
+            Assert.AreEqual(47, t.Value);
+        }
+
+        [Test]
         public void Build_DistanceIsValueMinusTarget()
         {
             DiceShow s = DiceShowBuilder.From(new DiceFaces(8, 40, 0, 0, 0, 0), Condition.Nomal, 40, 0, null);

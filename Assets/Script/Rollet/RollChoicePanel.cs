@@ -46,6 +46,27 @@ public sealed class RollChoicePanel : MonoBehaviour
         return p;
     }
 
+    /// <summary>머리 위 주사위(DX-2) 밑에 선택지 줄만 띄운다(큰 액자 없이). host 는 DiceOverhead 의 선택지 자리이고 줄 크기는 320x180 격자 단위다.</summary>
+    public static RollChoicePanel CreateIn(Transform host, TextMeshProUGUI template)
+    {
+        GameObject go = new GameObject("RollChoicePanel", typeof(RectTransform));
+        go.transform.SetParent(host, false);
+        RectTransform grt = (RectTransform)go.transform;
+        grt.anchorMin = grt.anchorMax = new Vector2(0.5f, 1f);
+        grt.pivot = new Vector2(0.5f, 1f);
+        grt.sizeDelta = Vector2.zero;
+        grt.anchoredPosition = Vector2.zero;
+        RollChoicePanel p = go.AddComponent<RollChoicePanel>();
+        p._compact = true;
+        p.Build(template);
+        go.SetActive(false);
+        return p;
+    }
+
+    private bool _compact;
+    private const float CompactPitch = 7.5f;
+    private static readonly Vector2 CompactSize = new Vector2(190f, 7f);
+
     private void Build(TextMeshProUGUI template)
     {
         _rows = new TextMeshProUGUI[MaxRows];
@@ -57,8 +78,19 @@ public sealed class RollChoicePanel : MonoBehaviour
             t.enableWordWrapping = false;
             t.alignment = TextAlignmentOptions.Center;
             RectTransform rt = t.rectTransform;
-            rt.sizeDelta = RowSize;
-            rt.anchoredPosition = new Vector2(0f, RowTopY - i * RowPitch);
+            if (_compact)
+            {
+                rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
+                rt.pivot = new Vector2(0.5f, 1f);
+                rt.sizeDelta = CompactSize;
+                rt.anchoredPosition = new Vector2(0f, -i * CompactPitch);
+                t.fontSize = 4.4f;
+            }
+            else
+            {
+                rt.sizeDelta = RowSize;
+                rt.anchoredPosition = new Vector2(0f, RowTopY - i * RowPitch);
+            }
             RowView v = t.gameObject.AddComponent<RowView>();
             v.Init(this, i);
             _rows[i] = t;
