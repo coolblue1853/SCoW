@@ -1,0 +1,542 @@
+== road-strong seed=31
+DeepOneHybrid1#0 hp=47 dex=57
+DeepOneHybrid2#1 hp=40 dex=64
+DeepOneHybrid3#2 hp=49 dex=59
+t0 Turn maeve>maeve 0 r2 hp55 san65
+t0 Hit maeve>DeepOneHybrid1#0 15 Success/Failure r0 hp32 san37
+t1 Turn albert>albert 0 r0 hp75 san55
+t1 Hit albert>DeepOneHybrid1#0 30 CriticalSuccess/Failure r0 hp2 san37
+t2 Turn DeepOneHybrid2#1>DeepOneHybrid2#1 0 r1 hp40 san46
+t2 Hit DeepOneHybrid2#1>albert 10 Success/Failure r0 hp65 san55
+t3 Turn fabian>fabian 0 r1 hp50 san52
+t3 Hit fabian>DeepOneHybrid1#0 10 CriticalSuccess/Failure r0 hp-8 san37
+t3 EnemyDown fabian>DeepOneHybrid1#0 0 r0 hp-8 san37
+t3 Compact DeepOneHybrid2#1>DeepOneHybrid2#1 1 r0 hp40 san46
+t3 Compact DeepOneHybrid3#2>DeepOneHybrid3#2 2 r1 hp49 san55
+t4 Turn DeepOneHybrid3#2>DeepOneHybrid3#2 0 r1 hp49 san55
+t4 Evade maeve>DeepOneHybrid3#2 0 Failure/Failure r1 hp49 san55
+t5 Turn maeve>maeve 0 r2 hp55 san65
+t5 Hit maeve>DeepOneHybrid2#1 30 Failure/Failure r0 hp10 san46
+t6 Turn albert>albert 0 r0 hp65 san55
+t6 Hit albert>DeepOneHybrid2#1 30 Success/Failure r0 hp-20 san46
+t6 EnemyDown albert>DeepOneHybrid2#1 0 r0 hp-20 san46
+t6 Compact DeepOneHybrid3#2>DeepOneHybrid3#2 1 r0 hp49 san55
+t7 Turn fabian>fabian 0 r1 hp50 san52
+t7 Hit fabian>DeepOneHybrid3#2 5 CriticalSuccess/Failure r0 hp44 san55
+t8 Turn DeepOneHybrid3#2>DeepOneHybrid3#2 0 r0 hp44 san55
+t8 Hit DeepOneHybrid3#2>maeve 5 Success/Failure r2 hp50 san65
+t9 Turn maeve>maeve 0 r2 hp50 san65
+t9 Hit maeve>DeepOneHybrid3#2 15 Failure/Failure r0 hp29 san55
+t10 Turn albert>albert 0 r0 hp65 san55
+t10 Hit albert>DeepOneHybrid3#2 15 Success/Failure r0 hp14 san55
+t11 Turn fabian>fabian 0 r1 hp50 san52
+t11 Hit fabian>DeepOneHybrid3#2 10 Failure/Fumble r0 hp4 san55
+t12 Turn DeepOneHybrid3#2>DeepOneHybrid3#2 0 r0 hp4 san55
+t12 Evade maeve>DeepOneHybrid3#2 0 CriticalSuccess/Success r0 hp4 san55
+t13 Turn maeve>maeve 0 r2 hp50 san65
+t13 Hit maeve>DeepOneHybrid3#2 30 Failure/Failure r0 hp-26 san55
+t13 EnemyDown maeve>DeepOneHybrid3#2 0 r0 hp-26 san55
+RESULT Win albert=Ready/65/55 fabian=Ready/50/52 maeve=Ready/50/65
+== sewer-weak seed=32
+DeepOneHybrid4#0 hp=41 dex=70
+DeepOne1#1 hp=105 dex=51
+DeepOne1#2 hp=107 dex=50
+t0 Turn DeepOneHybrid4#0>DeepOneHybrid4#0 0 r0 hp41 san36
+t0 Hit DeepOneHybrid4#0>albert 15 Success/Failure r0 hp15 san30
+t1 Turn maeve>maeve 0 r2 hp20 san20
+t1 Hit maeve>DeepOneHybrid4#0 5 Failure/Failure r0 hp36 san36
+t2 Turn albert>albert 0 r0 hp15 san30
+t2 Hit albert>DeepOneHybrid4#0 20 Success/Failure r0 hp16 san36
+t3 Turn fabian>fabian 0 r1 hp25 san30
+t3 Miss fabian>DeepOneHybrid4#0 0 Failure/Success r0 hp16 san36
+t4 Turn DeepOne1#1>DeepOne1#1 0 r1 hp105 san38
+t4 ActionStart DeepOne1#1>albert 0 PoisonAttack r0 hp15 san30
+t4 PoisonApplied DeepOne1#1>albert 3 r0 hp15 san30
+t5 Turn DeepOne1#2>DeepOne1#2 0 r2 hp107 san58
+t5 ActionStart DeepOne1#2>fabian 0 SanAttack r1 hp25 san30
+t5 SanLoss DeepOne1#2>fabian 10 r1 hp25 san20
+t6 Turn DeepOneHybrid4#0>DeepOneHybrid4#0 0 r0 hp16 san36
+t6 Evade maeve>DeepOneHybrid4#0 0 Failure/Failure r0 hp16 san36
+t7 Turn maeve>maeve 0 r2 hp20 san20
+t7 Hit maeve>DeepOneHybrid4#0 25 Success/Failure r0 hp-9 san36
+t7 EnemyDown maeve>DeepOneHybrid4#0 0 r0 hp-9 san36
+t7 Compact DeepOne1#1>DeepOne1#1 1 r0 hp105 san38
+t7 Compact DeepOne1#2>DeepOne1#2 2 r1 hp107 san58
+t8 Turn albert>albert 0 r0 hp15 san30
+t8 PoisonTick albert>albert 10 r0 hp5 san30
+t8 Hit albert>DeepOne1#1 50 Failure/Failure r0 hp55 san38
+t9 Turn fabian>fabian 0 r1 hp25 san20
+t9 Hit fabian>DeepOne1#1 10 Success/Failure r0 hp45 san38
+t10 Turn DeepOne1#1>DeepOne1#1 0 r0 hp45 san38
+t10 ActionStart DeepOne1#1>maeve 0 SanAttack r2 hp20 san20
+t10 SanLoss DeepOne1#1>maeve 5 r2 hp20 san15
+t11 Turn DeepOne1#2>DeepOne1#2 0 r1 hp107 san58
+t11 Evade maeve>DeepOne1#2 0 CriticalSuccess/Success r1 hp107 san58
+t12 Turn maeve>maeve 0 r2 hp20 san15
+t12 Miss maeve>DeepOne1#1 0 Fumble/Failure r0 hp45 san38
+t13 Turn albert>albert 0 r0 hp5 san30
+t13 PoisonTick albert>albert 10 r0 hp0 san30
+t13 Down albert>albert 3 r0 hp0 san30
+t14 Turn fabian>fabian 0 r1 hp25 san20
+t14 Miss fabian>albert 0 FirstAid Failure/- r0 hp0 san30
+t15 Turn DeepOne1#1>DeepOne1#1 0 r0 hp45 san38
+t15 ActionStart DeepOne1#1>albert 0 SanAttack r0 hp0 san30
+t15 SanResist DeepOne1#1>albert 0 r0 hp0 san30
+t16 Turn DeepOne1#2>DeepOne1#2 0 r1 hp107 san58
+t16 Hit DeepOne1#2>albert 20 r0 hp0 san30
+t16 Fallen albert>albert 0 r0 hp0 san30
+t16 Compact fabian>fabian 1 r0 hp25 san20
+t16 Compact maeve>maeve 2 r1 hp20 san15
+t16 SanLoss albert>fabian 5 r0 hp25 san15
+t16 SanLoss albert>maeve 5 r1 hp20 san10
+t17 Turn maeve>maeve 0 r1 hp20 san10
+t17 Hit maeve>DeepOne1#1 10 Failure/Failure r0 hp35 san38
+t18 Turn fabian>fabian 0 r0 hp25 san15
+t18 Miss fabian>DeepOne1#1 0 Failure/Success r0 hp35 san38
+t19 Turn DeepOne1#1>DeepOne1#1 0 r0 hp35 san38
+t19 Hit DeepOne1#1>fabian 15 Success/Failure r0 hp10 san15
+t20 Turn DeepOne1#2>DeepOne1#2 0 r1 hp107 san58
+t20 Hit DeepOne1#2>fabian 25 Success/Failure r0 hp0 san15
+t20 Down DeepOne1#2>fabian 3 r0 hp0 san15
+t21 Turn maeve>maeve 0 r1 hp20 san10
+t21 Stable maeve>fabian 5 FirstAid Success/- r0 hp5 san15
+t22 Turn DeepOne1#1>DeepOne1#1 0 r0 hp35 san38
+t22 ActionStart DeepOne1#1>fabian 0 PoisonAttack r0 hp5 san15
+t22 Miss DeepOne1#1>fabian 0 Poison r0 hp5 san15
+t23 Turn DeepOne1#2>DeepOne1#2 0 r1 hp107 san58
+t23 Evade maeve>DeepOne1#2 0 Failure/Failure r1 hp107 san58
+t24 Turn maeve>maeve 0 r1 hp20 san10
+t24 Hit maeve>DeepOne1#1 30 Failure/Failure r0 hp5 san38
+t25 Turn DeepOne1#1>DeepOne1#1 0 r0 hp5 san38
+t25 ActionStart DeepOne1#1>fabian 0 PoisonAttack r0 hp5 san15
+t25 Miss DeepOne1#1>fabian 0 Poison r0 hp5 san15
+t26 Turn DeepOne1#2>DeepOne1#2 0 r1 hp107 san58
+t26 Hit DeepOne1#2>fabian 15 r0 hp5 san15
+t26 Fallen fabian>fabian 0 r0 hp0 san15
+settle Died albert>albert 0 r0 hp0 san30
+RESULT Loss albert=Fallen/0/30/dead fabian=Fallen/0/15 maeve=Ready/20/10
+== sewer-san seed=33
+DeepOne1#0 hp=100 dex=54
+DeepOne1#1 hp=105 dex=49
+DeepOne1#2 hp=113 dex=52
+t0 Turn maeve>maeve 0 r2 hp55 san65
+t0 Hit maeve>DeepOne1#0 25 Failure/Failure r0 hp75 san42
+t1 Turn albert>albert 0 r0 hp75 san55
+t1 Miss albert>DeepOne1#0 0 Failure/Success r0 hp75 san42
+t2 Turn fabian>fabian 0 r1 hp50 san52
+t2 Hit fabian>DeepOne1#0 5 CriticalSuccess/Failure r0 hp70 san42
+t3 Turn DeepOne1#0>DeepOne1#0 0 r0 hp70 san42
+t3 ActionStart DeepOne1#0>albert 0 PoisonAttack r0 hp75 san55
+t3 PoisonApplied DeepOne1#0>albert 3 r0 hp75 san55
+t4 Turn DeepOne1#2>DeepOne1#2 0 r2 hp113 san40
+t4 ActionStart DeepOne1#2>fabian 0 SanAttack r1 hp50 san52
+t4 SanLoss DeepOne1#2>fabian 10 r1 hp50 san42
+t5 Turn DeepOne1#1>DeepOne1#1 0 r1 hp105 san30
+t5 Evade albert>DeepOne1#1 0 Success/Failure r1 hp105 san30
+t6 Turn maeve>maeve 0 r2 hp55 san65
+t6 Hit maeve>DeepOne1#0 30 Failure/Failure r0 hp40 san42
+t7 Turn albert>albert 0 r0 hp75 san55
+t7 PoisonTick albert>albert 10 r0 hp65 san55
+t7 Hit albert>DeepOne1#0 40 Failure/Failure r0 hp0 san42
+t7 EnemyDown albert>DeepOne1#0 0 r0 hp0 san42
+t7 Compact DeepOne1#1>DeepOne1#1 1 r0 hp105 san30
+t7 Compact DeepOne1#2>DeepOne1#2 2 r1 hp113 san40
+t8 Turn fabian>fabian 0 r1 hp50 san42
+t8 Hit fabian>DeepOne1#1 10 CriticalSuccess/Success r0 hp95 san30
+t9 Turn DeepOne1#2>DeepOne1#2 0 r1 hp113 san40
+t9 ActionStart DeepOne1#2>albert 0 PoisonAttack r0 hp65 san55
+t9 PoisonApplied DeepOne1#2>albert 3 r0 hp65 san55
+t10 Turn DeepOne1#1>DeepOne1#1 0 r0 hp95 san30
+t10 ActionStart DeepOne1#1>albert 0 SanAttack r0 hp65 san55
+t10 SanLoss DeepOne1#1>albert 5 r0 hp65 san50
+t11 Turn maeve>maeve 0 r2 hp55 san65
+t11 Hit maeve>DeepOne1#1 10 CriticalSuccess/Failure r0 hp85 san30
+t12 Turn albert>albert 0 r0 hp65 san50
+t12 PoisonTick albert>albert 10 r0 hp55 san50
+t12 Hit albert>DeepOne1#1 50 Success/Failure r0 hp35 san30
+t13 Turn fabian>fabian 0 r1 hp50 san42
+t13 Miss fabian>DeepOne1#1 0 Success/CriticalSuccess r0 hp35 san30
+t14 Turn DeepOne1#2>DeepOne1#2 0 r1 hp113 san40
+t14 Hit DeepOne1#2>fabian 20 CriticalSuccess/Failure r1 hp30 san42
+t15 Turn DeepOne1#1>DeepOne1#1 0 r0 hp35 san30
+t15 Evade albert>DeepOne1#1 0 Failure/Failure r0 hp35 san30
+t16 Turn maeve>maeve 0 r2 hp55 san65
+t16 Hit maeve>DeepOne1#1 5 Success/Failure r0 hp30 san30
+t17 Turn albert>albert 0 r0 hp55 san50
+t17 PoisonTick albert>albert 5 r0 hp50 san50
+t17 Hit albert>DeepOne1#1 30 Success/Fumble r0 hp0 san30
+t17 EnemyDown albert>DeepOne1#1 0 r0 hp0 san30
+t17 Compact DeepOne1#2>DeepOne1#2 1 r0 hp113 san40
+t18 Turn fabian>fabian 0 r1 hp30 san42
+t18 Hit fabian>DeepOne1#2 15 Success/Success r0 hp98 san40
+t19 Turn DeepOne1#2>DeepOne1#2 0 r0 hp98 san40
+t19 Evade albert>DeepOne1#2 0 Success/Success r0 hp98 san40
+t20 Turn maeve>maeve 0 r2 hp55 san65
+t20 Hit maeve>DeepOne1#2 10 Success/Failure r0 hp88 san40
+t21 Turn albert>albert 0 r0 hp50 san50
+t21 PoisonTick albert>albert 5 r0 hp45 san50
+t21 Hit albert>DeepOne1#2 15 Failure/Failure r0 hp73 san40
+t22 Turn fabian>fabian 0 r1 hp30 san42
+t22 Hit fabian>DeepOne1#2 10 Failure/Failure r0 hp63 san40
+t23 Turn DeepOne1#2>DeepOne1#2 0 r0 hp63 san40
+t23 ActionStart DeepOne1#2>albert 0 PoisonAttack r0 hp45 san50
+t23 PoisonApplied DeepOne1#2>albert 3 r0 hp45 san50
+t24 Turn maeve>maeve 0 r2 hp55 san65
+t24 Hit maeve>DeepOne1#2 15 Success/Failure r0 hp48 san40
+t25 Turn albert>albert 0 r0 hp45 san50
+t25 PoisonTick albert>albert 5 r0 hp40 san50
+t25 Hit albert>DeepOne1#2 40 CriticalSuccess/Failure r0 hp8 san40
+t26 Turn fabian>fabian 0 r1 hp30 san42
+t26 Hit fabian>DeepOne1#2 10 Success/Fumble r0 hp-2 san40
+t26 EnemyDown fabian>DeepOne1#2 0 r0 hp-2 san40
+RESULT Win albert=Ready/40/50 fabian=Ready/30/42 maeve=Ready/55/65
+== sewer-fragile-35 seed=35
+DeepOne1#0 hp=108 dex=52
+DeepOne1#1 hp=117 dex=51
+DeepOne1#2 hp=117 dex=54
+t0 Turn maeve>maeve 0 r2 hp55 san25
+t0 Hit maeve>DeepOne1#0 5 Failure/Failure r0 hp103 san47
+t1 Turn albert>albert 0 r0 hp75 san25
+t1 Hit albert>DeepOne1#0 40 Failure/Fumble r0 hp63 san47
+t2 Turn fabian>fabian 0 r1 hp50 san40
+t2 Hit fabian>DeepOne1#0 5 CriticalSuccess/CriticalSuccess r0 hp58 san47
+t3 Turn DeepOne1#2>DeepOne1#2 0 r2 hp117 san54
+t3 ActionStart DeepOne1#2>albert 0 SanAttack r0 hp75 san25
+t3 SanLoss DeepOne1#2>albert 5 r0 hp75 san20
+t4 Turn DeepOne1#0>DeepOne1#0 0 r0 hp58 san47
+t4 ActionStart DeepOne1#0>albert 0 SanAttack r0 hp75 san20
+t4 SanResist DeepOne1#0>albert 0 r0 hp75 san20
+t5 Turn DeepOne1#1>DeepOne1#1 0 r1 hp117 san52
+t5 ActionStart DeepOne1#1>fabian 0 SanAttack r1 hp50 san40
+t5 SanLoss DeepOne1#1>fabian 5 r1 hp50 san35
+t6 Turn maeve>maeve 0 r2 hp55 san25
+t6 Hit maeve>DeepOne1#0 25 Fumble/Fumble r0 hp33 san47
+t7 Turn albert>albert 0 r0 hp75 san20
+t7 Hit albert>DeepOne1#0 40 Failure/Failure r0 hp-7 san47
+t7 EnemyDown albert>DeepOne1#0 0 r0 hp-7 san47
+t7 Compact DeepOne1#1>DeepOne1#1 1 r0 hp117 san52
+t7 Compact DeepOne1#2>DeepOne1#2 2 r1 hp117 san54
+t8 Turn fabian>fabian 0 r1 hp50 san35
+t8 Hit fabian>DeepOne1#1 5 Failure/Failure r0 hp112 san52
+t9 Turn DeepOne1#2>DeepOne1#2 0 r1 hp117 san54
+t9 ActionStart DeepOne1#2>maeve 0 SanAttack r2 hp55 san25
+t9 SanLoss DeepOne1#2>maeve 5 r2 hp55 san20
+t10 Turn DeepOne1#1>DeepOne1#1 0 r0 hp112 san52
+t10 Hit DeepOne1#1>fabian 20 Failure/Fumble r1 hp30 san35
+t11 Turn maeve>maeve 0 r2 hp55 san20
+t11 Miss maeve>DeepOne1#1 0 Failure/CriticalSuccess r0 hp112 san52
+t12 Turn albert>albert 0 r0 hp75 san20
+t12 Miss albert>DeepOne1#1 0 Fumble/Failure r0 hp112 san52
+t13 Turn fabian>fabian 0 r1 hp30 san35
+t13 Hit fabian>DeepOne1#1 10 Success/Failure r0 hp102 san52
+t14 Turn DeepOne1#2>DeepOne1#2 0 r1 hp117 san54
+t14 ActionStart DeepOne1#2>maeve 0 SanAttack r2 hp55 san20
+t14 SanLoss DeepOne1#2>maeve 10 r2 hp55 san10
+t15 Turn DeepOne1#1>DeepOne1#1 0 r0 hp102 san52
+t15 ActionStart DeepOne1#1>albert 0 SanAttack r0 hp75 san20
+t15 SanResist DeepOne1#1>albert 0 r0 hp75 san20
+t16 Turn maeve>maeve 0 r2 hp55 san10
+t16 Hit maeve>DeepOne1#1 15 Failure/Failure r0 hp87 san52
+t17 Turn albert>albert 0 r0 hp75 san20
+t17 Hit albert>DeepOne1#1 30 Failure/Failure r0 hp57 san52
+t18 Turn fabian>fabian 0 r1 hp30 san35
+t18 Hit fabian>DeepOne1#1 10 Success/Failure r0 hp47 san52
+t19 Turn DeepOne1#2>DeepOne1#2 0 r1 hp117 san54
+t19 Hit DeepOne1#2>fabian 25 Failure/Fumble r1 hp5 san35
+t20 Turn DeepOne1#1>DeepOne1#1 0 r0 hp47 san52
+t20 ActionStart DeepOne1#1>fabian 0 SanAttack r1 hp5 san35
+t20 SanLoss DeepOne1#1>fabian 5 r1 hp5 san30
+t21 Turn maeve>maeve 0 r2 hp55 san10
+t21 Miss maeve>DeepOne1#1 0 Failure/CriticalSuccess r0 hp47 san52
+t22 Turn albert>albert 0 r0 hp75 san20
+t22 Hit albert>DeepOne1#1 55 Success/Failure r0 hp-8 san52
+t22 EnemyDown albert>DeepOne1#1 0 r0 hp-8 san52
+t22 Compact DeepOne1#2>DeepOne1#2 1 r0 hp117 san54
+t23 Turn fabian>fabian 0 r1 hp5 san30
+t23 Hit fabian>DeepOne1#2 10 Success/Failure r0 hp107 san54
+t24 Turn DeepOne1#2>DeepOne1#2 0 r0 hp107 san54
+t24 ActionStart DeepOne1#2>maeve 0 SanAttack r2 hp55 san10
+t24 SanLoss DeepOne1#2>maeve 10 r2 hp55 san0
+t24 Broken maeve>maeve 0 r2 hp55 san0
+t25 Turn albert>albert 0 r0 hp75 san20
+t25 Miss albert>DeepOne1#2 0 Failure/Success r0 hp107 san54
+t26 Turn fabian>fabian 0 r1 hp5 san30
+t26 Miss fabian>DeepOne1#2 0 Failure/Success r0 hp107 san54
+t27 Turn DeepOne1#2>DeepOne1#2 0 r0 hp107 san54
+t27 ActionStart DeepOne1#2>albert 0 PoisonAttack r0 hp75 san20
+t27 PoisonApplied DeepOne1#2>albert 3 r0 hp75 san20
+t28 Turn albert>albert 0 r0 hp75 san20
+t28 PoisonTick albert>albert 5 r0 hp70 san20
+t28 Hit albert>DeepOne1#2 30 Failure/Failure r0 hp77 san54
+t29 Turn fabian>fabian 0 r1 hp5 san30
+t29 Hit fabian>DeepOne1#2 15 Failure/Failure r0 hp62 san54
+t30 Turn DeepOne1#2>DeepOne1#2 0 r0 hp62 san54
+t30 ActionStart DeepOne1#2>albert 0 PoisonAttack r0 hp70 san20
+t30 PoisonApplied DeepOne1#2>albert 3 r0 hp70 san20
+t31 Turn albert>albert 0 r0 hp70 san20
+t31 PoisonTick albert>albert 10 r0 hp60 san20
+t31 Hit albert>DeepOne1#2 60 Success/Failure r0 hp2 san54
+t32 Turn fabian>fabian 0 r1 hp5 san30
+t32 Hit fabian>DeepOne1#2 15 Success/Success r0 hp-13 san54
+t32 EnemyDown fabian>DeepOne1#2 0 r0 hp-13 san54
+settle Departed maeve>maeve 0 r2 hp55 san0
+RESULT Win albert=Ready/60/20 fabian=Ready/5/30 maeve=Broken/55/0
+== sewer-fragile-36 seed=36
+DeepOne1#0 hp=112 dex=46
+DeepOne1#1 hp=117 dex=48
+DeepOne1#2 hp=115 dex=47
+t0 Turn maeve>maeve 0 r2 hp55 san25
+t0 Hit maeve>DeepOne1#0 30 Success/Failure r0 hp82 san45
+t1 Turn albert>albert 0 r0 hp75 san25
+t1 Hit albert>DeepOne1#0 15 Failure/Failure r0 hp67 san45
+t2 Turn fabian>fabian 0 r1 hp50 san40
+t2 Hit fabian>DeepOne1#0 5 Failure/Failure r0 hp62 san45
+t3 Turn DeepOne1#1>DeepOne1#1 0 r1 hp117 san44
+t3 ActionStart DeepOne1#1>fabian 0 SanAttack r1 hp50 san40
+t3 SanResist DeepOne1#1>fabian 0 r1 hp50 san40
+t4 Turn DeepOne1#0>DeepOne1#0 0 r0 hp62 san45
+t4 Evade albert>DeepOne1#0 0 Failure/Fumble r0 hp62 san45
+t5 Turn DeepOne1#2>DeepOne1#2 0 r2 hp115 san36
+t5 ActionStart DeepOne1#2>albert 0 SanAttack r0 hp75 san25
+t5 SanLoss DeepOne1#2>albert 10 r0 hp75 san15
+t5 BoutStart albert>albert 3 Flee r0 hp75 san15
+t6 Turn maeve>maeve 0 r2 hp55 san25
+t6 Calm maeve>albert 5 CriticalSuccess/- r0 hp75 san20
+t7 Turn albert>albert 0 r0 hp75 san20
+t7 Miss albert>DeepOne1#0 0 Fumble/Failure r0 hp62 san45
+t8 Turn fabian>fabian 0 r1 hp50 san40
+t8 Hit fabian>DeepOne1#0 10 Success/Failure r0 hp52 san45
+t9 Turn DeepOne1#1>DeepOne1#1 0 r1 hp117 san44
+t9 ActionStart DeepOne1#1>maeve 0 SanAttack r2 hp55 san25
+t9 SanLoss DeepOne1#1>maeve 10 r2 hp55 san15
+t10 Turn DeepOne1#0>DeepOne1#0 0 r0 hp52 san45
+t10 Evade albert>DeepOne1#0 0 Success/Failure r0 hp52 san45
+t11 Turn DeepOne1#2>DeepOne1#2 0 r2 hp115 san36
+t11 Evade albert>DeepOne1#2 0 Success/Failure r2 hp115 san36
+t12 Turn maeve>maeve 0 r2 hp55 san15
+t12 Hit maeve>DeepOne1#0 20 CriticalSuccess/Failure r0 hp32 san45
+t13 Turn albert>albert 0 r0 hp75 san20
+t13 Miss albert>DeepOne1#0 0 Failure/Success r0 hp32 san45
+t14 Turn fabian>fabian 0 r1 hp50 san40
+t14 Hit fabian>DeepOne1#0 5 Failure/Failure r0 hp27 san45
+t15 Turn DeepOne1#1>DeepOne1#1 0 r1 hp117 san44
+t15 Evade albert>DeepOne1#1 0 Success/Failure r1 hp117 san44
+t16 Turn DeepOne1#0>DeepOne1#0 0 r0 hp27 san45
+t16 Evade fabian>DeepOne1#0 0 Failure/Failure r0 hp27 san45
+t17 Turn DeepOne1#2>DeepOne1#2 0 r2 hp115 san36
+t17 Evade albert>DeepOne1#2 0 CriticalSuccess/Failure r2 hp115 san36
+t18 Turn maeve>maeve 0 r2 hp55 san15
+t18 Hit maeve>DeepOne1#0 20 Failure/Fumble r0 hp7 san45
+t19 Turn albert>albert 0 r0 hp75 san20
+t19 Hit albert>DeepOne1#0 20 Failure/Failure r0 hp-13 san45
+t19 EnemyDown albert>DeepOne1#0 0 r0 hp-13 san45
+t19 Compact DeepOne1#1>DeepOne1#1 1 r0 hp117 san44
+t19 Compact DeepOne1#2>DeepOne1#2 2 r1 hp115 san36
+t20 Turn fabian>fabian 0 r1 hp50 san40
+t20 Miss fabian>DeepOne1#1 0 Failure/Success r0 hp117 san44
+t21 Turn DeepOne1#1>DeepOne1#1 0 r0 hp117 san44
+t21 Evade fabian>DeepOne1#1 0 Failure/Failure r0 hp117 san44
+t22 Turn DeepOne1#2>DeepOne1#2 0 r1 hp115 san36
+t22 Evade albert>DeepOne1#2 0 Success/Failure r1 hp115 san36
+t23 Turn maeve>maeve 0 r2 hp55 san15
+t23 Hit maeve>DeepOne1#1 25 Failure/Failure r0 hp92 san44
+t24 Turn albert>albert 0 r0 hp75 san20
+t24 Miss albert>DeepOne1#1 0 Fumble/CriticalSuccess r0 hp92 san44
+t25 Turn fabian>fabian 0 r1 hp50 san40
+t25 Hit fabian>DeepOne1#1 10 Success/Failure r0 hp82 san44
+t26 Turn DeepOne1#1>DeepOne1#1 0 r0 hp82 san44
+t26 Evade albert>DeepOne1#1 0 Failure/Failure r0 hp82 san44
+t27 Turn DeepOne1#2>DeepOne1#2 0 r1 hp115 san36
+t27 Evade albert>DeepOne1#2 0 CriticalSuccess/Success r1 hp115 san36
+t28 Turn maeve>maeve 0 r2 hp55 san15
+t28 Hit maeve>DeepOne1#1 25 Failure/Failure r0 hp57 san44
+t29 Turn albert>albert 0 r0 hp75 san20
+t29 Hit albert>DeepOne1#1 50 Failure/Failure r0 hp7 san44
+t30 Turn fabian>fabian 0 r1 hp50 san40
+t30 Hit fabian>DeepOne1#1 15 Success/Failure r0 hp-8 san44
+t30 EnemyDown fabian>DeepOne1#1 0 r0 hp-8 san44
+t30 Compact DeepOne1#2>DeepOne1#2 1 r0 hp115 san36
+t31 Turn maeve>maeve 0 r2 hp55 san15
+t31 Hit maeve>DeepOne1#2 10 Failure/Failure r0 hp105 san36
+t32 Turn albert>albert 0 r0 hp75 san20
+t32 Hit albert>DeepOne1#2 15 Success/Failure r0 hp90 san36
+t33 Turn DeepOne1#2>DeepOne1#2 0 r0 hp90 san36
+t33 Hit DeepOne1#2>albert 20 Success/Failure r0 hp55 san20
+t34 Turn fabian>fabian 0 r1 hp50 san40
+t34 Hit fabian>DeepOne1#2 5 Failure/Failure r0 hp85 san36
+t35 Turn maeve>maeve 0 r2 hp55 san15
+t35 Hit maeve>DeepOne1#2 20 Failure/Fumble r0 hp65 san36
+t36 Turn albert>albert 0 r0 hp55 san20
+t36 Miss albert>DeepOne1#2 0 Failure/CriticalSuccess r0 hp65 san36
+t37 Turn DeepOne1#2>DeepOne1#2 0 r0 hp65 san36
+t37 ActionStart DeepOne1#2>albert 0 PoisonAttack r0 hp55 san20
+t37 PoisonApplied DeepOne1#2>albert 3 r0 hp55 san20
+t38 Turn fabian>fabian 0 r1 hp50 san40
+t38 Miss fabian>DeepOne1#2 0 Failure/CriticalSuccess r0 hp65 san36
+t39 Turn maeve>maeve 0 r2 hp55 san15
+t39 Hit maeve>DeepOne1#2 30 Success/Failure r0 hp35 san36
+t40 Turn albert>albert 0 r0 hp55 san20
+t40 PoisonTick albert>albert 5 r0 hp50 san20
+t40 Hit albert>DeepOne1#2 25 Success/Failure r0 hp10 san36
+t41 Turn fabian>fabian 0 r1 hp50 san40
+t41 Miss fabian>DeepOne1#2 0 Failure/CriticalSuccess r0 hp10 san36
+t42 Turn DeepOne1#2>DeepOne1#2 0 r0 hp10 san36
+t42 ActionStart DeepOne1#2>maeve 0 SanAttack r2 hp55 san15
+t42 SanLoss DeepOne1#2>maeve 10 r2 hp55 san5
+t43 Turn maeve>maeve 0 r2 hp55 san5
+t43 Hit maeve>DeepOne1#2 25 Failure/Failure r0 hp-15 san36
+t43 EnemyDown maeve>DeepOne1#2 0 r0 hp-15 san36
+RESULT Win albert=Ready/50/20 fabian=Ready/50/40 maeve=Ready/55/5
+== sewer-fragile-37 seed=37
+DeepOne1#0 hp=116 dex=49
+DeepOne1#1 hp=118 dex=46
+DeepOne1#2 hp=113 dex=47
+t0 Turn maeve>maeve 0 r2 hp55 san25
+t0 Hit maeve>DeepOne1#0 25 Failure/Failure r0 hp91 san51
+t1 Turn albert>albert 0 r0 hp75 san25
+t1 Hit albert>DeepOne1#0 30 Success/Failure r0 hp61 san51
+t2 Turn fabian>fabian 0 r1 hp50 san40
+t2 Hit fabian>DeepOne1#0 5 CriticalSuccess/Success r0 hp56 san51
+t3 Turn DeepOne1#0>DeepOne1#0 0 r0 hp56 san51
+t3 ActionStart DeepOne1#0>maeve 0 SanAttack r2 hp55 san25
+t3 SanLoss DeepOne1#0>maeve 10 r2 hp55 san15
+t3 BoutStart maeve>maeve 2 Despair r2 hp55 san15
+t4 Turn DeepOne1#1>DeepOne1#1 0 r1 hp118 san36
+t4 ActionStart DeepOne1#1>albert 0 PoisonAttack r0 hp75 san25
+t4 PoisonApplied DeepOne1#1>albert 3 r0 hp75 san25
+t5 Turn DeepOne1#2>DeepOne1#2 0 r2 hp113 san39
+t5 ActionStart DeepOne1#2>fabian 0 SanAttack r1 hp50 san40
+t5 SanResist DeepOne1#2>fabian 0 r1 hp50 san40
+t6 Turn maeve>maeve 0 r2 hp55 san15
+t6 Guard maeve>maeve 0 Despair r2 hp55 san15
+t7 Turn albert>albert 0 r0 hp75 san25
+t7 PoisonTick albert>albert 5 r0 hp70 san25
+t7 Hit albert>DeepOne1#0 40 Success/Fumble r0 hp16 san51
+t8 Turn fabian>fabian 0 r1 hp50 san40
+t8 Miss fabian>maeve 0 Calm Failure/- r2 hp55 san15
+t9 Turn DeepOne1#0>DeepOne1#0 0 r0 hp16 san51
+t9 Evade albert>DeepOne1#0 0 Success/Failure r0 hp16 san51
+t10 Turn DeepOne1#1>DeepOne1#1 0 r1 hp118 san36
+t10 ActionStart DeepOne1#1>maeve 0 SanAttack r2 hp55 san15
+t10 SanLoss DeepOne1#1>maeve 5 r2 hp55 san10
+t11 Turn DeepOne1#2>DeepOne1#2 0 r2 hp113 san39
+t11 Evade albert>DeepOne1#2 0 Failure/Failure r2 hp113 san39
+t12 Turn maeve>maeve 0 r2 hp55 san10
+t12 Guard maeve>maeve 0 Despair r2 hp55 san10
+t12 BoutEnd maeve>maeve 0 r2 hp55 san10
+t13 Turn albert>albert 0 r0 hp70 san25
+t13 PoisonTick albert>albert 5 r0 hp65 san25
+t13 Hit albert>DeepOne1#0 60 Success/Failure r0 hp-44 san51
+t13 EnemyDown albert>DeepOne1#0 0 r0 hp-44 san51
+t13 Compact DeepOne1#1>DeepOne1#1 1 r0 hp118 san36
+t13 Compact DeepOne1#2>DeepOne1#2 2 r1 hp113 san39
+t14 Turn fabian>fabian 0 r1 hp50 san40
+t14 Hit fabian>DeepOne1#1 15 CriticalSuccess/Failure r0 hp103 san36
+t15 Turn DeepOne1#1>DeepOne1#1 0 r0 hp103 san36
+t15 ActionStart DeepOne1#1>fabian 0 SanAttack r1 hp50 san40
+t15 SanLoss DeepOne1#1>fabian 5 r1 hp50 san35
+t16 Turn DeepOne1#2>DeepOne1#2 0 r1 hp113 san39
+t16 Evade fabian>DeepOne1#2 0 Success/Failure r1 hp113 san39
+t17 Turn maeve>maeve 0 r2 hp55 san10
+t17 Hit maeve>DeepOne1#1 5 Success/Failure r0 hp98 san36
+t18 Turn albert>albert 0 r0 hp65 san25
+t18 PoisonTick albert>albert 5 r0 hp60 san25
+t18 Hit albert>DeepOne1#1 15 Success/Failure r0 hp83 san36
+t19 Turn fabian>fabian 0 r1 hp50 san35
+t19 Hit fabian>DeepOne1#1 10 Failure/Fumble r0 hp73 san36
+t20 Turn DeepOne1#1>DeepOne1#1 0 r0 hp73 san36
+t20 Evade fabian>DeepOne1#1 0 CriticalSuccess/Success r0 hp73 san36
+t21 Turn DeepOne1#2>DeepOne1#2 0 r1 hp113 san39
+t21 Evade albert>DeepOne1#2 0 Success/Failure r1 hp113 san39
+t22 Turn maeve>maeve 0 r2 hp55 san10
+t22 Hit maeve>DeepOne1#1 10 Failure/Failure r0 hp63 san36
+t23 Turn albert>albert 0 r0 hp60 san25
+t23 Hit albert>DeepOne1#1 20 Success/Failure r0 hp43 san36
+t24 Turn fabian>fabian 0 r1 hp50 san35
+t24 Miss fabian>DeepOne1#1 0 Failure/Success r0 hp43 san36
+t25 Turn DeepOne1#1>DeepOne1#1 0 r0 hp43 san36
+t25 ActionStart DeepOne1#1>albert 0 PoisonAttack r0 hp60 san25
+t25 PoisonApplied DeepOne1#1>albert 3 r0 hp60 san25
+t26 Turn DeepOne1#2>DeepOne1#2 0 r1 hp113 san39
+t26 Evade fabian>DeepOne1#2 0 Failure/Failure r1 hp113 san39
+t27 Turn maeve>maeve 0 r2 hp55 san10
+t27 Hit maeve>DeepOne1#1 25 Failure/Failure r0 hp18 san36
+t28 Turn albert>albert 0 r0 hp60 san25
+t28 PoisonTick albert>albert 10 r0 hp50 san25
+t28 Hit albert>DeepOne1#1 15 Failure/Failure r0 hp3 san36
+t29 Turn fabian>fabian 0 r1 hp50 san35
+t29 Hit fabian>DeepOne1#1 15 Success/Success r0 hp-12 san36
+t29 EnemyDown fabian>DeepOne1#1 0 r0 hp-12 san36
+t29 Compact DeepOne1#2>DeepOne1#2 1 r0 hp113 san39
+t30 Turn maeve>maeve 0 r2 hp55 san10
+t30 Hit maeve>DeepOne1#2 25 Success/Failure r0 hp88 san39
+t31 Turn albert>albert 0 r0 hp50 san25
+t31 PoisonTick albert>albert 10 r0 hp40 san25
+t31 Hit albert>DeepOne1#2 40 Success/Failure r0 hp48 san39
+t32 Turn DeepOne1#2>DeepOne1#2 0 r0 hp48 san39
+t32 ActionStart DeepOne1#2>albert 0 PoisonAttack r0 hp40 san25
+t32 PoisonApplied DeepOne1#2>albert 3 r0 hp40 san25
+t33 Turn fabian>fabian 0 r1 hp50 san35
+t33 Miss fabian>DeepOne1#2 0 Success/CriticalSuccess r0 hp48 san39
+t34 Turn maeve>maeve 0 r2 hp55 san10
+t34 Hit maeve>DeepOne1#2 5 CriticalSuccess/Failure r0 hp43 san39
+t35 Turn albert>albert 0 r0 hp40 san25
+t35 PoisonTick albert>albert 10 r0 hp30 san25
+t35 Hit albert>DeepOne1#2 35 Success/Failure r0 hp8 san39
+t36 Turn DeepOne1#2>DeepOne1#2 0 r0 hp8 san39
+t36 ActionStart DeepOne1#2>albert 0 PoisonAttack r0 hp30 san25
+t36 PoisonApplied DeepOne1#2>albert 3 r0 hp30 san25
+t37 Turn fabian>fabian 0 r1 hp50 san35
+t37 Hit fabian>DeepOne1#2 15 Success/Failure r0 hp-7 san39
+t37 EnemyDown fabian>DeepOne1#2 0 r0 hp-7 san39
+RESULT Win albert=Ready/30/25 fabian=Ready/50/35 maeve=Ready/55/10
+== duo seed=34
+DeepOneHybrid1#0 hp=44 dex=63
+DeepOne1#1 hp=117 dex=46
+t0 Turn maeve>maeve 0 r1 hp55 san65
+t0 Hit maeve>DeepOneHybrid1#0 30 CriticalSuccess/Failure r0 hp14 san40
+t1 Turn DeepOneHybrid1#0>DeepOneHybrid1#0 0 r0 hp14 san40
+t1 Hit DeepOneHybrid1#0>fabian 5 Success/Failure r0 hp45 san52
+t2 Turn fabian>fabian 0 r0 hp45 san52
+t2 Miss fabian>DeepOneHybrid1#0 0 Failure/CriticalSuccess r0 hp14 san40
+t3 Turn DeepOne1#1>DeepOne1#1 0 r1 hp117 san52
+t3 ActionStart DeepOne1#1>fabian 0 PoisonAttack r0 hp45 san52
+t3 PoisonApplied DeepOne1#1>fabian 3 r0 hp45 san52
+t4 Turn maeve>maeve 0 r1 hp55 san65
+t4 Hit maeve>DeepOneHybrid1#0 5 CriticalSuccess/Success r0 hp9 san40
+t5 Turn DeepOneHybrid1#0>DeepOneHybrid1#0 0 r0 hp9 san40
+t5 Evade fabian>DeepOneHybrid1#0 0 Failure/Failure r0 hp9 san40
+t6 Turn fabian>fabian 0 r0 hp45 san52
+t6 PoisonTick fabian>fabian 5 r0 hp40 san52
+t6 Miss fabian>DeepOneHybrid1#0 0 Failure/Success r0 hp9 san40
+t7 Turn DeepOne1#1>DeepOne1#1 0 r1 hp117 san52
+t7 Evade fabian>DeepOne1#1 0 CriticalSuccess/Failure r1 hp117 san52
+t8 Turn maeve>maeve 0 r1 hp55 san65
+t8 Hit maeve>DeepOneHybrid1#0 25 Success/Failure r0 hp-16 san40
+t8 EnemyDown maeve>DeepOneHybrid1#0 0 r0 hp-16 san40
+t8 Compact DeepOne1#1>DeepOne1#1 1 r0 hp117 san52
+t9 Turn fabian>fabian 0 r0 hp40 san52
+t9 PoisonTick fabian>fabian 5 r0 hp35 san52
+t9 Miss fabian>DeepOne1#1 0 Failure/Success r0 hp117 san52
+t10 Turn DeepOne1#1>DeepOne1#1 0 r0 hp117 san52
+t10 ActionStart DeepOne1#1>maeve 0 SanAttack r1 hp55 san65
+t10 SanLoss DeepOne1#1>maeve 5 r1 hp55 san60
+t11 Turn maeve>maeve 0 r1 hp55 san60
+t11 Hit maeve>DeepOne1#1 30 Failure/Failure r0 hp87 san52
+t12 Turn fabian>fabian 0 r0 hp35 san52
+t12 PoisonTick fabian>fabian 5 r0 hp30 san52
+t12 Hit fabian>DeepOne1#1 10 Failure/Failure r0 hp77 san52
+t13 Turn DeepOne1#1>DeepOne1#1 0 r0 hp77 san52
+t13 Evade fabian>DeepOne1#1 0 CriticalSuccess/Fumble r0 hp77 san52
+t14 Turn maeve>maeve 0 r1 hp55 san60
+t14 Hit maeve>DeepOne1#1 30 Success/Failure r0 hp47 san52
+t15 Turn fabian>fabian 0 r0 hp30 san52
+t15 Hit fabian>DeepOne1#1 15 Success/Success r0 hp32 san52
+t16 Turn DeepOne1#1>DeepOne1#1 0 r0 hp32 san52
+t16 Evade fabian>DeepOne1#1 0 Failure/Failure r0 hp32 san52
+t17 Turn maeve>maeve 0 r1 hp55 san60
+t17 Hit maeve>DeepOne1#1 30 Failure/Failure r0 hp2 san52
+t18 Turn fabian>fabian 0 r0 hp30 san52
+t18 Hit fabian>DeepOne1#1 15 Failure/Failure r0 hp-13 san52
+t18 EnemyDown fabian>DeepOne1#1 0 r0 hp-13 san52
+RESULT Win fabian=Ready/30/52 maeve=Ready/55/60

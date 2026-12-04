@@ -272,7 +272,7 @@ namespace SCoW.Tests
             return new BattleCommand(m, ActionKind.Guard, m.Rank);
         }
 
-        private static List<string> RunBattle(string name, int seed, PartyMember[] allies, EnemyDef[] defs, HashSet<BattleEventKind> seen)
+        private static List<string> RunBattle(string name, int seed, PartyMember[] allies, EnemyDef[] defs, HashSet<BattleEventKind> seen, bool plan = false)
         {
             SeededRng rng = new SeededRng(seed);
             List<string> log = new List<string> { "== " + name + " seed=" + seed };
@@ -288,6 +288,10 @@ namespace SCoW.Tests
             BattleOutcome outcome = BattleOutcome.None;
             for (int turn = 0; turn < 400 && !f.IsOver(out outcome); turn++)
             {
+                if (plan)
+                {
+                    f.PlanIntents(rng);
+                }
                 IBattleUnit actor = f.NextActor();
                 if (actor == null)
                 {
@@ -322,22 +326,22 @@ namespace SCoW.Tests
             return log;
         }
 
-        private static List<string> BuildAll(HashSet<BattleEventKind> seen)
+        private static List<string> BuildAll(HashSet<BattleEventKind> seen, bool plan = false)
         {
             List<string> all = new List<string>();
             all.AddRange(RunBattle("road-strong", 31, new[] { Albert(), Fabian(), Maeve() },
-                new[] { EnemyDefs.DeepOneHybrid1, EnemyDefs.DeepOneHybrid2, EnemyDefs.DeepOneHybrid3 }, seen));
+                new[] { EnemyDefs.DeepOneHybrid1, EnemyDefs.DeepOneHybrid2, EnemyDefs.DeepOneHybrid3 }, seen, plan));
             all.AddRange(RunBattle("sewer-weak", 32, new[] { Albert(30, 30), Fabian(25, 30), Maeve(20, 20) },
-                new[] { EnemyDefs.DeepOneHybrid4, EnemyDefs.DeepOne1, EnemyDefs.DeepOne1 }, seen));
+                new[] { EnemyDefs.DeepOneHybrid4, EnemyDefs.DeepOne1, EnemyDefs.DeepOne1 }, seen, plan));
             all.AddRange(RunBattle("sewer-san", 33, new[] { Albert(), Fabian(), Maeve() },
-                new[] { EnemyDefs.DeepOne1, EnemyDefs.DeepOne1, EnemyDefs.DeepOne1 }, seen));
+                new[] { EnemyDefs.DeepOne1, EnemyDefs.DeepOne1, EnemyDefs.DeepOne1 }, seen, plan));
             for (int seed = 35; seed <= 37; seed++)
             {
                 all.AddRange(RunBattle("sewer-fragile-" + seed, seed, new[] { Albert(75, 25), Fabian(50, 40), Maeve(55, 25) },
-                    new[] { EnemyDefs.DeepOne1, EnemyDefs.DeepOne1, EnemyDefs.DeepOne1 }, seen));
+                    new[] { EnemyDefs.DeepOne1, EnemyDefs.DeepOne1, EnemyDefs.DeepOne1 }, seen, plan));
             }
             all.AddRange(RunBattle("duo", 34, new[] { Fabian(), Maeve() },
-                new[] { EnemyDefs.DeepOneHybrid1, EnemyDefs.DeepOne1 }, seen));
+                new[] { EnemyDefs.DeepOneHybrid1, EnemyDefs.DeepOne1 }, seen, plan));
             return all;
         }
 
@@ -380,6 +384,156 @@ namespace SCoW.Tests
             {
                 Assert.IsTrue(seen.Contains(k), "시뮬이 " + k + " 를 거치지 않는다. 시드·정책을 바꿔야 한다");
             }
+        }
+
+        // ---------- GP-5: 적 의도 사전 결정 ----------
+
+        private const string PlanGoldenPath = "Assets/Tests/EditMode/Golden/PartyBattleGP5.golden.txt";
+
+        [Test]
+        public void GP5_PlannedBattle_LogMatchesGolden_AndDiffersFromUnplanned()
+        {
+            string planned = string.Join("\n", BuildAll(new HashSet<BattleEventKind>(), true).ToArray()) + "\n";
+            string unplanned = string.Join("\n", BuildAll(new HashSet<BattleEventKind>(), false).ToArray()) + "\n";
+            // 의도를 미리 정하면 난수 소비 순서가 바뀌므로 PT-2 골든과 달라야 한다(같으면 계획이 실행에 안 쓰인 것).
+            Assert.AreNotEqual(unplanned, planned);
+            string full = Path.Combine(Path.GetDirectoryName(Application.dataPath), PlanGoldenPath);
+            if (!File.Exists(full))
+            {
+                File.WriteAllText(full, planned, new UTF8Encoding(false));
+                Assert.Inconclusive("골든 파일을 새로 만들었다. 다시 실행해 대조한다: " + PlanGoldenPath);
+            }
+            Assert.AreEqual(File.ReadAllText(full).Replace("\r\n", "\n"), planned);
+        }
+
+        [Test]
+        public void GP5_PlannedBattle_StillExercisesCoreEvents()
+        {
+            HashSet<BattleEventKind> seen = new HashSet<BattleEventKind>();
+            BuildAll(seen, true);
+            foreach (BattleEventKind k in new[] { BattleEventKind.Hit, BattleEventKind.Down, BattleEventKind.SanLoss, BattleEventKind.EnemyDown })
+            {
+                Assert.IsTrue(seen.Contains(k), k + " 없음");
+            }
+        }
+
+        [Test]
+        public void GP5_PlanIntents_FillsOnlyMissing_AndSecondCallDrawsNothing()
+        {
+            BattleField f = Field(new[] { Albert(), Fabian(), Maeve() },
+                Enemy(EnemyDefs.DeepOne1, "a"), Enemy(EnemyDefs.DeepOne1, "b"));
+            SeededRng rng = new SeededRng(11);
+            f.PlanIntents(rng);
+            EnemyUnit a = (EnemyUnit)f.At(Side.Enemy, 0);
+            EnemyUnit b = (EnemyUnit)f.At(Side.Enemy, 1);
+            Assert.IsTrue(a.Planned.HasValue && b.Planned.HasValue);
+            BattleCommand keep = a.Planned.Value;
+            CountingRng counting = new CountingRng();
+            f.PlanIntents(counting);
+            Assert.AreEqual(0, counting.Draws);
+            Assert.AreEqual(keep.TargetRank, a.Planned.Value.TargetRank);
+            Assert.IsNotNull(f.IntentOf(a));
+        }
+
+        [Test]
+        public void GP5_DecideEnemy_UsesPlan_AndClearsIt()
+        {
+            BattleField f = Field(new[] { Albert(), Fabian(), Maeve() }, Enemy(EnemyDefs.DeepOne1, "d"));
+            EnemyUnit e = (EnemyUnit)f.At(Side.Enemy, 0);
+            f.PlanIntents(new SeededRng(3));
+            BattleCommand planned = e.Planned.Value;
+            CountingRng counting = new CountingRng();
+            BattleCommand cmd = f.DecideEnemy(e, counting);
+            Assert.AreEqual(0, counting.Draws, "계획대로 실행하면 난수를 더 쓰지 않는다");
+            Assert.AreEqual(planned.Kind, cmd.Kind);
+            Assert.AreEqual(planned.TargetRank, cmd.TargetRank);
+            Assert.IsFalse(e.Planned.HasValue);
+            Assert.IsNull(f.IntentOf(e));
+        }
+
+        [Test]
+        public void GP5_PlannedTargetGone_KeepsKindAndRetargets()
+        {
+            PartyMember maeve = Maeve();
+            BattleField f = Field(new[] { Albert(), Fabian(), maeve }, Enemy(EnemyDefs.DeepOne1, "d"));
+            EnemyUnit e = (EnemyUnit)f.At(Side.Enemy, 0);
+            e.Planned = new BattleCommand(e, ActionKind.SanAttack, 2);
+            f.Allies[2].Unit = null;
+            BattleCommand cmd = f.DecideEnemy(e, new SeededRng(4));
+            Assert.AreEqual(ActionKind.SanAttack, cmd.Kind);
+            Assert.That(cmd.TargetRank, Is.InRange(0, 1));
+        }
+
+        [Test]
+        public void GP5_PlannedActionMatchesShownIntent_InWholeBattle()
+        {
+            SeededRng rng = new SeededRng(41);
+            EnemyUnit[] enemies = { Enemy(EnemyDefs.DeepOne1, "x0", 60, 30), Enemy(EnemyDefs.DeepOne1, "x1", 50, 30), Enemy(EnemyDefs.DeepOneHybrid1, "x2", 40, 30) };
+            BattleField f = Field(new[] { Albert(), Fabian(), Maeve() }, enemies);
+            BattleOutcome outcome;
+            int checkedCount = 0;
+            for (int turn = 0; turn < 300 && !f.IsOver(out outcome); turn++)
+            {
+                f.PlanIntents(rng);
+                IBattleUnit actor = f.NextActor();
+                if (actor == null)
+                {
+                    break;
+                }
+                List<BattleEvent> events = new List<BattleEvent>();
+                if (f.BeginTurn(actor, rng, events) && !f.IsOver(out outcome))
+                {
+                    BattleCommand cmd;
+                    if (actor.Side == Side.Enemy)
+                    {
+                        EnemyUnit eu = (EnemyUnit)actor;
+                        EnemyIntentView? shown = f.IntentOf(eu);
+                        cmd = f.DecideEnemy(eu, rng);
+                        if (shown.HasValue)
+                        {
+                            Assert.AreEqual(shown.Value.Kind, EnemyIntentRules.KindOf(cmd.Kind), "표시한 종류와 다르다");
+                            if (f.Allies[shown.Value.TargetRank].Unit != null)
+                            {
+                                Assert.AreEqual(shown.Value.TargetRank, cmd.TargetRank);
+                            }
+                            checkedCount++;
+                        }
+                    }
+                    else
+                    {
+                        cmd = AllyPolicy(f, (PartyMember)actor);
+                    }
+                    f.Resolve(cmd, rng, events);
+                }
+            }
+            Assert.Greater(checkedCount, 3);
+        }
+
+        [Test]
+        public void GP5_IntentView_DamageRange_AndMasking()
+        {
+            BattleField f = Field(new[] { Albert(), Fabian(), Maeve() }, Enemy(EnemyDefs.DeepOne1, "d"));
+            EnemyUnit e = (EnemyUnit)f.At(Side.Enemy, 0);
+            EnemyIntentView atk = EnemyIntentRules.ViewOf(e, new BattleCommand(e, ActionKind.Melee, 1));
+            Assert.AreEqual(IntentKind.Attack, atk.Kind);
+            Assert.AreEqual(EnemyDefs.DeepOne1.AttackDamage.Min, atk.MinDmg);
+            Assert.AreEqual(EnemyDefs.DeepOne1.AttackDamage.Max, atk.MaxDmg);
+            EnemyIntentView gaze = EnemyIntentRules.ViewOf(e, new BattleCommand(e, ActionKind.SanAttack, 0));
+            Assert.AreEqual(IntentKind.Gaze, gaze.Kind);
+            Assert.AreEqual(5, gaze.MinDmg);
+            Assert.AreEqual(10, gaze.MaxDmg);
+            Assert.IsTrue(gaze.Cancelable);
+            Assert.IsFalse(atk.Cancelable);
+            Assert.AreEqual(IntentKind.Poison, EnemyIntentRules.KindOf(ActionKind.PoisonAttack));
+            Assert.AreEqual(string.Empty, EnemyIntentRules.Describe(atk, IntentLevel.Off));
+            StringAssert.DoesNotContain("->", EnemyIntentRules.Describe(atk, IntentLevel.KindOnly));
+            StringAssert.Contains("-> middle", EnemyIntentRules.Describe(atk, IntentLevel.KindTarget));
+            StringAssert.DoesNotContain("dmg", EnemyIntentRules.Describe(atk, IntentLevel.KindTarget));
+            StringAssert.Contains("dmg", EnemyIntentRules.Describe(atk, IntentLevel.Full));
+            Assert.AreEqual("ATK >2", EnemyIntentRules.Badge(atk, IntentLevel.KindTarget));
+            Assert.AreEqual("ATK", EnemyIntentRules.Badge(atk, IntentLevel.KindOnly));
+            Assert.AreEqual(IntentLevel.Default, IntentLevel.Clamp(99));
+            Assert.AreEqual(IntentLevel.Off, IntentLevel.Clamp(0));
         }
 
         // ---------- ③ 근접 사거리·교환 ----------

@@ -62,7 +62,7 @@ namespace SCoW.Core.Ui
         }
 
         /// <summary>유닛 툴팁. preview 가 Valid 면 마지막 줄에 예상 성공률·피해 범위를 적는다.</summary>
-        public static string ForUnit(IBattleUnit u, AttackPreview preview = default)
+        public static string ForUnit(IBattleUnit u, AttackPreview preview = default, string extraLine = null)
         {
             if (u == null)
             {
@@ -76,6 +76,10 @@ namespace SCoW.Core.Ui
                 sb.Append("  [").Append(status).Append(']');
             }
             sb.Append('\n').Append(Vitals(u));
+            if (!string.IsNullOrEmpty(extraLine))
+            {
+                sb.Append('\n').Append(extraLine);
+            }
             if (preview.Valid)
             {
                 sb.Append("\nHit chance: ").Append(preview.Percent).Append('%');

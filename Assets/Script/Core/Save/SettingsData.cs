@@ -35,12 +35,18 @@ namespace SCoW.Core.Save
         public bool FastRoll = false;
         /// <summary>키 재지정 결과(Input System SaveBindingOverridesAsJson). UX-12 추가 필드: 옛 파일에는 없고 기본값 빈 문자열(= 기본 키).</summary>
         public string BindingOverridesJson = string.Empty;
+        /// <summary>적 의도 공개 수준(GP-5, battle.intentLevel). 0 끔 1 종류 2 종류+대상 3 +피해. 옛 파일은 기본값 2. 설정 화면 항목은 후속.</summary>
+        public int BattleIntentLevel = 2;
         /// <summary>손상·수동 편집으로 범위를 벗어난 값을 안전한 값으로 되돌린다.</summary>
         public void Sanitize()
         {
             if (BindingOverridesJson == null)
             {
                 BindingOverridesJson = string.Empty;
+            }
+            if (BattleIntentLevel < 0 || BattleIntentLevel > 3)
+            {
+                BattleIntentLevel = 2;
             }
             SoundVolume = Clamp01(SoundVolume, DefaultVolume);
             SfxVolume = Clamp01(SfxVolume, DefaultVolume);

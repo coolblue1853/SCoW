@@ -158,6 +158,8 @@ namespace SCoW.Core.Rules
     {
         public readonly EnemyState State;
         private readonly string _id;
+        /// <summary>미리 정해 둔 다음 행동(GP-5, BattleField.PlanIntents). null 이면 아직 안 정했다. 전투 안에서만 쓰며 저장하지 않는다.</summary>
+        public BattleCommand? Planned;
 
         public EnemyUnit(EnemyState state, string id = null)
         {

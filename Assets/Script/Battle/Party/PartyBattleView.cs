@@ -172,6 +172,7 @@ public sealed partial class PartyBattleView : MonoBehaviour
             }
         }
         RefreshOrder();
+        RefreshIntents();
     }
 
     private void ClearPanels()
@@ -253,6 +254,7 @@ public sealed partial class PartyBattleView : MonoBehaviour
             }
         }
         RefreshOrder();
+        RefreshIntents();
     }
 
     public IBattleUnit FindUnit(string id)
@@ -294,26 +296,112 @@ public sealed partial class PartyBattleView : MonoBehaviour
         {
             return;
         }
-        List<IBattleUnit> next = _field.Preview(OrderChips);
+        // GP-5: 맨 앞 칸 = 지금 행동자(NOW), 뒤로 다음 차례. 처음 두 칸은 NEXT 번호를 붙이고 적 칸은 의도 글자를 덧붙인다.
+        IBattleUnit now = FindUnit(_activeId);
+        List<IBattleUnit> next = _field.Preview(now != null ? OrderChips - 1 : OrderChips);
+        int offset = 0;
+        if (now != null)
+        {
+            AddChip(now, 0, "NOW", true);
+            offset = 1;
+        }
         for (int i = 0; i < next.Count; i++)
         {
-            IBattleUnit u = next[i];
-            bool ally = u.Side == Side.Ally;
-            Image chip = PartyBattleUi.Box(_orderRoot, "Chip" + i, new Vector2(64f, 56f), new Vector2((i - (OrderChips - 1) * 0.5f) * 76f, 0f),
-                ally ? new Color(0.25f, 0.4f, 0.65f, 0.95f) : new Color(0.6f, 0.25f, 0.25f, 0.95f));
-            chip.raycastTarget = true;
-            string name = BattleTooltipText.UnitName(u);
-            Text t = PartyBattleUi.Label((RectTransform)chip.transform, _font, "L", new Vector2(64f, 56f), Vector2.zero, 18, TextAnchor.MiddleCenter);
-            t.text = name.Length > 3 ? name.Substring(0, 3) : name;
-            if (u.Id == _activeId)
+            AddChip(next[i], i + offset, i < 2 ? "+" + (i + 1) : null, false);
+        }
+    }
+
+    private void AddChip(IBattleUnit u, int slot, string tag, bool current)
+    {
+        bool ally = u.Side == Side.Ally;
+        Image chip = PartyBattleUi.Box(_orderRoot, "Chip" + slot, new Vector2(64f, 56f), new Vector2((slot - (OrderChips - 1) * 0.5f) * 76f, 0f),
+            ally ? new Color(0.25f, 0.4f, 0.65f, 0.95f) : new Color(0.6f, 0.25f, 0.25f, 0.95f));
+        chip.raycastTarget = true;
+        string name = BattleTooltipText.UnitName(u);
+        Text t = PartyBattleUi.Label((RectTransform)chip.transform, _font, "L", new Vector2(64f, 56f), Vector2.zero, 18, TextAnchor.MiddleCenter);
+        t.text = name.Length > 3 ? name.Substring(0, 3) : name;
+        if (current)
+        {
+            chip.color = new Color(0.9f, 0.75f, 0.2f, 1f);
+            t.color = Color.black;
+        }
+        if (tag != null)
+        {
+            Text tg = PartyBattleUi.Label((RectTransform)chip.transform, _font, "Tag", new Vector2(64f, 20f), new Vector2(0f, 38f), 16, TextAnchor.MiddleCenter);
+            tg.text = tag;
+            tg.color = current ? new Color(1f, 0.9f, 0.4f) : new Color(0.8f, 0.8f, 0.8f);
+        }
+        EnemyUnit e = u as EnemyUnit;
+        string badge = e != null ? IntentBadge(e) : string.Empty;
+        if (badge.Length > 0)
+        {
+            Text bt = PartyBattleUi.Label((RectTransform)chip.transform, _font, "Intent", new Vector2(64f, 20f), new Vector2(0f, -36f), 16, TextAnchor.MiddleCenter);
+            bt.text = badge;
+            bt.color = new Color(1f, 0.55f, 0.45f);
+        }
+        TooltipTarget tt = chip.gameObject.AddComponent<TooltipTarget>();
+        IBattleUnit captured = u;
+        tt.Provider = () => BattleTooltipText.ForUnit(captured, default, IntentTip(captured));
+        _chips.Add(chip.gameObject);
+    }
+
+    // ---------- 적 의도(GP-5) ----------
+
+    private static int IntentLevelNow()
+    {
+        return IntentLevel.Clamp(SettingsService.Current.BattleIntentLevel);
+    }
+
+    private string IntentBadge(EnemyUnit e)
+    {
+        EnemyIntentView? v = _field == null ? null : _field.IntentOf(e);
+        // 순서 바 칸은 폭이 좁아 종류 글자만(대상은 머리 위 표시·툴팁)
+        return v.HasValue ? EnemyIntentRules.Badge(v.Value, Mathf.Min(IntentLevelNow(), IntentLevel.KindOnly)) : string.Empty;
+    }
+
+    /// <summary>적 툴팁에 덧붙일 의도 설명(숨김·계획 없음이면 빈 문자열). 아군은 빈 문자열.</summary>
+    public string IntentTip(IBattleUnit u)
+    {
+        EnemyUnit e = u as EnemyUnit;
+        EnemyIntentView? v = e == null || _field == null ? null : _field.IntentOf(e);
+        return v.HasValue ? EnemyIntentRules.Describe(v.Value, IntentLevelNow()) : string.Empty;
+    }
+
+    /// <summary>적 머리 위 의도 글자를 다시 쓰고, 노려지는 아군 칸에 붉은 윤곽을 칠한다(대상 공개 수준 이상일 때).</summary>
+    public void RefreshIntents()
+    {
+        if (_field == null)
+        {
+            return;
+        }
+        int level = IntentLevelNow();
+        bool[] threatened = new bool[BattleField.Ranks];
+        for (int i = 0; i < BattleField.Ranks; i++)
+        {
+            EnemyUnit e = _field.Enemies[i].Unit as EnemyUnit;
+            if (e == null)
             {
-                chip.color = new Color(0.9f, 0.75f, 0.2f, 1f);
-                t.color = Color.black;
+                continue;
             }
-            TooltipTarget tt = chip.gameObject.AddComponent<TooltipTarget>();
-            IBattleUnit captured = u;
-            tt.Provider = () => BattleTooltipText.ForUnit(captured);
-            _chips.Add(chip.gameObject);
+            PartyBattlePanel p = PanelOf(e.Id);
+            EnemyIntentView? v = e.HasTurns ? _field.IntentOf(e) : null;
+            if (p != null)
+            {
+                p.SetIntent(v.HasValue ? EnemyIntentRules.Badge(v.Value, level) : string.Empty);
+            }
+            if (v.HasValue && IntentLevel.ShowsTarget(level) && v.Value.TargetRank < BattleField.Ranks)
+            {
+                threatened[v.Value.TargetRank] = true;
+            }
+        }
+        for (int i = 0; i < BattleField.Ranks; i++)
+        {
+            IBattleUnit ally = _field.Allies[i].Unit;
+            PartyBattlePanel ap = ally == null ? null : PanelOf(ally.Id);
+            if (ap != null)
+            {
+                ap.SetThreat(threatened[i]);
+            }
         }
     }
 
@@ -478,7 +566,7 @@ public sealed partial class PartyBattleView : MonoBehaviour
         {
             preview = _field.PreviewAttack(_actor, _targetKind, _targetKeys[_cursor].rank);
         }
-        TooltipView.Show(this, BattleTooltipText.ForUnit(u, preview), p.Rect);
+        TooltipView.Show(this, BattleTooltipText.ForUnit(u, preview, IntentTip(u)), p.Rect);
     }
 
 }

@@ -68,6 +68,12 @@
 
 적용할 데이터 위치(L6 View 완료, 그림 미적용): `Assets/Resources/Limb/LimbSpriteSets.asset` 의 칸(세트 키 x 자세)에 손본 그림을 frames 로 넣고 frameMs 를 맞춘다. 칸 note 에 원본 이름(`Docs/ArtCandidates/Fabian/limb/`)이 적혀 있고, 비어 있으면 기존 스프라이트 + 개발용 틴트로 대신한다.
 
+## 전투 의도(GP-5, `Game/GameplayGap.md` 3-4절)
+
+- 적 의도 아이콘 5종(공격·독·시선·방어·특수) 도트 16x16~24x24, 지금은 머리 위 빨간 막대 + 글자(ATK/PSN/EYE/DEF/SPC + 대상 칸 `>n`)로 대체. 순서 바 칸 아래 글자도 같은 아이콘으로.
+- 노려지는 아군 칸 표시(지금은 붉은 사각 윤곽): 칸 위 화살표 또는 과녁 표식 1종.
+- 순서 바 NOW/+1/+2 꼬리표(지금 글자)와 현재 행위자 강조 틀 1종.
+
 ## 그래픽 외(참고)
 
 - 한글 글꼴: Galmuri11 후보는 미적용 상태다. 미리보기는 `Docs/Review/UX10_font_preview.png`.

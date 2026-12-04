@@ -55,7 +55,7 @@ public sealed partial class PartyBattleView
         {
             if (!kv.Value.Gone && kv.Value.Contains(pointer))
             {
-                TooltipView.Show(this, BattleTooltipText.ForUnit(FindUnit(kv.Key)), kv.Value.Rect);
+                TooltipView.Show(this, BattleTooltipText.ForUnit(FindUnit(kv.Key), default, IntentTip(FindUnit(kv.Key))), kv.Value.Rect);
                 return;
             }
         }

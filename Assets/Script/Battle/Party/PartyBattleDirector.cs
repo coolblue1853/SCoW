@@ -190,11 +190,14 @@ public sealed class PartyBattleDirector : MonoBehaviour
         int guard = 0;
         while (!_field.IsOver(out outcome) && guard++ < 500)
         {
+            _field.PlanIntents(UnityRng.Instance); // GP-5: 의도는 차례 전에 미리 정한다(방금 행동한 적도 곧바로 다음 의도를 갖는다)
+            _view.RefreshIntents();
             IBattleUnit actor = _field.NextActor();
             if (actor == null)
             {
                 break;
             }
+            _view.SetActiveUnit(actor.Id);
             _events.Clear();
             bool acts = _field.BeginTurn(actor, UnityRng.Instance, _events);
             yield return _player.Play(_events);

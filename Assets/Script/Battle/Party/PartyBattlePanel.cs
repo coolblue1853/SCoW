@@ -29,6 +29,9 @@ public sealed class PartyBattlePanel
     private readonly Text _hpText;
     private readonly Color _baseColor;
     private readonly CanvasGroup _group;
+    private readonly Text _intent;
+    private bool _focused;
+    private bool _threatened;
     private int _maxHp;
     private int _maxSan;
 
@@ -59,6 +62,12 @@ public sealed class PartyBattlePanel
         _hpText = PartyBattleUi.Label(Rect, font, "Vitals", new Vector2(Width, 44f), new Vector2(0f, -120f), 16, TextAnchor.MiddleCenter);
         _hpText.lineSpacing = 1.35f; // HP·SAN 두 줄이 붙어 겹쳐 보이던 문제
         back.raycastTarget = true;
+        if (unit.Side == Side.Enemy)
+        {
+            Image tag = PartyBattleUi.Box(Rect, "IntentTag", new Vector2(150f, 40f), new Vector2(0f, Height * 0.5f + 28f), new Color(0.45f, 0.08f, 0.08f, 0.92f));
+            _intent = PartyBattleUi.Label((RectTransform)tag.transform, font, "IntentText", new Vector2(150f, 40f), Vector2.zero, 26, TextAnchor.MiddleCenter);
+            tag.gameObject.SetActive(false);
+        }
         _name.text = BattleTooltipText.UnitName(unit);
         Refresh(unit);
     }
@@ -101,7 +110,31 @@ public sealed class PartyBattlePanel
 
     public void SetFocus(bool on)
     {
-        _outline.color = new Color(1f, 0.85f, 0.3f, on ? 0.95f : 0f);
+        _focused = on;
+        PaintOutline();
+    }
+
+    /// <summary>적 의도가 이 칸을 노린다(GP-5). 포커스 노랑이 우선, 아니면 붉은 윤곽.</summary>
+    public void SetThreat(bool on)
+    {
+        _threatened = on;
+        PaintOutline();
+    }
+
+    private void PaintOutline()
+    {
+        _outline.color = _focused ? new Color(1f, 0.85f, 0.3f, 0.95f) : (_threatened ? new Color(0.95f, 0.2f, 0.2f, 0.85f) : new Color(1f, 0.85f, 0.3f, 0f));
+    }
+
+    /// <summary>머리 위 의도 글자(GP-5). 빈 문자열이면 숨김. 임시 그래픽(글자)이며 아이콘은 GraphicsNeeds 에 기록.</summary>
+    public void SetIntent(string badge)
+    {
+        if (_intent == null)
+        {
+            return;
+        }
+        _intent.text = badge ?? string.Empty;
+        _intent.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(badge));
     }
 
     public void SetActive(bool on)

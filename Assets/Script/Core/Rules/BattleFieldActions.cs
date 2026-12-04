@@ -156,19 +156,49 @@ namespace SCoW.Core.Rules
 
         // ---------- 적 행동 선택 ----------
 
-        /// <summary>적 행동 선택: 의도(ChooseIntent) -> 아군 칸(TargetWeights 3종). 대상이 없으면 TargetRank -1(Resolve 가 Invalid).</summary>
+        /// <summary>
+        /// 적 행동 지시. GP-5: PlanIntents 로 미리 정해 둔 계획이 있으면 그대로 쓰고(대상 칸이 비었으면 같은 종류로 대상만 다시 뽑는다),
+        /// 없으면 지금 정한다(DecideFresh, 계획 없이 부르는 옛 호출과 같은 난수 순서).
+        /// </summary>
         public BattleCommand DecideEnemy(EnemyUnit enemy, IRng rng)
         {
+            if (!enemy.Planned.HasValue)
+            {
+                return DecideFresh(enemy, rng);
+            }
+            BattleCommand planned = enemy.Planned.Value;
+            enemy.Planned = null;
+            if (planned.TargetRank >= 0 && planned.TargetRank < Ranks && Allies[planned.TargetRank].Unit != null)
+            {
+                return planned;
+            }
+            int rank = PartyBattleRules.PickWeighted(enemy.State.Def.TargetWeightsFor(IntentOfKind(planned.Kind)), OccupiedAllies(), rng);
+            return new BattleCommand(enemy, planned.Kind, rank);
+        }
+
+        /// <summary>적 행동 선택: 의도(ChooseIntent) -> 아군 칸(TargetWeights 3종). 대상이 없으면 TargetRank -1(Resolve 가 Invalid).</summary>
+        private BattleCommand DecideFresh(EnemyUnit enemy, IRng rng)
+        {
             EnemyIntent intent = BattleEngine.ChooseIntent(enemy.State.Def, rng);
+            int rank = PartyBattleRules.PickWeighted(enemy.State.Def.TargetWeightsFor(intent), OccupiedAllies(), rng);
+            ActionKind kind = intent == EnemyIntent.SanAttack ? ActionKind.SanAttack
+                : (intent == EnemyIntent.PoisonAttack ? ActionKind.PoisonAttack : ActionKind.Melee);
+            return new BattleCommand(enemy, kind, rank);
+        }
+
+        private bool[] OccupiedAllies()
+        {
             bool[] occupied = new bool[Ranks];
             for (int i = 0; i < Ranks; i++)
             {
                 occupied[i] = Allies[i].Unit != null;
             }
-            int rank = PartyBattleRules.PickWeighted(enemy.State.Def.TargetWeightsFor(intent), occupied, rng);
-            ActionKind kind = intent == EnemyIntent.SanAttack ? ActionKind.SanAttack
-                : (intent == EnemyIntent.PoisonAttack ? ActionKind.PoisonAttack : ActionKind.Melee);
-            return new BattleCommand(enemy, kind, rank);
+            return occupied;
+        }
+
+        private static EnemyIntent IntentOfKind(ActionKind kind)
+        {
+            return kind == ActionKind.SanAttack ? EnemyIntent.SanAttack : (kind == ActionKind.PoisonAttack ? EnemyIntent.PoisonAttack : EnemyIntent.Normal);
         }
 
         // ---------- 행동 해결 ----------
