@@ -51,3 +51,5 @@
 - 11-30: LIMB-1 L9 통합 검증 완료. 구세이브 3종(LimbCompatTests)·끔 모드 골든 동일(EditMode 714)·표준 모드 목발/휠체어 하수도 진행·리뷰 필수 없음. 미검증: 옛 커밋 플레이 로그 글자 비교, 타이틀~엔딩 전 구간(LimbLoss.md 8절 아래 단락).
 - 11-30 밤: LIMB-1 L8(0eb76d2, 조준 — E3 승 162→197/400)·L9(5a41a57, 구세이브 3종·골든 12종 불변·표준 하수도 진행)·권장 방어 보강(10e6374, PopCount·Invoke 중복·토스트·null 가드·Parts 복사, 승률 시뮬 [Explicit]) push. EditMode 713+1 건너뜀. LIMB-1 L0~L9 완료(그림 칸·뒤쪽 팔 세트·함정 배치·의수 상점은 대기). 다음 후보: Story P1 M급(새 대사 필요), DataBaseManager 파사드(보류), UX 미검증 실조작.
 - 12-01 밤: PLAYTEST-FULL 은 21:56 착수라 실검증 못함. 타이틀 플레이 진입·콘솔 0만 확인. 준비 메모(가상 입력 장치 계획) `Docs/Review/FullPlaytest_1201.md`, 큐 항목은 열어 둠.
+- 12-04: PLAYTEST-FULL 완료(c848d8e·ece2065·a44226e): VirtualInput(비포커스 시 reflection OnFocusChanged 로 액션 발화 해결) 도구, 끔·표준 모드 통과, 키보드·패드 입력 경로 표 작성. 수정: 타이틀 Enter, 파티 전투 중 to Main 잔여, RolletCanvas 해상도 비례. EditMode 714.
+- 12-04: 남음: 솔로 전투 키·패드 불가(P0, Q-PT1/Q-GP-6), 수첩 탭 전환 키(P1, Q-PT2). 결과 `Docs/Review/FullPlaytest_1201.md`.
