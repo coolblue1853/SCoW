@@ -27,6 +27,12 @@ namespace SCoW.Core.Sewer
         /// <summary>방 안 가로 위치(씬 월드 x).</summary>
         public readonly float X;
 
+        /// <summary>위험·보상 표 한 줄(GP-10). 표에 없으면 null. 지금은 데이터만이고 런타임이 적용하지 않는다.</summary>
+        public RiskRewardDef Risk
+        {
+            get { return RiskRewards.ForPoint(Id); }
+        }
+
         public SewerPoint(string id, string label, string topic, SewerCheck check, string clueFlag, float x)
         {
             Id = id;

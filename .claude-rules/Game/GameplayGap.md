@@ -333,7 +333,7 @@ public static class StressRules {                                      // SAN �
 | **GP-7 (완료 12-04)** | 솔로 통합(1인 파티 View)+옛 룰렛 옵션 | `PartyBattleDirector.TryStart` 조건·`BattleManager` 솔로 분기 | 솔로 명단 생성 | 1~2일차 전투 플레이 모드 + 시드 동치 | 설정 `battle.legacyRoulette`. | 3경로 |
 | **GP-8 (완료 12-04)** | 난이도·접근성 묶음 | `settingManager`·`SettingsView`·`SettingsData` | `DifficultyProfile`(수치 표) | 프리셋별 EditMode 값 검증, 구세이브 로드 기본값 | `SettingsData` 필드 추가만 | 설정 UI 3경로(기존 규약) |
 | **GP-9 (완료 12-04, Q-GP-14)** | 엔딩 수집·이어달리기 | `EndingService`·타이틀 View | `EndingCollection` | 구세이브(엔딩 기록 없음)·획득 표시 | `EndingRecord` 확장(키 추가만) | 3경로 |
-| GP-10 | 탐색 위험·보상·직업 태그(P2) | `SewerRewards`·`SewerInvestigatePoint` 데이터·`InteractionController` | `RiskReward` | 하수도 한 바퀴 | 데이터만 | 3경로 |
+| **GP-10 (데이터 완료 12-04, Q-GP-15·16)** | 탐색 위험·보상·직업 태그(P2) | `SewerPoint.Risk`(조회만)·`Core/Sewer/RiskReward.cs` 표 | `RiskRewards`(지점별 판정·보상·실패 대가·배경 태그) | EditMode `RiskRewardTests`(전 지점 행 존재·판정 일치). **남은 일**: 실패 대가·보상을 런타임이 적용, 태그 선택지, 위험 아이콘 | 데이터만 | 입력 변경 없음 |
 
 ### 5-3. 난이도 표(초안, 플레이테스트 조정, 미검증)
 
