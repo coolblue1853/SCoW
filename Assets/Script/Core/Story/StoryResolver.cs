@@ -59,6 +59,8 @@ namespace SCoW.Core.Story
         /// <summary>거친 노드 전부(판정 노드 → 가지 노드 순). 테스트가 도달 범위를 셀 때 쓴다.</summary>
         public List<string> NodeIds = new List<string>();
         public List<StoryLineRef> Lines = new List<StoryLineRef>();
+        /// <summary>핵심 단서 판정이 실패했지만 대가를 치르고 전진했다(GP-1 G2). 기록 탭(GP-4)이 읽는다.</summary>
+        public bool FailedForward;
     }
 
     /// <summary>
@@ -112,18 +114,40 @@ namespace SCoW.Core.Story
             EffectRunner.ApplyAll(node.OnEnter, w, r, null);
             string next = JudgeOutcomes.Branch(node, outcome);
             if (next.Length == 0) { return res; }
+            AppendBranch(script, next, res, r, w, csv, errors);
+            if (node.Core && JudgeOutcomes.IsFail(outcome))
+            {
+                FailForward(script, node, outcome, res, r, w, csv, errors);
+            }
+            return res;
+        }
+
+        private static StoryResolution AppendBranch(StoryScript script, string next, StoryResolution res, IStateReader r, IStateWriter w,
+            Func<string, IList<StoryLine>> csv, List<string> errors)
+        {
             StoryResolution inner;
             StoryNode branch;
             if (script.HasTopic(next)) { inner = Resolve(script, next, r, w, csv, errors); }
             else if (script.Nodes.TryGetValue(next, out branch)) { inner = EnterNode(branch, new Effect[0], r, w, csv, errors); }
-            else { errors.Add("없는 노드·토픽 '" + next + "'"); return res; }
+            else { errors.Add("없는 노드·토픽 '" + next + "'"); return null; }
             if (inner != null)
             {
                 res.NodeId = inner.NodeId;
                 res.NodeIds.AddRange(inner.NodeIds);
                 res.Lines.AddRange(inner.Lines);
             }
-            return res;
+            return inner;
+        }
+
+        /// <summary>핵심 단서 실패 시 전진(GP-1 G2): 실패 줄 뒤에 전진 한 줄과 성공 가지(단서)를 잇고 대가를 치른다.</summary>
+        private static void FailForward(StoryScript script, StoryNode node, JudgeOutcome outcome, StoryResolution res, IStateReader r, IStateWriter w,
+            Func<string, IList<StoryLine>> csv, List<string> errors)
+        {
+            string ok = JudgeOutcomes.Branch(node, JudgeOutcome.Success);
+            if (node.FailText.Length > 0) { ExpandText(node.FailText, csv, res.Lines, errors); } // 못 풀려도 성공 가지·대가는 이어 간다(오류만 쌓는다)
+            if (ok.Length > 0) { AppendBranch(script, ok, res, r, w, csv, errors); }
+            EffectRunner.ApplyAll(node.FailCost, w, r, null);
+            res.FailedForward = true;
         }
 
         /// <summary>

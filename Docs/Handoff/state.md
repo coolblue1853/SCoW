@@ -54,3 +54,4 @@
 - 12-04: PLAYTEST-FULL 완료(c848d8e·ece2065·a44226e): VirtualInput(비포커스 시 reflection OnFocusChanged 로 액션 발화 해결) 도구, 끔·표준 모드 통과, 키보드·패드 입력 경로 표 작성. 수정: 타이틀 Enter, 파티 전투 중 to Main 잔여, RolletCanvas 해상도 비례. EditMode 714.
 - 12-04: 남음: 솔로 전투 키·패드 불가(P0, Q-PT1/Q-GP-6), 수첩 탭 전환 키(P1, Q-PT2). 결과 `Docs/Review/FullPlaytest_1201.md`.
 - 12-04: 솔로 전투 키보드·패드 경로(`BattleSoloInput`, `GameInput.ConfirmDown`)·수첩 탭 순환(Q/R·LB/RB) 추가, Q-PT1·Q-PT2 갱신. EditMode 714 통과. 미검증: 실제 물리 패드, 전투 아이템 UI 키 경로. 결과 `Docs/Review/FullPlaytest_1201.md` 후속 절.
+- 12-04: GP-1 완료(G1 룰렛 확률 패널 `RollOdds`·Core, G2 핵심 단서 4곳 실패 전진 `core/failText/failCost`·`time:n` 효과). EditMode 737 통과, 플레이 모드로 패널·실패 전진(줄 3개·시간 +1)·스샷 `Docs/Review/GP1/` 확인. 전수 점검표 `Docs/Playtest/CoreClues.md`, Q-GP-7. 미검증: 실제 플레이 흐름에서 핵심 4곳 실패 재현, 패드 실장치.

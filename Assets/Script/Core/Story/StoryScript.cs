@@ -74,6 +74,15 @@ namespace SCoW.Core.Story
         public string OnFail = "";
         public string OnCritSuccess = "";
         public string OnCritFail = "";
+        /// <summary>
+        /// 핵심 단서 판정(GP-1 G2). 실패·대실패여도 성공 가지의 효과와 줄을 이어 얻고(실패 줄 → FailText → 성공 줄), FailCost 를 치른다.
+        /// 기존 노드는 false 라 동작이 변하지 않는다.
+        /// </summary>
+        public bool Core;
+        /// <summary>Core 실패 대가 효과. JSON "failCost" 가 없으면 시간 +1(add:timeCount,1).</summary>
+        public Effect[] FailCost = new Effect[0];
+        /// <summary>Core 실패 시 실패 줄과 성공 줄 사이에 끼는 한 줄(CSV 참조, 비면 없음).</summary>
+        public string FailText = "";
 
         public bool IsJudge
         {

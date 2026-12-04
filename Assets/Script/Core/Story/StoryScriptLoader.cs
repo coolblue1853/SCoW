@@ -65,6 +65,8 @@ namespace SCoW.Core.Story
             return r.Value;
         }
 
+        private static readonly Effect[] DefaultFailCost = { new AdvanceTime(1) };
+
         private static Effect[] Eff(Dictionary<string, object> o, string key, string where, List<string> errors)
         {
             ParseOutcome<Effect[]> r = EffectParser.Parse(Str(o, key));
@@ -115,6 +117,14 @@ namespace SCoW.Core.Story
             node.OnFail = Str(n, "onFail");
             node.OnCritSuccess = Str(n, "onCritSuccess");
             node.OnCritFail = Str(n, "onCritFail");
+            object coreRaw;
+            node.Core = n.TryGetValue("core", out coreRaw) && coreRaw is bool && (bool)coreRaw;
+            node.FailText = Str(n, "failText");
+            if (!node.Core && (n.ContainsKey("failText") || n.ContainsKey("failCost")))
+            {
+                errors.Add(w + ": failText·failCost 는 core 노드에서만 쓴다");
+            }
+            node.FailCost = node.Core && !n.ContainsKey("failCost") ? DefaultFailCost : Eff(n, "failCost", w, errors);
             List<object> choices = Get<List<object>>(n, "choices");
             if (choices != null)
             {

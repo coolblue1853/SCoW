@@ -37,6 +37,23 @@ namespace SCoW.Core.Story
         public override void Apply(IStateWriter w, IStateReader r, IStoryHost host) { w.SetCounter(Key, Value); }
     }
 
+    /// <summary>
+    /// 시간을 n 칸 흘린다(time:n). 마지막 칸(WorldClock.LastSlot)을 넘기지 않는다(DirectingManager 가 == LastSlot 로 엔딩을 가르므로 건너뛰면 안 된다).
+    /// 이미 마지막 칸이면 아무 일도 없다. 실패 시 전진 대가(GP-1 G2)의 기본값.
+    /// </summary>
+    public sealed class AdvanceTime : Effect
+    {
+        public readonly int Slots;
+        public AdvanceTime(int slots) { Slots = slots; }
+        public override void Apply(IStateWriter w, IStateReader r, IStoryHost host)
+        {
+            int now = r.GetCounter(CounterKeys.timeCount);
+            int next = now + Slots;
+            if (next > SCoW.Core.World.WorldClock.LastSlot) { next = SCoW.Core.World.WorldClock.LastSlot; }
+            if (next > now) { w.SetCounter(CounterKeys.timeCount, next); }
+        }
+    }
+
     public sealed class GotoNode : Effect
     {
         public readonly string NodeId;
@@ -164,6 +181,10 @@ namespace SCoW.Core.Story
                 case "add":
                     if (a.Length != 2 || a[0].Length == 0 || !TryInt(a[1], out n)) { return "add:이름,정수 형식"; }
                     list.Add(new AddCounter(a[0], n));
+                    return null;
+                case "time":
+                    if (a.Length != 1 || !TryInt(a[0], out n) || n < 1) { return "time:칸수(1 이상) 형식"; }
+                    list.Add(new AdvanceTime(n));
                     return null;
                 case "setc":
                     if (a.Length != 2 || a[0].Length == 0 || !TryInt(a[1], out n)) { return "setc:이름,정수 형식"; }

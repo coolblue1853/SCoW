@@ -714,6 +714,8 @@
    "text": "2nd_NoonEvent:155-156"
   },
   "DeadBody : Diagnosis@0": {
+   "core": true,
+   "failText": "2nd_NoonEvent:9001",
    "onEnter": "set:deadBodyMedicine",
    "onSuccess": "DeadBody : Diagnosis@0.ok",
    "onFail": "DeadBody : Diagnosis@0.fail"
@@ -725,6 +727,8 @@
    "text": "2nd_NoonEvent:161"
   },
   "DeadBody : Look@0": {
+   "core": true,
+   "failText": "2nd_NoonEvent:9001",
    "onEnter": "set:deadBodyObservational",
    "onSuccess": "DeadBody : Look@0.ok",
    "onFail": "DeadBody : Look@0.fail"
@@ -759,6 +763,8 @@
    "text": "2nd_NoonEvent:187"
   },
   "Accident Site : Check@0": {
+   "core": true,
+   "failText": "2nd_NoonEvent:9001",
    "onEnter": "set:siteAnalyzing",
    "onSuccess": "Accident Site : Check@0.ok",
    "onFail": "Accident Site : Check@0.fail"
@@ -891,6 +897,8 @@
    "text": "1st_Riverside:71"
   },
   "Sewer : Picking@0": {
+   "core": true,
+   "failText": "2nd_NoonEvent:9001",
    "onSuccess": "Sewer : Picking@0.ok",
    "onFail": "Sewer : Picking@0.fail"
   },

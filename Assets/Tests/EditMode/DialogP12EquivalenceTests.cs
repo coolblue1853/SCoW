@@ -18,6 +18,7 @@ namespace SCoW.Tests
         private const string GoldenPathSewer = "Assets/Tests/EditMode/Golden/DialogP12.golden.txt";
         private const string GoldenPathJudge = "Assets/Tests/EditMode/Golden/DialogP12Judge.golden.txt";
         private const string JudgeScript = "Judge";
+        private static readonly HashSet<string> FailForwardSubs = new HashSet<string> { "Sewer : Picking", "Accident Site : Check", "DeadBody : Diagnosis", "DeadBody : Look" };
 
         [Test]
         public void GoldenRows_P12_SewerPlaces_MatchNewPath()
@@ -48,6 +49,7 @@ namespace SCoW.Tests
                 string sub = f[1];
                 string san = f[2];
                 string result = f[3];
+                if (FailForwardSubs.Contains(sub) && (result == "Result : Failure" || result == "Result : Fumble")) { RunNew(script, sub, san, result, presets[f[4]], reached); continue; } // GP-1 G2: 핵심 단서 실패는 전진(FailForwardTests 가 따로 검증)
                 string expected = f[5];
                 int ex = expected.IndexOf("|EX=", System.StringComparison.Ordinal);
                 if (ex >= 0) { expected = expected.Substring(0, ex); }
