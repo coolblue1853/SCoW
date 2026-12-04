@@ -112,6 +112,7 @@ public sealed class GameRoot
     public void NewGame()
     {
         State = GameState.New();
+        SCoW.Core.Save.CarryOver.Apply(EndingService.Current, State);
         RestartPlayClock(0);
     }
 

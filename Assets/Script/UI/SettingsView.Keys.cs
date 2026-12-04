@@ -112,19 +112,61 @@ public sealed partial class SettingsView
 
     private void BuildEndingsTab()
     {
+        Row head = NewRow(EndingsTab, "");
+        head.Value = MakeValueText(head.Root.transform);
+        head.Label.rectTransform.sizeDelta = new Vector2(380f, EndRowH);
+        head.Refresh = () =>
+        {
+            EndingCollection c = EndingCollection.Build(EndingService.Current);
+            head.Label.text = SaveText.Pick("엔딩 수집", "Endings") + " " + c.SeenCount + "/" + c.Total;
+            head.Value.rectTransform.sizeDelta = new Vector2(120f, EndRowH);
+            head.Value.text = SaveText.Pick("회차 ", "Runs ") + EndingService.Current.Runs;
+        };
         for (int i = 0; i < EndingCatalog.All.Length; i++)
         {
-            EndingInfo info = EndingCatalog.All[i];
+            int index = i;
             Row row = NewRow(EndingsTab, "???");
             row.Value = MakeValueText(row.Root.transform);
-            row.Label.rectTransform.sizeDelta = new Vector2(380f, RowH);
+            row.Label.rectTransform.sizeDelta = new Vector2(540f, EndRowH);
             row.Refresh = () =>
             {
-                bool seen = EndingService.IsSeen(info.Id);
-                row.Label.text = seen ? SaveText.Pick(info.TitleKo, info.TitleEn) : "???";
-                row.Value.rectTransform.sizeDelta = new Vector2(120f, RowH);
-                row.Value.text = seen ? SaveText.Pick("달성", "Seen") : "-";
+                EndingEntry e = EndingCollection.Build(EndingService.Current).Entries[index];
+                bool ko = SaveText.IsKorean;
+                row.Label.text = e.Seen ? e.Title(ko) : "??? " + e.Hint(ko);
+                row.Value.rectTransform.sizeDelta = new Vector2(80f, EndRowH);
+                row.Value.text = e.Seen ? SaveText.Pick("달성", "Seen") : string.Empty;
             };
+        }
+        Row carry = NewRow(EndingsTab, "");
+        carry.Value = MakeValueText(carry.Root.transform);
+        carry.Label.rectTransform.sizeDelta = new Vector2(300f, EndRowH);
+        carry.Refresh = () =>
+        {
+            EndingRecord r = EndingService.Current;
+            carry.Label.text = SaveText.Pick("이어달리기", "New Game+");
+            carry.Value.rectTransform.sizeDelta = new Vector2(240f, EndRowH);
+            carry.Value.text = !CarryOver.IsAvailable(r) ? SaveText.Pick("엔딩 후 해금", "Locked") : CarryName(r.CarryChoice);
+        };
+        carry.Activate = () =>
+        {
+            if (CarryOver.Cycle(EndingService.Current))
+            {
+                Click();
+                EndingService.Save();
+                carry.Refresh();
+            }
+        };
+        carry.Adjust = dir => carry.Activate();
+        carry.Root.GetComponent<RowPointer>().OnClick = e => carry.Activate();
+    }
+
+    private static string CarryName(int choice)
+    {
+        switch (choice)
+        {
+            case CarryOver.Skill: return SaveText.Pick("기능 +5", "Skills +5");
+            case CarryOver.Luck: return SaveText.Pick("행운 +10", "Luck +10");
+            default: return SaveText.Pick("없음", "None");
         }
     }
 }

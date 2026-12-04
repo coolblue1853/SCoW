@@ -332,7 +332,7 @@ public static class StressRules {                                      // SAN �
 | **GP-6 (완료 12-04)** | **전투 개편 2**: 행동 4개 재배치·상태이상·SAN 스트레스 | `PartyBattleView`(+`.Input`)·`PartyBattleRules`·`StressRules`·`StatusEffect` | `StressRules`·`StatusEffect`·행동 묶음 매핑 | EditMode: 공황 판정 분포, 상태이상 틱·해소, 행동 4개 매핑(기존 `ActionKind` 전부 도달 가능). 전투 평균 3~6턴 분포 시뮬 | 상태이상 저장 안 함. I2 `GP_Action_*` | 십자키 4방향=4행동, 키보드 1~4(충돌 확인), 마우스 4버튼 |
 | **GP-7 (완료 12-04)** | 솔로 통합(1인 파티 View)+옛 룰렛 옵션 | `PartyBattleDirector.TryStart` 조건·`BattleManager` 솔로 분기 | 솔로 명단 생성 | 1~2일차 전투 플레이 모드 + 시드 동치 | 설정 `battle.legacyRoulette`. | 3경로 |
 | **GP-8 (완료 12-04)** | 난이도·접근성 묶음 | `settingManager`·`SettingsView`·`SettingsData` | `DifficultyProfile`(수치 표) | 프리셋별 EditMode 값 검증, 구세이브 로드 기본값 | `SettingsData` 필드 추가만 | 설정 UI 3경로(기존 규약) |
-| **GP-9** | 엔딩 수집·이어달리기 | `EndingService`·타이틀 View | `EndingCollection` | 구세이브(엔딩 기록 없음)·획득 표시 | `EndingRecord` 확장(키 추가만) | 3경로 |
+| **GP-9 (완료 12-04, Q-GP-14)** | 엔딩 수집·이어달리기 | `EndingService`·타이틀 View | `EndingCollection` | 구세이브(엔딩 기록 없음)·획득 표시 | `EndingRecord` 확장(키 추가만) | 3경로 |
 | GP-10 | 탐색 위험·보상·직업 태그(P2) | `SewerRewards`·`SewerInvestigatePoint` 데이터·`InteractionController` | `RiskReward` | 하수도 한 바퀴 | 데이터만 | 3경로 |
 
 ### 5-3. 난이도 표(초안, 플레이테스트 조정, 미검증)

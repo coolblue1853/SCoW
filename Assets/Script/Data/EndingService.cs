@@ -68,12 +68,14 @@ public static class EndingService
     /// <summary>엔딩을 봤다고 기록한다. 처음이면 저장하고 true.</summary>
     public static bool Mark(string id)
     {
-        if (!Current.Mark(id))
+        bool first = Current.Mark(id);
+        bool run = Current.CountRun(id);
+        if (!first && !run)
         {
             return false;
         }
         Save();
-        return true;
+        return first;
     }
 
     /// <summary>StoryDatabase 훅: 대사 토픽이 엔딩 장면이면 기록한다.</summary>

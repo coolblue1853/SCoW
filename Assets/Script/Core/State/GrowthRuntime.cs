@@ -43,7 +43,7 @@ namespace SCoW.Core.State
 
         public static int Bonus(GameState s, string skill)
         {
-            return s == null || !Eligible(skill) ? 0 : s.GetCounter(GrowthKeys.Bonus(skill));
+            return s == null || !Eligible(skill) ? 0 : s.GetCounter(GrowthKeys.Bonus(skill)) + s.GetCounter(SCoW.Core.Save.CarryOver.SkillKey);
         }
 
         public static bool IsChecked(GameState s, string skill)

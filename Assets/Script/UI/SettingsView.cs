@@ -23,6 +23,8 @@ public sealed partial class SettingsView : MonoBehaviour
     private const int GameTab = 2;
     private const float GameRowH = 46f;
     private const float GameRowStep = 52f;
+    private const float EndRowH = 40f;
+    private const float EndRowStep = 46f;
     private const int KeysTab = 3;
     private const int EndingsTab = 4;
     private const int DifficultyTab = 5; // 게임 탭 행 넘침 해결(GP-8): 전투·난이도·접근성 행을 이 탭으로 뺐다
@@ -214,9 +216,10 @@ public sealed partial class SettingsView : MonoBehaviour
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
         bool compact = tab == KeysTab; // 키 탭은 행이 14개라 촘촘하게
         bool tight = tab == GameTab || tab == DifficultyTab; // 게임 탭은 행이 6개, 난이도 탭은 5개라 조금 촘촘하게
-        float h = compact ? KeyRowH : (tight ? GameRowH : RowH);
+        bool dense = tab == EndingsTab; // 엔딩 탭은 행이 7개(요약·엔딩 5·이어달리기)
+        float h = compact ? KeyRowH : (dense ? EndRowH : (tight ? GameRowH : RowH));
         rt.sizeDelta = new Vector2(RowW, h);
-        rt.anchoredPosition = new Vector2(0f, compact ? KeyRowY0 - list.Count * KeyRowStep : 20f - list.Count * (tight ? GameRowStep : RowStep));
+        rt.anchoredPosition = new Vector2(0f, compact ? KeyRowY0 - list.Count * KeyRowStep : 20f - list.Count * (dense ? EndRowStep : (tight ? GameRowStep : RowStep)));
         Row row = new Row { Root = go, Bg = go.GetComponent<Image>() };
         row.Bg.color = RowColor;
         Text lt = MakeText("Label", go.transform, label, TextAnchor.MiddleLeft);

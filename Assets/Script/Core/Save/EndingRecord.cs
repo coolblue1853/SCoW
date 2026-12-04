@@ -86,6 +86,23 @@ namespace SCoW.Core.Save
     {
         public List<string> Seen = new List<string>();
 
+        /// <summary>엔딩을 본 횟수(회차, GP-9). 같은 엔딩이어도 센다. 구기록에는 없음 = 0.</summary>
+        public int Runs;
+
+        /// <summary>이어달리기 선택(CarryOver.None/Skill/Luck, GP-9). 구기록 = 0.</summary>
+        public int CarryChoice;
+
+        /// <summary>회차에 센다. 체포는 문양 파괴 엔딩 뒤 변주라 세지 않는다. 목록에 없는 Id 도 안 센다.</summary>
+        public bool CountRun(string id)
+        {
+            if (EndingCatalog.IndexOf(id) < 0 || id == EndingCatalog.Arrest)
+            {
+                return false;
+            }
+            Runs++;
+            return true;
+        }
+
         /// <summary>처음 본 엔딩이면 true. 목록에 없는 Id 는 무시한다.</summary>
         public bool Mark(string id)
         {
@@ -117,6 +134,14 @@ namespace SCoW.Core.Save
                 }
             }
             Seen = clean;
+            if (Runs < 0)
+            {
+                Runs = 0;
+            }
+            if (CarryChoice < CarryOver.None || CarryChoice > CarryOver.Luck)
+            {
+                CarryChoice = CarryOver.None;
+            }
         }
     }
 }
