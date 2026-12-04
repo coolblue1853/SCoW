@@ -40,7 +40,7 @@ namespace SCoW.Core.State
 
     /// <summary>
     /// 판정·선택 기록(GP-4). 상태 텍스트 키 하나(<see cref="Key"/>)에 줄 단위로 얹는다(세이브 코덱 변경 없음, 구세이브는 키 없음 = 빈 기록).
-    /// 한 줄 = 필드 9개를 '|' 로 이은 것(Label·Skill·Note 는 이스케이프). 상한 <see cref="MaxEntries"/> 개, 넘치면 가장 오래된 것부터 버린다. 순수 C#.
+    /// 한 줄 = 필드 12개를 '|' 로 이은 것(Label·Skill·Note 는 이스케이프). 상한 <see cref="MaxEntries"/> 개, 넘치면 가장 오래된 것부터 버린다. 순수 C#.
     /// </summary>
     public static class ActionLog
     {
@@ -48,6 +48,7 @@ namespace SCoW.Core.State
         public const int MaxEntries = 60;
 
         private const int FieldCount = 12;
+        private const int MaxTextLength = 80;
 
         public static List<LogEntry> Load(GameState s)
         {
@@ -73,6 +74,8 @@ namespace SCoW.Core.State
             int time = r.GetCounter(ConditionParser.TimeCounter);
             List<LogEntry> all = Parse(r.GetText(Key));
             LogEntry c = Clone(e);
+            c.Label = Trim(c.Label);
+            c.Note = Trim(c.Note);
             c.Day = WorldClock.Day(time);
             c.Slot = WorldClock.SlotInDay(time);
             all.Add(c);
@@ -319,6 +322,11 @@ namespace SCoW.Core.State
             }
             f.Add(cur.ToString());
             return f;
+        }
+
+        private static string Trim(string s)
+        {
+            return s.Length > MaxTextLength ? s.Substring(0, MaxTextLength) : s;
         }
 
         private static string Esc(string s)

@@ -17,7 +17,7 @@ public static class IntelLogTab
     private static readonly Vector2 TabSize = new Vector2(60f, 96f);
     private static readonly Color TabOff = new Color(0.36f, 0.27f, 0.18f, 1f);
     private static readonly Color TabOn = new Color(0.62f, 0.46f, 0.26f, 1f);
-    private const int VisibleLines = 11;
+    private const int VisibleLines = 9;
 
     private static readonly object HintOwner = new object();
 
@@ -173,7 +173,6 @@ public static class IntelLogTab
             return;
         }
         StringBuilder sb = new StringBuilder();
-        sb.Append(ObjectiveBoard.Pick("기록", "Record")).Append("\n\n");
         if (_lines.Count == 0)
         {
             sb.Append(ObjectiveBoard.Pick("아직 기록이 없다.", "Nothing recorded yet."));
@@ -223,11 +222,12 @@ public static class IntelLogTab
         prt.anchoredPosition = new Vector2(31f, -15f);
         prt.sizeDelta = new Vector2(600f, 340f);
         _panel.GetComponent<Image>().color = new Color(0.86f, 0.80f, 0.68f, 1f);
-        _text = MakeText(_panel.transform, "Text", 15, TextAlignmentOptions.TopLeft);
+        _text = MakeText(_panel.transform, "Text", 11, TextAlignmentOptions.TopLeft);
         _text.richText = true;
         _text.overflowMode = TextOverflowModes.Truncate;
         _text.color = new Color(0.12f, 0.08f, 0.04f, 1f);
         Stretch(_text.rectTransform, 24f);
+        _text.rectTransform.offsetMax = new Vector2(-24f, -90f); // 왼쪽 위 목표 HUD 아래에서 시작한다
         _panel.SetActive(false);
         _open = false;
     }

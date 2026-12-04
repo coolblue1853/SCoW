@@ -65,7 +65,7 @@ namespace SCoW.Core.State
         /// <summary>영구 사망. 합류 기록은 남기고 활성 목록에서만 빠진다.</summary>
         public static void Kill(GameState s, string id)
         {
-            if (!s.GetFlag(PartyKeys.Dead(id)))
+            if (s != null && !s.GetFlag(PartyKeys.Dead(id)))
             {
                 ActionLog.AddChoice(s, "party.dead", id);
             }

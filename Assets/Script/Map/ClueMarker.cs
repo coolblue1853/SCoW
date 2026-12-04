@@ -46,9 +46,15 @@ public sealed class ClueMarker : MonoBehaviour
         tm.characterSize = 0.1f;
         tm.color = new Color(1f, 0.78f, 0.2f, 1f);
         Font f = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        tm.font = f;
+        if (f != null)
+        {
+            tm.font = f;
+        }
         MeshRenderer mr = _mark.GetComponent<MeshRenderer>();
-        mr.sharedMaterial = f.material;
+        if (f != null)
+        {
+            mr.sharedMaterial = f.material;
+        }
         mr.sortingOrder = 60;
         _mark.SetActive(false);
     }
