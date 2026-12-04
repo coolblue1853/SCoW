@@ -150,6 +150,16 @@ public class Rollet : MonoBehaviour
         AssistChipsView.CloseIfAny();
         // 신체 손상 보정(LimbLoss.md 2-2)은 목표치 산출 직후 이 한 곳에서만 더한다. 상한·하한 클램프는 합산 뒤. 끔이면 0, "???" 판정(적 기능)은 대상 아님.
         int limbMod = skill.StartsWith("???", System.StringComparison.Ordinal) ? 0 : SCoW.Core.State.LimbRuntime.SkillMod(GameRoot.Instance.State, point_sting, weaponHands == 2);
+        // GP-3: 성장 보너스(일차 끝 판정으로 오른 기능치)는 기능 판정(Skill)에만 더한다. 체크 기록용 목표치도 여기서 정한다.
+        growthSkill = null;
+        growthTarget = 0;
+        growthSwapped = false;
+        if (PushPolicy.Classify(subject, point_sting) == RollKind.Skill && GrowthRuntime.Eligible(point_sting) && !skill.StartsWith("???", System.StringComparison.Ordinal))
+        {
+            point_int += GrowthRuntime.Bonus(GameRoot.Instance.State, point_sting);
+            growthSkill = point_sting;
+            growthTarget = SkillCheck.ClampTarget(point_int); // 부상 보정(limbMod) 전 값: 일시적 보정이 성장 기준 기능치를 깎지 않게
+        }
         point_int = SkillCheck.ClampTarget(point_int + limbMod);
         enemySubject = Enemy;
         SoundManager.Instance.PaperClipPlay();
@@ -320,6 +330,7 @@ public class Rollet : MonoBehaviour
         assistChoice = choice;
         assistDice = choice != null && choice.Mode == AssistMode.Assist ? 1 : 0;
         bool swap = choice != null && choice.Mode == AssistMode.Swap;
+        growthSwapped = swap; // 동료 기능으로 바꿔 굴린 판정은 내 기능 체크로 치지 않는다
         skillPoint = swap ? SkillCheck.ClampTarget(choice.Skill) : fabianPoint;
         point.text = pointName + " : " + skillPoint + (swap ? " (" + choice.Def.DisplayName + ")" : string.Empty);
         RefreshExpect();
@@ -500,6 +511,9 @@ public class Rollet : MonoBehaviour
     // GP-2: 실패 직후 행운 소모 / 밀어붙이기 / 받아들이기. 규칙은 Core(SkillCheck.SpendLuck·PushPolicy), 여기는 표시·입력 연결만.
     private RollChoicePanel choicePanel;
     private bool pushed;
+    private string growthSkill;
+    private int growthTarget;
+    private bool growthSwapped;
     private bool coreClue;
     private PushCost pushCost = PushCost.Default;
     private RollKind rollKind = RollKind.Combat;
@@ -637,6 +651,11 @@ public class Rollet : MonoBehaviour
     }
     public void EndRollet()
     {
+        if (growthSkill != null && !growthSwapped && IsResultSuccess)
+        {
+            GrowthRuntime.RecordCheck(GameRoot.Instance.State, growthSkill, growthTarget); // 행운·밀어붙이기로 얻은 성공도 체크(7판, Q-GP-9)
+        }
+        growthSkill = null;
         if (choicePanel != null)
         {
             choicePanel.Hide();

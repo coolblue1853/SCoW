@@ -17,6 +17,7 @@ namespace SCoW.Core.Ui
         Keyword,
         Death,
         NpcChoice,
+        DaySummary,
     }
 
     /// <summary>
