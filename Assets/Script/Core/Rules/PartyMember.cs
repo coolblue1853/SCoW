@@ -28,6 +28,12 @@ namespace SCoW.Core.Rules
         public bool Guarding;
         /// <summary>독 남은 틱 수. 자기 차례 시작마다 1d2x5 피해.</summary>
         public int Poison;
+        /// <summary>약화 남은 턴(GP-6). 보너스 다이스 -1. 전투 안에서만 쓰며 저장하지 않는다.</summary>
+        public int Weakened;
+        /// <summary>결의(GP-6): 다음 행동 보너스 다이스 +1. 행동을 마치면 사라진다.</summary>
+        public bool ResolveCharge;
+        /// <summary>호흡 정리를 쓴 횟수(전투당 StressRules.BreatheMaxUses).</summary>
+        public int BreatheUses;
         /// <summary>정산(Settle) 결과 영구 사망.</summary>
         public bool Dead;
 

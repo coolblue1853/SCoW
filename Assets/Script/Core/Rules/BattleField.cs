@@ -12,6 +12,10 @@ namespace SCoW.Core.Rules
         public bool LeaderBoutEnabled;
         /// <summary>적이 파비안을 칠 때 Resolve 가 ResponseNeeded 로 멈추고 ResolveResponse 를 기다린다(회피·반격을 플레이어가 고른다).</summary>
         public bool ManualLeaderDefense;
+        /// <summary>GP-6: SAN 구간 스트레스(공황·결의·대성공 불가·사격 불가·시선 가중)·약화·호흡 정리를 켠다. 기본 꺼짐(옛 시드 로그 불변).</summary>
+        public bool StressEnabled;
+        /// <summary>파비안도 차례 시작 공황 판정을 받는가(StressEnabled 일 때만 의미). 기본 꺼짐(진행 막힘 방지, Q-GP-8).</summary>
+        public bool LeaderStressPanic;
     }
 
     /// <summary>
@@ -28,6 +32,8 @@ namespace SCoW.Core.Rules
         public bool LeaderDownRule { get; private set; }
         public bool LeaderBoutEnabled { get; private set; }
         public bool ManualLeaderDefense { get; private set; }
+        public bool StressEnabled { get; private set; }
+        public bool LeaderStressPanic { get; private set; }
         /// <summary>Settle 을 이미 했는가(사망 정산은 한 번만).</summary>
         public bool Settled { get; private set; }
 
@@ -71,6 +77,8 @@ namespace SCoW.Core.Rules
             BattleOptions o = options ?? new BattleOptions();
             LeaderDownRule = o.LeaderDownRule ?? allies.Count > 1;
             LeaderBoutEnabled = o.LeaderBoutEnabled;
+            StressEnabled = o.StressEnabled;
+            LeaderStressPanic = o.LeaderStressPanic;
             ManualLeaderDefense = o.ManualLeaderDefense;
         }
 
@@ -275,6 +283,10 @@ namespace SCoW.Core.Rules
                 return;
             }
             PartyMember m = actor as PartyMember;
+            if (StressEnabled && m != null && StressRules.BlocksAction(TierOf(m), kind))
+            {
+                return;
+            }
             bool ally = actor.Side == Side.Ally;
             switch (kind)
             {
@@ -327,6 +339,12 @@ namespace SCoW.Core.Rules
                     break;
                 case ActionKind.Run:
                     if (m != null && m.IsLeader)
+                    {
+                        result.Add(actor.Rank);
+                    }
+                    break;
+                case ActionKind.Breathe:
+                    if (StressEnabled && m != null && m.BreatheUses < StressRules.BreatheMaxUses && m.San < m.MaxSan)
                     {
                         result.Add(actor.Rank);
                     }
@@ -541,6 +559,9 @@ namespace SCoW.Core.Rules
         {
             bool down = m.Status == UnitStatus.Fallen || m.Status == UnitStatus.Downed || m.Status == UnitStatus.Stable;
             m.Poison = 0;
+            m.Weakened = 0;
+            m.ResolveCharge = false;
+            m.BreatheUses = 0;
             m.Guarding = false;
             m.Bout = BoutKind.None;
             m.BoutTurns = 0;

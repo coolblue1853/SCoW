@@ -11,7 +11,9 @@ namespace SCoW.Core.Rules
     /// 전투 행동. 아군은 앞 7개, 적은 Melee/SanAttack/PoisonAttack.
     /// Throw·Special·Reload·Item 은 자리만 확정한 것으로 PT-5 에서 구현(지금 Resolve 는 Invalid).
     /// </summary>
-    public enum ActionKind { Melee, Ranged, Guard, FirstAid, Calm, Swap, Run, SanAttack, PoisonAttack, Throw, Special, Reload, Item }
+    public enum ActionKind { Melee, Ranged, Guard, FirstAid, Calm, Swap, Run, SanAttack, PoisonAttack, Throw, Special, Reload, Item,
+        /// <summary>호흡 정리(GP-6, 버티기 하위): 자기 SAN 소량 회복, 판정 없음, 전투당 2회.</summary>
+        Breathe }
 
     public enum BattleOutcome { None, Win, Loss, Fled }
 
@@ -36,7 +38,17 @@ namespace SCoW.Core.Rules
         /// <summary>Lost 직후 출혈 피해(차례 시작, 대상 = 출혈자, Value = 피해).</summary>
         Bleed,
         /// <summary>조준 성공으로 적 부위 효과가 걸렸다(LIMB-1 L8, Value = (int)EnemyPart, 대상 = 적). Hit 바로 뒤에 한 건.</summary>
-        EnemyPart
+        EnemyPart,
+        /// <summary>SAN 구간이 바뀌었다(GP-6, 대상 = 그 사람, Value = 새 StressTier).</summary>
+        Stress,
+        /// <summary>공황 판정에 성공해 결의를 얻었다(다음 행동 보너스 다이스 +1).</summary>
+        Resolve,
+        /// <summary>호흡 정리로 SAN 회복(Value = 회복량).</summary>
+        Breathe,
+        /// <summary>약화가 걸렸다(Value = 지속 턴).</summary>
+        Weakened,
+        /// <summary>상태이상이 풀렸다(Value = StatusKind).</summary>
+        StatusEnd
     }
 
     /// <summary>BattleEvent 의 부가 설명(문자열 대신).</summary>

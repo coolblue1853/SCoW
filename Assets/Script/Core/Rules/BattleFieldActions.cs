@@ -59,12 +59,107 @@ namespace SCoW.Core.Rules
                     return false;
                 }
             }
+            if (StressEnabled && m.Bout == BoutKind.None)
+            {
+                RollStress(m, rng, events);
+            }
             if (m.Bout != BoutKind.None)
             {
                 RunBout(m, rng, events);
+                EndOfTurn(m, false, events);
                 return false;
             }
             return true;
+        }
+
+        public StressTier TierOf(PartyMember m)
+        {
+            return StressRules.TierOf(m.San, m.MaxSan);
+        }
+
+        /// <summary>
+        /// 차례 시작 공황 판정(GP-6). 파비안은 LeaderStressPanic 일 때만. 공황이면 1d4 발작을 1턴 걸고(같은 차례에 RunBout 이 이어진다),
+        /// 결의면 다음 행동 보너스 다이스 +1. 이미 발작 중이면 건너뛴다(BeginTurn 이 걸러 준다).
+        /// </summary>
+        private void RollStress(PartyMember m, IRng rng, List<BattleEvent> events)
+        {
+            if (m.IsLeader && !LeaderStressPanic)
+            {
+                return;
+            }
+            PanicOutcome o = StressRules.RollPanic(rng, m.San, TierOf(m));
+            if (o == PanicOutcome.Panic)
+            {
+                BoutKind kind = (BoutKind)rng.Next(1, 5);
+                m.Bout = kind;
+                m.BoutTurns = StressRules.PanicBoutTurns;
+                events.Add(Make(BattleEventKind.BoutStart, m.Id, m, m.BoutTurns, BoutDetail(kind)));
+            }
+            else if (o == PanicOutcome.Resolve)
+            {
+                m.ResolveCharge = true;
+                events.Add(Make(BattleEventKind.Resolve, m.Id, m));
+            }
+        }
+
+        /// <summary>자기 행동(또는 발작)을 마칠 때: 결의 소진, 버티기면 약화 해소, 아니면 약화 한 턴 소진. 난수 없음.</summary>
+        private void EndOfTurn(PartyMember m, bool guarded, List<BattleEvent> events)
+        {
+            if (!StressEnabled)
+            {
+                return;
+            }
+            m.ResolveCharge = false;
+            bool ended = false;
+            if (guarded && m.Weakened > 0)
+            {
+                m.Weakened = 0;
+                ended = true;
+            }
+            else
+            {
+                ended = StatusRules.TickWeakened(m);
+            }
+            if (ended)
+            {
+                events.Add(Make(BattleEventKind.StatusEnd, m.Id, m, (int)StatusKind.Weakened));
+            }
+        }
+
+        private void NoteTier(PartyMember m, StressTier before, List<BattleEvent> events)
+        {
+            StressTier now = TierOf(m);
+            if (StressEnabled && now != before)
+            {
+                events.Add(Make(BattleEventKind.Stress, m.Id, m, (int)now));
+            }
+        }
+
+        /// <summary>시선 공격의 대상 가중치에 스트레스 구간 가산(불안 이하 +1). 꺼짐이거나 시선이 아니면 원본 배열 그대로(난수 불변).</summary>
+        private int[] StressWeights(int[] baseWeights, EnemyIntent intent)
+        {
+            if (!StressEnabled || intent != EnemyIntent.SanAttack)
+            {
+                return baseWeights;
+            }
+            int[] w = new int[Ranks];
+            for (int i = 0; i < Ranks; i++)
+            {
+                PartyMember m = Allies[i].Unit as PartyMember;
+                w[i] = (i < baseWeights.Length ? baseWeights[i] : 0) + (m == null ? 0 : StressRules.GazeWeightBonusOf(TierOf(m)));
+            }
+            return w;
+        }
+
+        /// <summary>보너스 다이스 순합 보정(약화 -1, 결의 +1). 꺼짐이면 0.</summary>
+        private int StressNet(PartyMember m)
+        {
+            return StressEnabled ? StatusRules.NetBonus(m) : 0;
+        }
+
+        private SuccessLevel StressCap(PartyMember m, SuccessLevel level)
+        {
+            return StressEnabled ? StressRules.CapLevel(TierOf(m), level) : level;
         }
 
         /// <summary>독 틱. 이 틱으로 쓰러지면 false.</summary>
@@ -172,7 +267,7 @@ namespace SCoW.Core.Rules
             {
                 return planned;
             }
-            int rank = PartyBattleRules.PickWeighted(enemy.State.Def.TargetWeightsFor(IntentOfKind(planned.Kind)), OccupiedAllies(), rng);
+            int rank = PartyBattleRules.PickWeighted(StressWeights(enemy.State.Def.TargetWeightsFor(IntentOfKind(planned.Kind)), IntentOfKind(planned.Kind)), OccupiedAllies(), rng);
             return new BattleCommand(enemy, planned.Kind, rank);
         }
 
@@ -180,7 +275,7 @@ namespace SCoW.Core.Rules
         private BattleCommand DecideFresh(EnemyUnit enemy, IRng rng)
         {
             EnemyIntent intent = BattleEngine.ChooseIntent(enemy.State.Def, rng);
-            int rank = PartyBattleRules.PickWeighted(enemy.State.Def.TargetWeightsFor(intent), OccupiedAllies(), rng);
+            int rank = PartyBattleRules.PickWeighted(StressWeights(enemy.State.Def.TargetWeightsFor(intent), intent), OccupiedAllies(), rng);
             ActionKind kind = intent == EnemyIntent.SanAttack ? ActionKind.SanAttack
                 : (intent == EnemyIntent.PoisonAttack ? ActionKind.PoisonAttack : ActionKind.Melee);
             return new BattleCommand(enemy, kind, rank);
@@ -254,7 +349,22 @@ namespace SCoW.Core.Rules
                 case ActionKind.Run:
                     Run(a, cmd.PreRolled, rng, ev);
                     break;
+                case ActionKind.Breathe:
+                    Breathe(a, ev);
+                    break;
             }
+            EndOfTurn(a, cmd.Kind == ActionKind.Guard, ev);
+        }
+
+        /// <summary>호흡 정리(버티기 하위): 판정 없이 자기 SAN +5(최대까지), 전투당 2회.</summary>
+        private void Breathe(PartyMember a, List<BattleEvent> ev)
+        {
+            StressTier before = TierOf(a);
+            a.BreatheUses++;
+            int gain = Math.Min(StressRules.BreatheSanGain, a.MaxSan - a.San);
+            a.San += gain;
+            ev.Add(Make(BattleEventKind.Breathe, a.Id, a, gain));
+            NoteTier(a, before, ev);
         }
 
         private void ResolveEnemy(EnemyUnit e, BattleCommand cmd, IRng rng, List<BattleEvent> ev)
@@ -317,9 +427,9 @@ namespace SCoW.Core.Rules
             if (t.Status == UnitStatus.Ready || t.Status == UnitStatus.Broken)
             {
                 bool counter = choice == DefenseChoice.Counter;
-                int net = NeighborPenalty(t) + (!counter && t.Guarding ? 1 : 0);
+                int net = NeighborPenalty(t) + (!counter && t.Guarding ? 1 : 0) + StressNet(t);
                 string key = counter ? PartyBattleRules.AttackSkillKey(t, false) : CounterKeys.evasionPoint;
-                SuccessLevel p = pre ?? SkillCheck.Roll(rng, SkillCheck.ClampTarget(t.GetSkill(key)), PartyBattleRules.ConditionFromNet(net)).Level;
+                SuccessLevel p = StressCap(t, pre ?? SkillCheck.Roll(rng, SkillCheck.ClampTarget(t.GetSkill(key)), PartyBattleRules.ConditionFromNet(net)).Level);
                 SuccessLevel q = PartyBattleRules.RollPlain(rng, EnemyPartRules.AttackSkill(e.State, e.State.MartialArts));
                 pl = (int)p;
                 el = (int)q;
@@ -414,9 +524,9 @@ namespace SCoW.Core.Rules
         private void AllyAttack(PartyMember a, int rank, bool ranged, SuccessLevel? pre, EnemyPart? aim, IRng rng, List<BattleEvent> ev)
         {
             EnemyUnit t = (EnemyUnit)Enemies[rank].Unit;
-            int net = NeighborPenalty(a) - (ranged && a.Rank == 0 ? 1 : 0);
+            int net = NeighborPenalty(a) - (ranged && a.Rank == 0 ? 1 : 0) + StressNet(a);
             int skill = a.GetSkill(PartyBattleRules.AttackSkillKey(a, ranged));
-            SuccessLevel pl = Level(pre, rng, aim.HasValue ? EnemyPartRules.AimTarget(skill) : skill, net);
+            SuccessLevel pl = StressCap(a, Level(pre, rng, aim.HasValue ? EnemyPartRules.AimTarget(skill) : skill, net));
             SuccessLevel el = PartyBattleRules.RollPlain(rng, ranged ? t.State.Evasion : t.State.MartialArts);
             if (!BattleEngine.ResolveContest(ContestKind.MartialArts, pl, el))
             {
@@ -475,6 +585,10 @@ namespace SCoW.Core.Rules
                 return;
             }
             LoseSan(t, SanCheck.RollLoss(rng), rng, ev, true, e.Id);
+            if (StressEnabled && t.Status == UnitStatus.Ready && StatusRules.ApplyWeakened(t))
+            {
+                ev.Add(Make(BattleEventKind.Weakened, e.Id, t, t.Weakened));
+            }
         }
 
         private void FirstAid(PartyMember a, PartyMember t, SuccessLevel? pre, IRng rng, List<BattleEvent> ev)
@@ -508,10 +622,12 @@ namespace SCoW.Core.Rules
                 ev.Add(Make(BattleEventKind.Miss, a.Id, t, 0, BattleDetail.Calm, (int)lv));
                 return;
             }
+            StressTier before = TierOf(t);
             t.Bout = BoutKind.None;
             t.BoutTurns = 0;
             t.San = Math.Min(t.MaxSan, t.San + PartyBattleRules.CalmSanGain);
             ev.Add(Make(BattleEventKind.Calm, a.Id, t, PartyBattleRules.CalmSanGain, BattleDetail.None, (int)lv));
+            NoteTier(t, before, ev);
         }
 
         /// <summary>
@@ -604,8 +720,10 @@ namespace SCoW.Core.Rules
         /// </summary>
         private void LoseSan(PartyMember m, int loss, IRng rng, List<BattleEvent> ev, bool allowBout, string sourceId)
         {
+            StressTier tierBefore = TierOf(m);
             m.San = Math.Max(0, m.San - loss);
             ev.Add(Make(BattleEventKind.SanLoss, sourceId, m, loss));
+            NoteTier(m, tierBefore, ev);
             if (m.Status != UnitStatus.Ready)
             {
                 return;

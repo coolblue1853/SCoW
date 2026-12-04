@@ -37,7 +37,7 @@ namespace SCoW.Core.Rules
                 return new AttackPreview(false, 0, Condition.Nomal, 0, 0, 0);
             }
             EnemyUnit t = (EnemyUnit)Enemies[targetRank].Unit;
-            int net = NeighborPenalty(actor) - (ranged && actor.Rank == 0 ? 1 : 0);
+            int net = NeighborPenalty(actor) - (ranged && actor.Rank == 0 ? 1 : 0) + StressNet(actor);
             Condition cond = PartyBattleRules.ConditionFromNet(net);
             int skill = SkillCheck.ClampTarget(actor.GetSkill(PartyBattleRules.AttackSkillKey(actor, ranged)));
             DiceExpr dmg = PartyBattleRules.AttackDamage(actor, ranged);
