@@ -287,6 +287,8 @@ namespace SCoW.Core.Rules {
 
 ## 7. UI·입력 (마우스·키보드·패드 3경로)
 
+- **전투 표시 결정(12-04):** 파티 전투의 싸우는 화면은 패널형 `PartyBattleView` 가 아니라 원래 전투 화면(림버스식 월드 무대)을 기반으로 하고, 메뉴·의도·순서 바·칩·d100 은 그 위 오버레이로 얹는다. 설계·단계는 `DiceUX.md` 3A·6-1. Core `BattleField` 불변.
+
 모든 입력은 `GameInput`(Core 가 입력을 모름, `Architecture.md` 2-7절)을 거치며 **`UnityEngine.Input` 직접 호출 금지**(`.claude/rules/csharp.md`). 새 액션은 `Assets/Resources/Input/*.inputactions` 의 `Battle` 맵에 추가.
 
 | 동작 | 마우스 | 키보드 | 패드 |

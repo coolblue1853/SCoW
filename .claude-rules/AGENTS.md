@@ -62,6 +62,7 @@
 
 | 파일 | 설명 |
 |------|------|
+| `Docs/UserDirectives.md` *(저장소 루트)* | **사용자 방향 지시 날짜별 기록(작업 전 확인)**: 전투 화면 림버스식·머리 위 d100·사용량 상한 등 |
 | `Docs/Handoff/queue.md` *(저장소 루트)* | 작업 큐 원본 |
 | `Docs/Handoff/state.md` *(저장소 루트)* | 현재 상태 |
 | `Docs/OpenQuestions.md` *(저장소 루트)* | 사용자 확인이 필요한 기획 질문과 임시 가정 |

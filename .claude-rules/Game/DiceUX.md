@@ -239,6 +239,133 @@ public sealed class DiceTiming { float Appear, Roll, Settle, Hold; static DiceTi
 - `GameplayGap.md` 3-9: 솔로를 1인 파티 View 로 통합하는 것은 GP-5 이후 별도. DX 에서는 **`BattleRollet` 의 큰 패널을 `DiceOverhead` 로 먼저 교체**한다(DX-5). 적 d100 과 플레이어 d100 이 각각 머리 위에 뜬다. 문자열 비교 `ToLegacyString`(`BattleRollet.cs:295`)은 `SuccessLevel` 직접 비교로 바꾼다(`UxImprove` 4-6 함정).
 - `FastRoll` 미연동(1-2)을 연동한다.
 
+## 3A. 전투 무대 통합 (12-04 사용자 결정, 3-3·3-4·DX-U3·DX-6 을 이 절이 덮어쓴다)
+
+사용자 지시(12-04): "선택창은 상관없는데, 싸우는 뷰는 그런 역동적인 화면, 즉 림버스 컴퍼니의 전투 화면 정도로 뷰를 하고, 나머지 UI 를 입힌다." 앞선 지시: 전투 뷰는 사용자가 라이브러리 오브 루이나·림버스 뷰로 이미 만들어 뒀다(= 원래 전투 화면). 0b89560 에서 솔로를 원래 화면으로 되돌렸다.
+
+### 3A-1. 원칙
+
+1. **싸우는 무대 = 원래 전투 화면.** 솔로·파티 모든 전투가 같은 월드 무대(캐릭터 스프라이트가 직접 맞붙고 카메라가 줌·회전하는 화면)를 기반으로 쓴다.
+2. 그 위에 **오버레이로만** 얹는다: 행동 4묶음 메뉴, 대상 선택, 적 의도, 순서 바, 상태이상·SAN 칩, 툴팁, 머리 위 d100. 무대는 선택 UI 를 모른다.
+3. Core `BattleField`(규칙)는 그대로. 이벤트 -> 연출 변환만 새로 둔다. `PartyBattleView` 패널(단색 사각형 칸)은 단계적으로 걷어 낸다.
+4. 솔로 전투는 지금 그대로(원래 화면). 솔로에 `DiceOverhead` 를 얹는 DX-5 만 남는다.
+5. 3-3 의 "d100 띠(칸 위 y 130~190)" 는 패널 기준이라 폐기. 앵커는 무대 액터 머리 위(`DiceAnchor.World`)로 바뀐다.
+6. DX-U3 "클로즈업 줌 안 함" 은 폐기. 원래 화면이 이미 줌 11~14.5·회전을 쓴다(`BattleCameraMove`). 320x180 격자 제약은 이 무대에 적용하지 않는다(스샷 `Docs/Review/FullPlaytest_1201/solo_target_pad.png` 는 비격자 해상도).
+
+### 3A-2. 원래 화면 실측 (grep·스샷 12-04)
+
+| 항목 | 실측 |
+|---|---|
+| 구성 | 월드 스프라이트 무대. 왼쪽 약 1/4 지점에 파비안(`BattleManager.player`, `playerRender`), 오른쪽에 적(`deepOneHybrid1Ob`~ 5슬롯, 슬롯마다 개별 `GameObject`·SC 스프라이트 컴포넌트). 하단에 액자 UI(스킬 설명·HP·SAN), 좌측 세로 턴 게이지(머리 초상화), 우하단 Note/Map/status/Menu 버튼 |
+| 카메라 | `BattleCameraMove`(싱글턴). 기본 직교 크기 14.5216, 원점 (-774.6, 120.1). `ResetCam` 14.52/원점/회전 0, `ZoomPlayer` 11, `ZoomUp/Midle/Down` 13(+Y 122/120.1/119, 대상 적 슬롯 포인터에 따라 `Update` 가 선택). 회전은 `cam.DORotate(±RotateDeg)`. 하수도는 전부 무시(`nowPlace == "InSewer"`) |
+| 대결 연출 | `BattleManager.PlayEvade/PlayCounter/PlayMartialAttack/PlayMelee/PlayShoot/PlayDeftness`(`BattleFxProfile.md` F1~F8, 슬롯 x 성공/실패 동치 입증). 패턴: 적이 파비안 앞(+2.5, -0.2)으로 접근 0.5초 -> 카메라 회전·줌 -> 피격은 파비안 -3~-4 밀려남, 회피는 x-4 이동 -> `TurnEnd`/`CamRotate(0)` 복귀. 값은 `EnemyFxProfile`(RotateDeg·Zoom·EvadeYFromEnemy 등) |
+| 결합 | 전부 `BattleManager` 1000줄 이상 + 슬롯 5개·`player` 하나 고정. 아군 여러 명·임의 대상 개념이 없다 |
+| 파티 View | `PartyBattleView`(uGUI 캔버스 칸) + `BattleEventPlayer`(칸 `PartyBattlePanel` RectTransform 을 DOTween 으로 `Lunge`·`Shake`). 무대 없음. 알버트·메이브 초상화 칸은 파란 사각형 임시(그래픽 없음, `gp5_2560_round.png`) |
+
+### 3A-3. 림버스식 연출 문법 (CoC 로 바꾼 것)
+
+`LimbusReference.md` 문법: 키 포즈를 길게 잡고 포즈 사이 흐림 1프레임, 타격 쐐기·별 이펙트, 큰 숫자, 대결 때 카메라가 두 사람에게 붙음. 합(동전 던지기·속도 주사위)은 쓰지 않는다.
+
+| 림버스 | SCoW(CoC) |
+|---|---|
+| 합 클로즈업(양쪽 마주 보고 코인) | 대립 판정 클로즈업: 공격자·방어자가 중앙 충돌점으로 이동, 카메라가 둘의 중점으로 줌 |
+| 코인 굴려 합 승패 | 머리 위 d100 두 개 -> 성공 단계 비교(`ResolveContest`) -> 승자 쪽 모션 |
+| 승자 베기·패자 피격 | 공격 승: 타격 키 포즈 + 피해. 회피 승: 회피 포즈(x-4). 반격 승(`버티기`): 방어자가 반격 모션 |
+| 큰 숫자·화면 흔들림·히트스톱 | 피해 숫자 등급(DX-U1), 피격 카메라 흔들림 2px 0.1초, 히트스톱 0.06초(`ReduceFlash` 시 생략) |
+| 포커스 연출(비참가자 어두움) | 대결 중 비참가자 틴트 0.5(알파 아님), 끝나면 복귀 |
+
+### 3A-4. 파티 3칸 대열 배치와 카메라
+
+| 항목 | 설계 |
+|---|---|
+| 아군 | 왼쪽 반. 앞 칸(Rank 0)이 화면 중앙에 가깝고, 중·뒤는 왼쪽으로 일정 간격. 앞 알버트·중 파비안·뒤 메이브(`Party.md` 4-2 기본 배치). 뒤 칸은 y 를 살짝 올리고 스프라이트 정렬 순서를 낮춰 깊이감(원근 크기 변화 없음) |
+| 적 | 오른쪽 반, 같은 규칙으로 좌우 반전(앞 적이 중앙 쪽) |
+| 간격 | 값은 DX-S0 에서 실측한다. 기준: 기본 직교 14.5216 에서 6명이 모두 보여야 한다(가로 약 51.6 월드 단위 = 14.5216 x 2 x 16/9). 솔로(1v1~1v2)는 지금 위치 그대로 |
+| 액터 | 파비안은 기존 `player` 오브젝트 재사용. 알버트·메이브는 `StageActor`(스프라이트 + 상태 키 포즈 + 발 아래 막대 앵커)를 새로 만든다. 스프라이트가 없으므로 임시로 파비안 스프라이트 색 틴트 실루엣(그래픽 필요 -> `Docs/GraphicsNeeds.md`, 자동 생성 금지) |
+| 적 액터 | 기존 슬롯 오브젝트(`deepOneHybrid*Ob`)를 `StageActor` 로 감싼다. 적 4번째 이상은 적 칸이 3 이므로 필요 없음 |
+| 기본 카메라 | 6명 전체 프레임(`ResetCam` 값, 칸 수에 맞춰 직교 크기만 `BattleStageLayout` 이 계산) |
+| 대상 선택 | 포인터가 가리키는 적 액터 쪽으로 카메라 약한 이동(기존 `SelectEnemy` 의 `ZoomUp/Midle/Down` 를 3칸 일반화 `ZoomTo(actor)`) + 외곽선. 3경로 같은 대상 이동 |
+| 대결 | 3A-5 의 박자. 카메라 중점 = 두 액터 중점, 줌 11~13, 회전 = 프로필 `RotateDeg` 부호만 방향에 맞춤 |
+| 복귀 | 대결 끝 0.3초 안에 `ResetCam` + 액터 제자리 |
+
+### 3A-5. 한 행동 박자 (3-2 시간 목표 유지, 기본 1.5초·빠른 0.5초)
+
+1. 차례 시작(0.2초): 행위자 하이라이트, 카메라 행위자·대상 중점으로 이동, 순서 바 NOW 이동.
+2. 접근(0.25초): 근접이면 공격자가 방어자 앞 충돌점으로 이동(원래 `PlayMelee` 접근 거리 2.5). 사격이면 이동 없이 총구 연출.
+3. d100(0.7초): 두 머리 위 d100 동시 굴림 -> 공격자 -> 방어자 순 정지 -> 단계 칩 두 개, 승자 테두리(3-1).
+4. 결과(0.3초): 공격 승 = 타격 포즈·히트스톱·피해 숫자. 방어 승 = 회피 포즈. 반격 승 = 반격 포즈 후 공격자 피해.
+5. 복귀(0.3초): 둘 다 제자리, 카메라 리셋, HP·SAN 막대 갱신, 쓰러지면 Down 포즈.
+
+대사 길이는 3-2 규칙(동료·적 10% 단축, `FastRoll` 2.5배속)을 그대로 따른다.
+
+### 3A-6. 어댑터 구조 (Core 불변)
+
+- `BattleField`·`BattleEngine`·`BattleCueBuilder` 는 그대로(큐 목록은 이미 View 와 분리). `BattleEvent` 에 굴림 값 필드만 추가(3-2 마지막 항목, 기존 필드 불변).
+- `BattleEventPlayer` 가 지금 `PartyBattleView` 에 직접 붙어 있다. 사용하는 표면만 뽑아 `IBattleStage`(`ActorOf(id)`, `SetActiveUnit`, `SpawnPopup`, `SetBars`, `SetDown`, `SetStatus`, `Remove`, `MoveRank`, `AppendLog`, `RefreshAll`)로 만든다. 구현 둘: `PanelStage`(기존 View, 폐지 예정), `WorldStage`(새 무대, 3A-4).
+- 큐 -> 무대 대응: Banner = 카메라 이동+하이라이트, Lunge = 접근(근접)·총구(사격), Hit = 피격 포즈·번쩍·흔들림, Popup = 피해 숫자(DX-U1), Bars = 발 아래 막대 갱신, Down = 눕기, Move/Remove = 액터 슬라이드·페이드, Status = 칩, Text = 로그. 신규 `Dice`(3-2)와 `Clash`(공격자·방어자·결과 종류)를 추가.
+- 대결 연출 본체 `BattleDuelFx`(View): `BattleFxProfile` 표(`EnemyFxProfile`)의 값(RotateDeg·Zoom·접근 거리·밀림)을 읽고, 대상이 `player` 고정이 아니라 `StageActor` 두 개를 받는다. **`BattleManager.Play*` 는 이번 계획에서 건드리지 않는다**(솔로 동치 입증 F1~F8 보존). 두 구현이 값 표를 공유하므로 중복은 표 수준이다. 후속(DX-S6)에서 솔로 `Play*` 가 `BattleDuelFx` 를 부르게 합친다.
+- 카메라: `BattleCameraMove` 의 `Zoom*/ResetCam` 은 슬롯 이름 분기. `ZoomTo(Vector3 focus, float size)` 일반 메서드를 추가하고 기존 메서드는 위임만 한다(동작 값 불변).
+- 오버레이 앵커: 월드 -> 화면 변환(`DiceAnchor`). 의도 칩·상태 칩·HP 막대는 액터 위(머리)·아래(발) 앵커. 메뉴·순서 바·툴팁·힌트 바는 화면 고정 캔버스.
+
+### 3A-7. 걷어 내는 순서 (PartyBattleView)
+
+패널형 칸(`PartyBattlePanel` 단색 사각형·초상화)은 마지막에 지운다. 순서: ① 무대 병행(설정 `battle.stageView` 로 전환, 패널 유지) ② 오버레이(메뉴·바·툴팁)를 무대 기준으로 이식 ③ 이벤트를 `WorldStage` 로 ④ 패널 기본 끔 ⑤ 안정 후 `PartyBattlePanel`·`PanelStage` 삭제. 메뉴·툴팁·순서 바·`PartyBattleView.Input` 은 재사용(삭제 아님).
+
+### 3A-7b. 림버스 강화 (사용자 추가 지시 12-04)
+
+지시: "내가 만들어 둔 방식 이상으로 림버스식 화면. 선택은 턴제(다키스트 던전식), 보이는 화면은 림버스식." 레퍼런스 영상 없음 -> `LimbusReference.md` 문법만 근거. 선택 단계(행동 4묶음·대상 선택·의도 공개)는 다키스트식 턴제 그대로, **연출 단계**만 키운다. 기존 `PlayMelee` 등 값은 바닥(최소선)이고 아래를 그 위에 얹는다(솔로·파티 공통, 솔로에는 `BattleDuelFx` 합류 DX-S6 이후).
+
+| 문법 요소 | 림버스 출처(LimbusReference) | SCoW 적용 | 수치(임시, S5 에서 눈으로 조정) |
+|---|---|---|---|
+| 키 포즈 정지 | "키 포즈 몇 장을 길게 잡고, 포즈 사이 흐림 1프레임" | 공격 3포즈(준비 -> 타격 -> 여운). 타격 포즈는 길게 잡고 사이에 모션 블러 1프레임(스프라이트 잔상 1장 알파 0.5) | 준비 0.12, 타격 0.18, 여운 0.15초 |
+| 베기 궤적 | 기울어진 타원 고리 + 바늘 꼬리, 2~3프레임 | 기존 `Px_WSmear` 계열(칼 스미어 v7, 보유 에셋) 재사용. 새 그래픽 만들지 않음 | 3프레임 36fps |
+| 타격 이펙트 | 방향성 쐐기·불규칙 바늘 별·금 간 선 | 기존 `Px_WHit7` 재사용. 단계별 크기(보통 1.0, 어려움 1.2, 극단 1.5), 대성공에 잔금 연출은 후순위 | 4프레임 30fps |
+| 대결 클로즈업 | 카메라가 두 사람에게 붙음 | 충돌점 중점으로 팬+줌(3A-4). 줌은 기존 값 11~13 보다 약간 더(대결 한정 10.5) 하고 0.25초 만에 도달, 끝나면 0.3초 복귀 | 팬 0.25초 |
+| 속도선·집중선 | 돌진·타격 순간 방사형 줄 | 접근 구간 가로 속도선 파티클(공격자 뒤), 타격 순간 중심 방사선 1프레임. 임시 코드 그리기(선 스프라이트), 그래픽은 `GraphicsNeeds` | 접근 0.25초, 방사 0.06초 |
+| 히트스톱 | 타격 순간 짧은 정지 | 타격 시점 `timeScale` 0.05 로 0.06초(대성공 0.1초), `ReduceFlash` 면 생략 | 0.06초 |
+| 큰 숫자 | 피해 숫자 대형·단계색 | 피해 숫자 등급(DX-U1) 확대: 보통 36/어려움 44/극단 52/대성공 64, 타격 지점에서 위로 튀며 0.15초 확대 후 정착 | 위 크기 |
+| 카메라 흔들림 | 타격·큰 피해 시 | 피격 2px 0.1초(기존 DX-U3), 대성공 4px 0.2초 + 줌 인 1.03배, `ReduceFlash` 끔 | |
+| 대사·이름 컷인 | 필살 시 초상화 컷인 | 대성공·극단 성공 공격에만 행위자 초상화 컷인(화면 가장자리 대각선 슬라이드 0.3초). 초상화는 기존 사용. 후순위(S5 선택) | 0.3초 |
+| 배경 어두움 | 대결 시 주변 눌림 | 비참가자 틴트 0.5 + 배경 비네트 한 단계 | 0.15초 |
+| 소리 | 층 쌓인 타격음 | 기존 사운드 키 재사용, 단계별 3종은 DX-U10 | |
+
+- 길이 예산: 위 요소를 더해도 한 행동 기본 1.5초(3-2)를 넘기지 않는다. 늘어나는 구간(키 포즈·클로즈업)은 d100 정지 구간과 겹쳐 쓴다. `FastRoll`·`ReduceFlash` 는 정지·번쩍·흔들림·줌·속도선을 순서대로 끈다.
+- 선택 단계 보존: 행동 선택·대상 선택 중에는 카메라가 대상 쪽 약한 팬만(3A-4), 클로즈업·히트스톱은 **결과 재생 때만**. 선택 UI 는 오버레이라 클로즈업 중 잠깐 숨긴다(0.3초 페이드).
+- 한계: 림버스 연출의 정확한 타이밍·카메라 곡선은 기억·정지 캡처 근거라 정확도가 낮다. S5 에서 사용자 눈으로 조정한다(Q-DX-10).
+
+### 3A-7c. 가져올 것·바꿀 것·뺄 것·우리만 더할 것 (사용자 추가 12-04: "너무 똑같이는 하지 말고 발전시키거나 더하거나 뺄 연출")
+
+참고 느낌 영상(재생하지 않음, URL 만 기록): `https://www.youtube.com/shorts/uO98fPEsjy8`. 따라서 아래는 영상 내용이 아니라 `LimbusReference.md` 문법 기준이다. 림버스 고유 표현(캐릭터·스킬 이름, UI 모양, 아트, 코인 아이콘)은 베끼지 않는다. 가져오는 것은 "연출 문법"(카메라·타이밍·정지) 뿐이다.
+
+| 구분 | 연출 | 내용 |
+|---|---|---|
+| 가져올 것 | 키 포즈 정지+흐림 1프레임 | 3A-7b 와 같음(문법만) |
+| 가져올 것 | 대결 때 카메라가 두 사람에게 붙음 | 충돌점 중점 팬·줌 |
+| 가져올 것 | 히트스톱·큰 피해 숫자·화면 흔들림 | 단계별 크기·길이로 조정 |
+| 가져올 것 | 비참가자 눌림 | 틴트 0.5 |
+| 바꿀 것 | 합(코인 던지기·속도 주사위) | CoC 공격 대 회피·반격 d100 비교. 코인 대신 머리 위 d100 |
+| 바꿀 것 | 방사형 속도선·화려한 컬러 이펙트 | 1921년 도트 톤: 선은 거친 잉크 획 느낌 2색(팔레트는 `ArtStyle.md`), 고채도 번쩍임 금지 |
+| 바꿀 것 | 필살 초상화 컷인 | 초상화 컷인 대신 **신문 사진·판화풍 한 컷**(흑백 2~3색 정지 프레임 0.25초). 후순위 |
+| 바꿀 것 | 연속 합 여러 번 | 한 대결 = 한 번 비교. 길어지지 않게 한 행동 1.5초 유지 |
+| 뺄 것 | 림버스식 UI 틀(코인 아이콘, 속도 슬롯, 스킬 카드 모양) | 쓰지 않는다. 선택 UI 는 다키스트식 4묶음 메뉴 그대로 |
+| 뺄 것 | 과한 카메라 회전·긴 컷신 | 회전은 기존 `RotateDeg` 수준(작게)만, 컷은 0.3초 이내. 반복 관람 피로 방지 |
+| 뺄 것 | 대사 컷 연출 | 전투 중 대사 말풍선 없음(대사 연출은 이 문서 범위 아님) |
+| 우리만 더할 것 | SAN 연동 시야 | 파티 평균 SAN 이 낮을수록(예 40% 이하) 무대 가장자리 어둠이 넓어지고 적 실루엣이 가끔 한 프레임 흔들림. `ReduceFlash` 면 어둠 변화만 |
+| 우리만 더할 것 | SAN 손실 순간 | SAN 판정 실패 시 화면이 한 프레임 색 반전·잡음 줄 + 심장 소리, 대상 머리 위 보라 d100(2-1) |
+| 우리만 더할 것 | 광기 발작 포즈 | 도주·얼어붙음·난동·낙담(`Party.md` 4-6)별 키 포즈 한 장씩(후순위, 그래픽 필요) |
+| 우리만 더할 것 | 쓰러짐 연출 | 눕기+주변 아군 한 프레임 시선 돌림(SAN -5 목격 규칙 표시). 응급처치 성공 시 일으킴 포즈 |
+| 우리만 더할 것 | 대실패의 불길함 | 대실패는 소리가 한 박 끊기고(무음 0.2초) 화면이 어두워짐. 대성공은 번쩍임 대신 **조용한 정지**+글자 |
+| 우리만 더할 것 | 적 의도 예고 | 선택 단계에서 적 머리 위 의도 칩 + 무대에서 적이 **자세를 미리 잡음**(공격은 몸 낮춤, SAN 공격은 시선 돌출). 다키스트 턴제의 정보 공개를 무대로 보여줌 |
+| 우리만 더할 것 | 도트 1921 질감 | 대결 클로즈업 중 약한 필름 그레인·세피아 비네트(`ReduceFlash` 끔), 배경은 하수도 습기 입자 |
+
+- 위 "더할 것"은 전부 규칙 불변·View 전용이고 설정으로 끌 수 있다(`battle.limbusFx` 하위로 묶음, 광기·SAN 연출은 `ReduceFlash` 존중). 그래픽이 필요한 항목은 `Docs/GraphicsNeeds.md` 에 쌓고 자동 생성하지 않는다.
+- 우선순위: S5 에서 먼저 켜는 것은 가져올 것 4개+바꿀 것(합 -> d100, 도트 톤 선), 그 뒤 SAN 연동 시야·의도 예고 자세, 나머지(판화 컷, 발작 포즈)는 후순위.
+- 정확도: 영상을 보지 않았으므로 "느낌" 일치 여부는 사용자 확인이 필요하다(Q-DX-10).
+
+### 3A-8. 위험
+
+① `BattleManager`·`BattleRollet` 인코딩(8절 위험 ①). ② 미커밋 전투 파일(8절 위험 ③) 정리 후 시작. ③ 카메라 싱글턴이 `Update` 에서 `battleState` 로 줌을 자동 호출한다: 파티 전투 중에는 `BattleManager.battleState` 가 의미 없으므로 `BattleStage` 가 켜진 동안 `BattleCameraMove.Update` 를 끈다(플래그 하나). ④ 알버트·메이브 스프라이트·키 포즈 없음: 임시 틴트로 진행하고 그래픽 필요 목록에 올린다. ⑤ 파티 씬 로드 방식(`PartyBattleDirector.TryStart`)이 `BattleManager` 무대 오브젝트를 켜는지 DX-S0 에서 확인.
+
 ## 4. 기타 전투·판정 UI/UX 개선 목록 (P0~P2)
 
 관례 대비: 다키스트 던전(DD, 슬롯 위 정보·판정 문구), 루이나(Ruina, 책장 UI·합 결과), BG3(주사위 굴림 오버레이·로그 상시). 기억 기반이라 세부는 낮은 정확도.
@@ -273,11 +400,28 @@ public sealed class DiceTiming { float Appear, Roll, Settle, Hold; static DiceTi
 | DX-2 | `DiceOverhead`·`DiceAnchor` View(코드 그리기), 탐색 `Rollet` 연동. 표시 값은 기존 `ChangeRollet` 소비 그대로 | `UI/Dice/DiceOverhead.cs`·`DiceAnchor.cs`(신규), `Rollet/Rollet.cs`(`:93~110`, `:417~486` 표시 호출 분기, `DiceStyle` 로 옛 패널 병행) | 없음 | 대사 중 판정 스샷 전후, `FastRoll` 0.5초 측정, 시드 고정 판정 결과 동치 |
 | DX-3 | 성공 단계 연출·`ReduceFlash` 반영·소리 호출점 | `DiceOverhead.cs`, `Rollet.cs`(`GetStringResult` 이후) | 단계별 시간·색 테이블 | 6단계 스샷 모음, `ReduceFlash` ON 번쩍임 없음 |
 | DX-4 | `DiceChoiceChip`, 확률 하단 바 이동, `RollChoicePanel` Classic 전용으로 | `UI/Dice/DiceChoiceChip.cs`, `Rollet/RollChoicePanel.cs`(재사용 부분 추출만), `Rollet.cs`(`:513~572`, `:258~311`) | 선택 가능 여부는 기존 `LuckNeeded`·`SpendLuck`(변경 없음) | 운·밀기·받아들이기 3경로 스샷, 패드 입력 프로브 |
-| DX-5 | 솔로 전투 `BattleRollet` → `DiceOverhead`(플레이어·적 d100) | `Rollet/BattleRollet.cs`(`:247~296`), `Battle/BattleManager.cs`(필요한 호출만) | `ToLegacyString` 비교를 `SuccessLevel` 로 | 솔로 전투 1회 스샷, 결과 동치 |
-| DX-6 | 파티 전투: `BattleCueKind.Dice`, `BattleEvent` 에 굴림 필드 추가, 칸 위 d100 띠 | `Core/Rules/BattleField*.cs`(이벤트에 값 실어주기, 규칙 불변), `Core/Ui/BattleCue.cs`, `Battle/Party/BattleEventPlayer.cs:74`, `PartyBattleView.cs` | 큐 순서 테스트, 이벤트 값이 로그 문장과 일치, 기존 골든 `PartyBattlePT2.golden.txt` 유지 | 3v3 라운드 스샷(`gp5_2560_round` 대응), 한 행동 시간 측정 1.5초·0.5초 |
+| DX-5 | (3A 로 순서 재배열: 아래 6-1 표 참고) 솔로 전투 `BattleRollet` → `DiceOverhead`(플레이어·적 d100) | `Rollet/BattleRollet.cs`(`:247~296`), `Battle/BattleManager.cs`(필요한 호출만) | `ToLegacyString` 비교를 `SuccessLevel` 로 | 솔로 전투 1회 스샷, 결과 동치 |
+| DX-6 | (3A 로 재배열: d100 은 칸 위 띠가 아니라 무대 액터 머리 위) 파티 전투: `BattleCueKind.Dice`, `BattleEvent` 에 굴림 필드 추가 | `Core/Rules/BattleField*.cs`(이벤트에 값 실어주기, 규칙 불변), `Core/Ui/BattleCue.cs`, `Battle/Party/BattleEventPlayer.cs:74`, `PartyBattleView.cs` | 큐 순서 테스트, 이벤트 값이 로그 문장과 일치, 기존 골든 `PartyBattlePT2.golden.txt` 유지 | 3v3 라운드 스샷(`gp5_2560_round` 대응), 한 행동 시간 측정 1.5초·0.5초 |
 | DX-7 | 도움 주사위 날아가기·대성공 카메라·피해 숫자 등급(DX-U1)·로그(DX-U4)·메뉴 위치(DX-U6) | `AssistChipsView`, `PartyBattleView*`, `BattleEventPlayer` | - | 스샷 전후 |
 | DX-8 | (선택) 굴림 난수 정지 시점 1회 소비로 변경 | `Rollet.cs`, `BattleRollet.cs`, `Core` 골든 재생성 | 시드 동치 골든 재생성(`PT2` 처럼) | Q-DX-5 승인 후에만 |
 | DX-9 | 해상도 대응·툴팁(DX-U5, U7)·소리 3종(DX-U10) | 각 View, 사용자 검토 | - | 21:9·4:3 스샷 |
+
+### 6-1. 전투 무대 통합 단계 DX-S0~S6 와 합친 순서 (12-04, 이 순서가 실행 순서)
+
+실행 순서: DX-0 -> DX-1 -> **S0** -> S1 -> DX-2 -> DX-3 -> DX-4 -> S2 -> S3 -> S4 -> DX-5 -> DX-6 -> S5 -> S6 -> DX-7 -> DX-9 (DX-8 보류). 공통: 세이브는 설정 필드 추가만(`SettingsData` 키 불변, 새 키 `battle.stageView`·`battle.limbusFx` 둘 모두 기본값으로 구세이브 동작 유지), 입력은 마우스·키보드·패드 3경로 동일(기존 `GameInput` 액션 재사용, 레거시 `Input.*` 금지), 전후 스샷은 `Docs/Review/DXS<n>/` 에 저장하고 연출 단계는 연속 캡처 GIF.
+
+| 단계 | 내용 | 바꾸는 파일 | 검증(전후 스샷·GIF) | 되돌리기 |
+|---|---|---|---|---|
+| **S0 (첫 단계, 작음, 코드는 순수 C# + 에디터 프로브만)** | 레이아웃 순수 계산·실측. `BattleStageLayout.SlotWorldPos(side, rank, count)`·`CameraSize(count)`, 테스트. 프로브가 솔로 원래 화면의 `player`·적 슬롯·카메라 월드 좌표를 로그로 남기고 파티 전투를 켰을 때 `BattleManager` 무대 오브젝트가 켜지는지 확인(3A-8 ⑤). **게임 동작 변화 없음** | `Core/Ui/BattleStageLayout.cs`(신규), `Tests/EditMode/BattleStageLayoutTests.cs`, `Editor/` 프로브(신규 또는 `BattlePlaytestDriver` 추가만) | EditMode 통과, 솔로 원래 화면 스샷 1장(기준선 `DXS0/solo_base.png`) | 파일 삭제만 |
+| S1 | 정적 3v3 배치: `StageActor`·무대 병행. 설정 `battle.stageView`(기본 OFF) ON 이면 파티 전투가 원래 무대에서 시작하고 `PartyBattleView` 패널은 숨김(메뉴는 기존 목록 그대로 표시) | `Battle/BattleStage/StageActor.cs`·`BattleStage.cs`(신규), `PartyBattleDirector.cs`(분기 한 곳), `Core/Save/SettingsData.cs` | 3v3 스샷 1280x720·2560x1440(`gp5_2560_round` 대응), 6명 전부 화면 안 | 설정 OFF |
+| S2 | 오버레이 이식: 의도 칩·상태 칩·HP/SAN 막대·순서 바를 액터 앵커로. 메뉴·툴팁·힌트 바 유지 | `PartyBattleView*.cs`, `DiceAnchor` 재사용 | 메뉴·대상 선택 3경로 스샷(`gp5_1280_menu` 대응), 겹침 없음 | `stageView` OFF |
+| S3 | `IBattleStage` 추출 + `WorldStage` 이벤트 재생(Banner·Hit·Popup·Bars·Down·Move·Status, 연출은 기본 이동만) | `Battle/Party/BattleEventPlayer.cs`, `Battle/BattleStage/WorldStage.cs`, `BattleCameraMove.cs`(`ZoomTo` 추가, 기존 위임) | 시드 고정 한 라운드 GIF, 기존 골든 `PartyBattlePT2.golden.txt` 유지, 로그 문장 동치 | `PanelStage` 사용 |
+| S4 | 대결 연출 `BattleDuelFx`(충돌점·카메라 줌·회전·회피·반격, 프로필 표 재사용). 솔로 `Play*` 는 불변 | `Battle/BattleStage/BattleDuelFx.cs`, `Core/Ui/BattleCue.cs`(`Clash` 큐), `BattleEvent` 굴림 필드 | 행동별(근접·사격·회피·반격) 연속 캡처 GIF 8종, 시간 1.5초 측정 | `stageView` OFF |
+| DX-5 | 솔로 `BattleRollet` -> `DiceOverhead` | 위 DX-5 행 | 솔로 1회 스샷 | `DiceStyle=Classic` |
+| DX-6 | 파티 d100: `BattleCueKind.Dice`, 무대 액터 머리 위 | 위 DX-6 행(칸 위 띠 대신 액터 앵커) | 3v3 한 라운드 GIF, 행동당 시간 | 설정 |
+| S5 | 림버스 강화(3A-7b) 요소를 한 가지씩 켜서 눈 조정. 설정 `battle.limbusFx`(기본 ON, `ReduceFlash` 우선) | `BattleDuelFx.cs`, `DiceOverhead.cs`, 이펙트 기존 에셋 재사용 | 요소별 전후 GIF(키 포즈·속도선·히트스톱·컷인), 사용자 눈 검토(Q-DX-10) | `limbusFx` OFF |
+| S6 | 솔로도 `BattleDuelFx` 로 합류(`Play*` 가 부르게). 동치(F 단계 120프레임 트레이스) 재입증 후만 | `BattleManager.cs`, `BattleFxProfile.md` F 절 | 94조합 트레이스 동일 + 스샷 | 구 `Play*` 되돌림(커밋 단위) |
+| 마무리 | `PartyBattlePanel`·`PanelStage` 삭제, `stageView` 기본 ON | `Battle/Party/*` | 전체 전투 시나리오 회귀(프로브 7절) | 삭제 커밋 revert |
 
 - **세이브**: 새 설정 필드만 추가(`SettingsData`, ES3 키 불변). 판정 중 상태는 저장하지 않는다.
 - **I2**: 새 문구(`목표`, `보통/어려움/극단`, `운`, `밀어붙이기`, `받아들이기`, `반격`)는 새 키로 추가만. 기존 `Nomal` 등 옛 키는 이름 불변.
@@ -306,3 +450,8 @@ public sealed class DiceTiming { float Appear, Roll, Settle, Hold; static DiceTi
 | Q-DX-6 | 솔로 전투를 이번에 `DiceOverhead` 로 교체할지 vs 파티 View 통합까지 기다릴지 | 먼저 교체(DX-5), 통합은 GP-5 이후 그대로 |
 | Q-DX-7 | 확률 `n%` 를 굴림 중 숨길지 | 굴리기 시작 시 숨김(긴장감), 결과 후 재표시 안 함 |
 | Q-DX-8 | 적 굴림 숨기는 옵션(`ShowEnemyRoll`) | 기본 공개, 난이도 설정으로 끌 수 있게 |
+| Q-DX-9 | 파티 전투 HP·SAN 표시 위치(원래 화면 하단 액자는 파비안 1명 기준) | 액터 발 아래 얇은 막대 + 행동 중 인물만 하단 액자에 상세. 3인 상세 카드는 만들지 않음 |
+| Q-DX-10 | 림버스 강화 요소(3A-7b)의 강도·타이밍(레퍼런스 영상 없음) | 참고 느낌 영상 URL `https://www.youtube.com/shorts/uO98fPEsjy8`(재생하지 않음, 기록만). 영상을 직접 분석하지 않고 `LimbusReference.md` 문법 + 3A-7b·7c 임시 수치로 시작, S5 에서 사용자가 GIF 보고 조정 |
+| Q-DX-11 | 알버트·메이브 스프라이트 부재 | 파비안 스프라이트 틴트 실루엣 임시, `GraphicsNeeds.md` 에 필요 목록(생성 금지, 금요일 세션) |
+| Q-DX-12 | 솔로 `Play*` 를 `BattleDuelFx` 로 합칠지(S6) | 파티 쪽 안정 후 동치 입증 조건으로만 합침. 안 합쳐도 동작은 같다(값 표 공유) |
+| Q-DX-13 | `stageView` 기본값 | 마무리 단계 전까지 OFF(패널 유지), 사용자 확인 후 ON |
