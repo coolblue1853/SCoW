@@ -22,6 +22,8 @@ public struct ActionOption
     public int PartValue;
     /// <summary>0 이 아니면 대상을 고르지 않고 (이 값 - 1) 칸으로 정해진다(개인 후퇴 = 바로 뒤 칸과 교환). 기본 0 = 없음.</summary>
     public int FixedRankPlusOne;
+    /// <summary>아이템·특수기 줄이 싣는 종류 이름(BattleItemKind / SpecialKind). BattleCommand.Special 로 넘어간다. 그 외 줄은 null.</summary>
+    public string Special;
     /// <summary>대열 교체 단축키(Q/R·LB/RB)를 이 줄에서 받을 수 있다(묶음 메뉴의 돕기 줄).</summary>
     public bool QuickSwap;
 }

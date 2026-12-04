@@ -116,6 +116,7 @@ public sealed class PartyBattleDirector : MonoBehaviour
         _onEnd = onEnd;
         _field = new BattleField(roster, enemies, new BattleOptions { ManualLeaderDefense = true, StressEnabled = true });
         _field.ActionGate = LeaderActionGate;
+        _field.Items = BattleItemStock.FromState(GameRoot.Instance.State); // GP-6b: 인벤토리 소모품을 전투 재고로(쓸 때마다 되돌려 쓴다)
         _field.GaugeFactorOf = LeaderGaugeFactor;
         _limb = LimbRuntime.BeginBattle(GameRoot.Instance.State); // 끔이면 null(난수 없음)
         _field.Limb = _limb;
@@ -278,6 +279,19 @@ public sealed class PartyBattleDirector : MonoBehaviour
                 }
                 quickRank = subPick.QuickRank;
                 opt = quickRank >= 0 ? SwapOption(all) : sub[subPick.Index];
+                if (quickRank < 0 && (opt.Kind == ActionKind.Item || opt.Kind == ActionKind.Special))
+                {
+                    // 아이템·특수기: 목록을 한 번 더 고른다(부위 조준 메뉴와 같은 3단째, 맨 끝 Back).
+                    List<ActionOption> choices = BuildChoiceOptions(actor, opt.Kind);
+                    ViewPick choicePick = new ViewPick();
+                    _view.OpenMenu(actor, choices, choicePick, false, true);
+                    yield return new WaitUntil(() => choicePick.Done);
+                    if (choicePick.Cancelled || choicePick.Index < 0 || choicePick.Index >= choices.Count - 1)
+                    {
+                        continue;
+                    }
+                    opt = choices[choicePick.Index];
+                }
             }
             int rank = actor.Rank;
             EnemyPart? aim = null;
@@ -292,7 +306,14 @@ public sealed class PartyBattleDirector : MonoBehaviour
             else if (!opt.NoTarget)
             {
                 ViewPick target = new ViewPick();
-                _view.OpenTargets(actor, opt.Kind, PartyBattleRules.TargetSideOf(Side.Ally, opt.Kind), opt.Aim ? _field.AimTargets(actor, opt.Kind) : _field.ValidTargets(actor, opt.Kind), target);
+                Side targetSide = PartyBattleRules.TargetSideOf(Side.Ally, opt.Kind);
+                List<int> targetRanks = opt.Aim ? _field.AimTargets(actor, opt.Kind) : _field.ValidTargets(actor, opt.Kind);
+                if (opt.Special != null)
+                {
+                    targetSide = ChoiceTargetSide(opt);
+                    targetRanks = ChoiceRanks(actor, opt);
+                }
+                _view.OpenTargets(actor, opt.Kind, targetSide, targetRanks, target);
                 yield return new WaitUntil(() => target.Done);
                 if (target.Cancelled)
                 {
@@ -313,14 +334,14 @@ public sealed class PartyBattleDirector : MonoBehaviour
                 aim = (EnemyPart)partOptions[partMenu.Index].PartValue;
             }
             SuccessLevel? pre = null;
-            if (actor.IsLeader && NeedsRoll(opt.Kind))
+            if (actor.IsLeader && NeedsRoll(opt))
             {
                 SuccessLevel level = SuccessLevel.Failure;
                 string key = SkillKeyOf(actor, opt.Kind);
                 Condition cond = opt.Kind == ActionKind.Melee || opt.Kind == ActionKind.Ranged ? _field.PreviewAttack(actor, opt.Kind, rank).Condition : Condition.Nomal;
                 int target = opt.Kind == ActionKind.Run
                     ? LimbRuntime.FleeTarget(GameRoot.Instance.State, actor.Dex / Mathf.Max(1, _field.CountOn(Side.Enemy)) + _field.RunBonus())
-                    : actor.GetSkill(key);
+                    : actor.GetSkill(key) + (opt.Kind == ActionKind.Item ? BattleItems.RollBonus : 0);
                 if (aim.HasValue)
                 {
                     target = EnemyPartRules.AimTarget(target); // 조준: 기능 목표치의 절반(룰렛이 신체 손상 보정을 그 위에 더한다)
@@ -333,7 +354,11 @@ public sealed class PartyBattleDirector : MonoBehaviour
                 }
             }
             _events.Clear();
-            _field.Resolve(new BattleCommand(actor, opt.Kind, rank, pre, null, aim), UnityRng.Instance, _events);
+            _field.Resolve(new BattleCommand(actor, opt.Kind, rank, pre, opt.Special, aim), UnityRng.Instance, _events);
+            if (opt.Kind == ActionKind.Item)
+            {
+                _field.Items.WriteBack(GameRoot.Instance.State); // 소모는 판정과 상관없이 바로 인벤토리에 반영
+            }
             yield return _player.Play(_events);
             yield break;
         }
@@ -393,9 +418,64 @@ public sealed class PartyBattleDirector : MonoBehaviour
         return default;
     }
 
-    private static bool NeedsRoll(ActionKind kind)
+    private static bool NeedsRoll(ActionOption o)
     {
+        ActionKind kind = o.Kind;
+        BattleItemKind item;
+        if (kind == ActionKind.Item)
+        {
+            return Enum.TryParse(o.Special, out item) && BattleItems.NeedsRoll(item);
+        }
         return kind == ActionKind.Melee || kind == ActionKind.Ranged || kind == ActionKind.FirstAid || kind == ActionKind.Calm || kind == ActionKind.Run;
+    }
+
+    private static Side ChoiceTargetSide(ActionOption o)
+    {
+        SpecialKind sp;
+        return o.Kind == ActionKind.Special && Enum.TryParse(o.Special, out sp) && BattleSpecials.TargetsEnemy(sp) ? Side.Enemy : Side.Ally;
+    }
+
+    private List<int> ChoiceRanks(PartyMember actor, ActionOption o)
+    {
+        BattleItemKind item;
+        SpecialKind sp;
+        if (o.Kind == ActionKind.Item && Enum.TryParse(o.Special, out item))
+        {
+            return _field.ItemTargets(actor, item);
+        }
+        return o.Kind == ActionKind.Special && Enum.TryParse(o.Special, out sp) ? _field.SpecialTargets(actor, sp) : new List<int>();
+    }
+
+    /// <summary>아이템·특수기 목록(GP-6b): 쓸 수 있는 것만 켜지고, 맨 끝은 Back. 아이템은 이름 뒤에 남은 개수를 붙인다.</summary>
+    private List<ActionOption> BuildChoiceOptions(PartyMember a, ActionKind kind)
+    {
+        List<ActionOption> list = new List<ActionOption>();
+        if (kind == ActionKind.Item)
+        {
+            for (int i = 0; i < BattleItems.All.Length; i++)
+            {
+                BattleItemKind k = BattleItems.All[i];
+                int have = _field.Items == null ? 0 : _field.Items.Get(k);
+                if (have > 0)
+                {
+                    list.Add(new ActionOption { Label = BattleItems.Label(k), Tip = BattleItems.Tip(k) + " Left: " + have + ".", Kind = ActionKind.Item, Special = k.ToString(), Enabled = _field.ItemTargets(a, k).Count > 0 });
+                }
+            }
+        }
+        else
+        {
+            for (int i = 0; i < BattleSpecials.All.Length; i++)
+            {
+                SpecialKind k = BattleSpecials.All[i];
+                if (BattleSpecials.Has(a.Id, k))
+                {
+                    int left = BattleSpecials.MaxUses(k) - a.SpecialUses[(int)k];
+                    list.Add(new ActionOption { Label = BattleSpecials.Label(k), Tip = BattleSpecials.Tip(k) + " Left: " + Mathf.Max(0, left) + ".", Kind = ActionKind.Special, Special = k.ToString(), Enabled = _field.SpecialTargets(a, k).Count > 0 });
+                }
+            }
+        }
+        list.Add(new ActionOption { Label = "Back", Tip = string.Empty, Enabled = true, PartValue = -1 });
+        return list;
     }
 
     private static string SkillKeyOf(PartyMember actor, ActionKind kind)
@@ -404,7 +484,8 @@ public sealed class PartyBattleDirector : MonoBehaviour
         {
             case ActionKind.Melee: return PartyBattleRules.AttackSkillKey(actor, false);
             case ActionKind.Ranged: return PartyBattleRules.AttackSkillKey(actor, true);
-            case ActionKind.FirstAid: return CounterKeys.medicinePoint;
+            case ActionKind.FirstAid:
+            case ActionKind.Item: return CounterKeys.medicinePoint;
             case ActionKind.Calm: return CounterKeys.psychotherapyPoint;
             default: return CounterKeys.dex;
         }
@@ -460,6 +541,7 @@ public sealed class PartyBattleDirector : MonoBehaviour
         Add(list, a, ActionKind.Breathe, "Breathe", "Recover 5 SAN, no roll. Twice per battle.", true);
         Add(list, a, ActionKind.FirstAid, "First Aid", "Medicine check: stabilize a downed ally or heal 5 HP.", false);
         Add(list, a, ActionKind.Calm, "Calm", "Calm a panicking ally. Middle or back rank only.", false);
+        AddChoiceRows(list, a);
         Add(list, a, ActionKind.Swap, "Swap", "Trade places with a neighbor. Uses your turn.", false);
         if (a.IsLeader)
         {
@@ -468,6 +550,23 @@ public sealed class PartyBattleDirector : MonoBehaviour
         AddRetreat(list, a);
         AddAimed(list, a);
         return list;
+    }
+
+    /// <summary>돕기 하위의 아이템·특수기 줄(GP-6b). 재고가 없거나 쓸 특수기가 없으면 줄 자체를 만들지 않는다(출시판 메뉴와 같다).</summary>
+    private void AddChoiceRows(List<ActionOption> list, PartyMember a)
+    {
+        if (_field.Items != null && _field.Items.Any())
+        {
+            Add(list, a, ActionKind.Item, "Item", "Use a pack item on an ally: kit, bandages, painkillers.", false);
+        }
+        for (int i = 0; i < BattleSpecials.All.Length; i++)
+        {
+            if (BattleSpecials.Has(a.Id, BattleSpecials.All[i]))
+            {
+                Add(list, a, ActionKind.Special, "Special", "A companion's special move.", false);
+                return;
+            }
+        }
     }
 
     /// <summary>개인 후퇴(물러서기 하위): 바로 뒤 칸과 자리를 바꾼다. 그 턴은 공격하지 못한다. 맨 뒤거나 뒤 칸이 비면 꺼진다.</summary>

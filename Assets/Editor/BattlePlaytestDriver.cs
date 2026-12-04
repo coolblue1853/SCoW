@@ -17,7 +17,7 @@ public static class BattlePlaytestDriver
     private const BindingFlags Bf = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
     private const string LogPath = "Logs/playtest/driver.log";
 
-    /// <summary>attack(반격·공격), evade(회피), flee(도주), lose(HP 1 로 두고 막지 않기), hold(플레이어 메뉴에서 멈춤, 화면 확인용), aim(조준: 솔로 Aimed 버튼->Arm->공격, 파티 Aimed->첫 부위).</summary>
+    /// <summary>attack(반격·공격), evade(회피), flee(도주), lose(HP 1 로 두고 막지 않기), hold(플레이어 메뉴에서 멈춤, 화면 확인용; 파티 View 는 파비안 행동 메뉴), item(돕기>아이템 첫 항목), special(돕기>특수 첫 항목), aim(조준: 솔로 Aimed 버튼->Arm->공격, 파티 Aimed->첫 부위).</summary>
     public static string Mode = "attack";
     public static int Swaps;
     public static int Turns;
@@ -224,19 +224,20 @@ public static class BattlePlaytestDriver
             {
                 List<ActionOption> menu = (List<ActionOption>)F(v, "_menu");
                 PartyMember actor = (PartyMember)F(v, "_actor");
+                if (Mode == "hold" && actor != null && actor.IsLeader && !(menu.Count == 2 && menu[0].Label == "Dodge")) { return; } // 화면 확인용: 파비안 행동 메뉴에서 멈춘다(입력은 VirtualInput)
                 bool response = menu.Count == 2 && menu[0].Label == "Dodge";
                 int idx = -1;
                 if (response) { idx = Mode == "evade" ? 0 : 1; }
                 else
                 {
-                    string want = Mode == "aim" ? "Aimed" : (Mode == "breathe" ? "Breathe" : "Attack");
-                    if (actor != null && actor.IsLeader && Swaps < 2) { want = "Swap"; }
+                    string want = Mode == "aim" ? "Aimed" : (Mode == "breathe" ? "Breathe" : (Mode == "item" ? "Item" : (Mode == "special" ? "Special" : "Attack")));
+                    if (actor != null && actor.IsLeader && Swaps < 2 && Mode != "item" && Mode != "special") { want = "Swap"; }
                     if (actor != null && actor.IsLeader && Mode == "flee") { want = "Run"; }
                     if (actor != null && Mode == "retreat" && !actor.IsLeader) { want = "Retreat"; }
                     if (v.DebugGroupMenu)
                     {
                         // 묶음 메뉴(GP-6): 공격 0 · 돕기 1 · 버티기 2 · 물러서기 3
-                        int group = want == "Swap" ? 1 : (want == "Run" || want == "Retreat" ? 3 : (want == "Breathe" ? 2 : 0));
+                        int group = want == "Swap" || want == "Item" || want == "Special" ? 1 : (want == "Run" || want == "Retreat" ? 3 : (want == "Breathe" ? 2 : 0));
                         if (group < menu.Count && menu[group].Enabled) { idx = group; }
                         if (idx < 0) { idx = FirstEnabled(menu, -1); }
                         Log("GROUP pick " + (idx >= 0 ? menu[idx].Label : "?"));
