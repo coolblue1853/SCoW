@@ -112,6 +112,7 @@ public sealed class GameRoot
     public void NewGame()
     {
         State = GameState.New();
+        EndingService.BeginRun();
         SCoW.Core.Save.CarryOver.Apply(EndingService.Current, State);
         RestartPlayClock(0);
     }
@@ -120,6 +121,7 @@ public sealed class GameRoot
     public void LoadState(GameState state, long playTimeSec)
     {
         State = state;
+        EndingService.BeginRun();
         DataBaseManager.ResetTransientStatics();
         RestartPlayClock(playTimeSec);
     }

@@ -103,6 +103,38 @@ namespace SCoW.Core.Save
             return true;
         }
 
+        [NonSerialized]
+        private HashSet<string> _countedThisRun = new HashSet<string>();
+
+        /// <summary>새 게임·불러오기로 회차가 바뀔 때 부른다. 같은 회차 안의 재진입(장면 재로드)은 한 번만 센다.</summary>
+        public void BeginRun()
+        {
+            if (_countedThisRun == null)
+            {
+                _countedThisRun = new HashSet<string>();
+            }
+            _countedThisRun.Clear();
+        }
+
+        /// <summary>이번 회차에서 이 엔딩을 아직 안 셌을 때만 CountRun 한다(엔딩 장면 재로드 중복 방지).</summary>
+        public bool CountRunOnce(string id)
+        {
+            if (_countedThisRun == null)
+            {
+                _countedThisRun = new HashSet<string>();
+            }
+            if (_countedThisRun.Contains(id ?? string.Empty))
+            {
+                return false;
+            }
+            if (!CountRun(id))
+            {
+                return false;
+            }
+            _countedThisRun.Add(id);
+            return true;
+        }
+
         /// <summary>처음 본 엔딩이면 true. 목록에 없는 Id 는 무시한다.</summary>
         public bool Mark(string id)
         {

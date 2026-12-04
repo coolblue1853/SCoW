@@ -69,7 +69,7 @@ public static class EndingService
     public static bool Mark(string id)
     {
         bool first = Current.Mark(id);
-        bool run = Current.CountRun(id);
+        bool run = Current.CountRunOnce(id);
         if (!first && !run)
         {
             return false;
@@ -107,6 +107,12 @@ public static class EndingService
         {
             Debug.LogWarning("EndingService 저장 실패: " + e.Message);
         }
+    }
+
+    /// <summary>새 게임·불러오기 시 호출: 새 회차로 보고 엔딩 중복 집계 표시를 비운다.</summary>
+    public static void BeginRun()
+    {
+        Current.BeginRun();
     }
 
     /// <summary>테스트용: 메모리 상태를 버리고 다시 읽게 한다.</summary>
