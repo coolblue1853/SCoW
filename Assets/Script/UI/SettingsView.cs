@@ -155,6 +155,9 @@ public sealed partial class SettingsView : MonoBehaviour
         AddToggle(2, SaveText.Pick("키 안내 표시", "Key Hints"), () => SettingsService.Current.ShowHints, v => SaveSettings(d => d.ShowHints = v));
         AddToggle(2, SaveText.Pick("시간 표시", "Time HUD"), () => SettingsService.Current.ShowTimeHud, v => SaveSettings(d => d.ShowTimeHud = v));
         AddToggle(2, SaveText.Pick("빠른 판정", "Fast Roll"), () => SettingsService.Current.FastRoll, v => SaveSettings(d => d.FastRoll = v));
+        string[] diceStyles = { SaveText.Pick("머리 위 주사위", "Overhead Dice"), SaveText.Pick("옛 룰렛 창", "Classic Panel") };
+        AddChoice(2, SaveText.Pick("판정 연출", "Roll Style"), diceStyles, () => SettingsService.Current.DiceStyle, i => SaveSettings(d => d.DiceStyle = i));
+        AddToggle(2, SaveText.Pick("주사위 직접 멈춤", "Stop Dice Manually"), () => SettingsService.Current.DiceHold, v => SaveSettings(d => d.DiceHold = v));
     }
 
     private void BuildDifficultyTab()

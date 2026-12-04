@@ -44,6 +44,12 @@ namespace SCoW.Core.Save
         public int DifficultyIndex = DifficultyProfile.StandardIndex;
         /// <summary>번쩍임 줄이기(GP-8, access.reduceFlash). 켜면 화면 피격·SAN 번쩍임을 내지 않는다. 옛 파일은 기본값 false.</summary>
         public bool ReduceFlash = false;
+        public const int DiceStyleOverhead = 0;
+        public const int DiceStyleClassic = 1;
+        /// <summary>판정 주사위 연출(DX-0, dice.style). 0 머리 위 d100, 1 옛 룰렛 창. 전투는 DX-5 전까지 이 값을 보지 않는다. 옛 파일은 기본값 0.</summary>
+        public int DiceStyle = DiceStyleOverhead;
+        /// <summary>굴림을 입력으로 멈춘다(DX-0, dice.hold). 끄면 자동으로 멈춘다. 옛 파일은 기본값 false.</summary>
+        public bool DiceHold = false;
         /// <summary>손상·수동 편집으로 범위를 벗어난 값을 안전한 값으로 되돌린다.</summary>
         public void Sanitize()
         {
@@ -54,6 +60,10 @@ namespace SCoW.Core.Save
             if (DifficultyIndex < 0 || DifficultyIndex >= DifficultyProfile.Count)
             {
                 DifficultyIndex = DifficultyProfile.StandardIndex;
+            }
+            if (DiceStyle != DiceStyleOverhead && DiceStyle != DiceStyleClassic)
+            {
+                DiceStyle = DiceStyleOverhead;
             }
             if (BattleIntentLevel < 0 || BattleIntentLevel > 3)
             {
