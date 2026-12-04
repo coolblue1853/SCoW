@@ -201,7 +201,7 @@ namespace SCoW.Core.Rules
             Intl = Def.Intl.Roll(rng);
             Dex = Def.Dex.Roll(rng);
             Mp = Def.Mp.Roll(rng);
-            FullHp = Def.Hp.Roll(rng);
+            FullHp = DifficultyProfile.Active.ScaleEnemyHp(Def.Hp.Roll(rng));
             NowHp = FullHp;
             San = Def.San.Roll(rng);
             MartialArts = Def.MartialArts;

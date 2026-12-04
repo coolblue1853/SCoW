@@ -308,7 +308,8 @@ namespace SCoW.Core.Rules
             {
                 return -1;
             }
-            int cap = luck < MaxLuckSpend ? luck : MaxLuckSpend;
+            int limit = DifficultyProfile.Active.LuckCap;
+            int cap = luck < limit ? luck : limit;
             for (int n = 1; n <= cap && r.Value - n >= 1; n++)
             {
                 if (IsSuccessLevel(Evaluate(r.Value - n, r.Target, perfectionism)))

@@ -181,7 +181,7 @@ namespace SCoW.Core.State
                 res.Target = SkillCheck.ClampTarget(san);
                 res.Roll = r.Value;
                 res.Success = r.IsSuccess;
-                res.Loss = res.Success ? 0 : SanCheck.RollLoss(rng);
+                res.Loss = res.Success ? 0 : DifficultyProfile.Active.ScaleSanLoss(SanCheck.RollLoss(rng));
                 if (res.Loss > 0)
                 {
                     PartyState.SetSan(s, def, san - res.Loss);

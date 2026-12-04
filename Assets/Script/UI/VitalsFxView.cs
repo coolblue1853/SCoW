@@ -123,6 +123,10 @@ public sealed class VitalsFxView : MonoBehaviour
 
     private void Flash(Color c, float alpha)
     {
+        if (SettingsService.Current.ReduceFlash)
+        {
+            return;
+        }
         FlashCount++;
         KillTween();
         _flashColor = c;

@@ -156,7 +156,7 @@ public class Rollet : MonoBehaviour
         growthSwapped = false;
         if (PushPolicy.Classify(subject, point_sting) == RollKind.Skill && GrowthRuntime.Eligible(point_sting) && !skill.StartsWith("???", System.StringComparison.Ordinal))
         {
-            point_int += GrowthRuntime.Bonus(GameRoot.Instance.State, point_sting);
+            point_int += GrowthRuntime.Bonus(GameRoot.Instance.State, point_sting) + DifficultyProfile.Active.RollBonus;
             growthSkill = point_sting;
             growthTarget = SkillCheck.ClampTarget(point_int); // 부상 보정(limbMod) 전 값: 일시적 보정이 성장 기준 기능치를 깎지 않게
         }
@@ -556,7 +556,7 @@ public class Rollet : MonoBehaviour
         choices[n] = RollChoicePanel.Choice.Luck;
         enabled[n] = need > 0;
         labels[n] = need > 0 ? "1 Luck -" + need + " : Success  (Luck " + luck + ")"
-            : "1 Luck : need " + (resultInt - skillPoint) + ", limit " + SkillCheck.MaxLuckSpend + ", have " + luck;
+            : "1 Luck : need " + (resultInt - skillPoint) + ", limit " + DifficultyProfile.Active.LuckCap + ", have " + luck;
         n++;
         if (canPush)
         {

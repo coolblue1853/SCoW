@@ -1,4 +1,5 @@
 using System;
+using SCoW.Core.Rules;
 using SCoW.Core.Save;
 using UnityEngine;
 
@@ -65,6 +66,7 @@ public static class SettingsService
             d = new SettingsData();
         }
         d.Sanitize();
+        DifficultyProfile.Active = DifficultyProfile.For(d.DifficultyIndex);
         return d;
     }
 
@@ -80,6 +82,7 @@ public static class SettingsService
         }
         d.TextDelay = DataBaseManager.textDelay;
         d.Sanitize();
+        DifficultyProfile.Active = DifficultyProfile.For(d.DifficultyIndex);
         try
         {
             ES3.Save<SettingsData>(Key, d, Path);

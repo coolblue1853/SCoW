@@ -19,12 +19,13 @@ public sealed partial class SettingsView : MonoBehaviour
     private const float RowH = 60f;
     private const float RowStep = 74f;
     private const float RowW = 580f;
-    private const int TabCount = 5;
+    private const int TabCount = 6;
     private const int GameTab = 2;
     private const float GameRowH = 46f;
     private const float GameRowStep = 52f;
     private const int KeysTab = 3;
     private const int EndingsTab = 4;
+    private const int DifficultyTab = 5; // 게임 탭 행 넘침 해결(GP-8): 전투·난이도·접근성 행을 이 탭으로 뺐다
     private static readonly Color RowColor = new Color(0.13f, 0.12f, 0.14f, 1f);
     private static readonly Color FocusColor = new Color(0.36f, 0.27f, 0.1f, 1f);
     private static readonly Color TabOnColor = new Color(0.45f, 0.1f, 0.1f, 1f);
@@ -45,7 +46,7 @@ public sealed partial class SettingsView : MonoBehaviour
 
     private settingManager _owner;
     private Font _font;
-    private readonly List<Row>[] _tabRows = { new List<Row>(), new List<Row>(), new List<Row>(), new List<Row>(), new List<Row>() };
+    private readonly List<Row>[] _tabRows = { new List<Row>(), new List<Row>(), new List<Row>(), new List<Row>(), new List<Row>(), new List<Row>() };
     private readonly List<Row> _side = new List<Row>();
     private readonly List<Row> _focus = new List<Row>();
     private GameObject[] _tabRoots;
@@ -112,6 +113,7 @@ public sealed partial class SettingsView : MonoBehaviour
         BuildGameTab();
         BuildKeysTab();
         BuildEndingsTab();
+        BuildDifficultyTab();
         for (int i = 0; sideButtons != null && i < sideButtons.Length; i++)
         {
             AddSideButton(sideButtons[i]);
@@ -151,10 +153,17 @@ public sealed partial class SettingsView : MonoBehaviour
         AddToggle(2, SaveText.Pick("키 안내 표시", "Key Hints"), () => SettingsService.Current.ShowHints, v => SaveSettings(d => d.ShowHints = v));
         AddToggle(2, SaveText.Pick("시간 표시", "Time HUD"), () => SettingsService.Current.ShowTimeHud, v => SaveSettings(d => d.ShowTimeHud = v));
         AddToggle(2, SaveText.Pick("빠른 판정", "Fast Roll"), () => SettingsService.Current.FastRoll, v => SaveSettings(d => d.FastRoll = v));
+    }
+
+    private void BuildDifficultyTab()
+    {
+        string[] levels = { SaveText.Pick("이야기", "Story"), SaveText.Pick("표준", "Standard"), SaveText.Pick("도전", "Hard") };
+        AddChoice(DifficultyTab, SaveText.Pick("난이도", "Difficulty"), levels, () => SettingsService.Current.DifficultyIndex, i => SaveSettings(d => d.DifficultyIndex = i));
         string[] intents = { SaveText.Pick("끔", "Off"), SaveText.Pick("종류", "Kind"), SaveText.Pick("종류+대상", "Kind+Target"), SaveText.Pick("+피해", "+Damage") };
-        AddChoice(2, SaveText.Pick("적 의도 공개", "Enemy Intent"), intents, () => IntentLevel.Clamp(SettingsService.Current.BattleIntentLevel), i => SaveSettings(d => d.BattleIntentLevel = i));
-        AddToggle(2, SaveText.Pick("옛 룰렛 전투 (솔로)", "Legacy Roulette Battle"), () => SettingsService.Current.LegacyRoulette, v => SaveSettings(d => d.LegacyRoulette = v));
-        BuildLimbRow(2);
+        AddChoice(DifficultyTab, SaveText.Pick("적 의도 공개", "Enemy Intent"), intents, () => IntentLevel.Clamp(SettingsService.Current.BattleIntentLevel), i => SaveSettings(d => d.BattleIntentLevel = i));
+        AddToggle(DifficultyTab, SaveText.Pick("옛 룰렛 전투 (솔로)", "Legacy Roulette Battle"), () => SettingsService.Current.LegacyRoulette, v => SaveSettings(d => d.LegacyRoulette = v));
+        BuildLimbRow(DifficultyTab);
+        AddToggle(DifficultyTab, SaveText.Pick("번쩍임 줄이기", "Reduce Flashing"), () => SettingsService.Current.ReduceFlash, v => SaveSettings(d => d.ReduceFlash = v));
     }
 
     private static void SaveSettings(Action<SettingsData> change)
@@ -171,7 +180,7 @@ public sealed partial class SettingsView : MonoBehaviour
         r.anchorMin = r.anchorMax = r.pivot = new Vector2(0.5f, 0.5f);
         r.anchoredPosition = new Vector2(0f, 100f);
         r.sizeDelta = new Vector2(RowW, 58f);
-        string[] names = { SaveText.Pick("소리", "Sound"), SaveText.Pick("화면", "Screen"), SaveText.Pick("게임", "Game"), SaveText.Pick("키", "Keys"), SaveText.Pick("엔딩", "Endings") };
+        string[] names = { SaveText.Pick("소리", "Sound"), SaveText.Pick("화면", "Screen"), SaveText.Pick("게임", "Game"), SaveText.Pick("키", "Keys"), SaveText.Pick("엔딩", "Endings"), SaveText.Pick("난이도", "Level") };
         float w = RowW / TabCount;
         for (int t = 0; t < TabCount; t++)
         {
@@ -204,7 +213,7 @@ public sealed partial class SettingsView : MonoBehaviour
         RectTransform rt = (RectTransform)go.transform;
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
         bool compact = tab == KeysTab; // 키 탭은 행이 14개라 촘촘하게
-        bool tight = tab == GameTab; // 게임 탭은 행이 7개(신체 손상 추가)라 조금 촘촘하게
+        bool tight = tab == GameTab || tab == DifficultyTab; // 게임 탭은 행이 6개, 난이도 탭은 5개라 조금 촘촘하게
         float h = compact ? KeyRowH : (tight ? GameRowH : RowH);
         rt.sizeDelta = new Vector2(RowW, h);
         rt.anchoredPosition = new Vector2(0f, compact ? KeyRowY0 - list.Count * KeyRowStep : 20f - list.Count * (tight ? GameRowStep : RowStep));

@@ -1,4 +1,5 @@
 using System;
+using SCoW.Core.Rules;
 
 namespace SCoW.Core.Save
 {
@@ -39,12 +40,20 @@ namespace SCoW.Core.Save
         public int BattleIntentLevel = 2;
         /// <summary>옛 룰렛 전투(GP-7, battle.legacyRoulette). 켜면 솔로(동료 없음) 전투가 1인 파티 View 대신 옛 BattleManager 룰렛 경로로 돈다. 동료가 있으면 영향 없음. 옛 파일은 기본값 false.</summary>
         public bool LegacyRoulette = false;
+        /// <summary>난이도 프리셋(GP-8, difficulty.level). 0 이야기 1 표준 2 도전. 옛 파일은 기본값 1(표준 = 출시판 수치).</summary>
+        public int DifficultyIndex = DifficultyProfile.StandardIndex;
+        /// <summary>번쩍임 줄이기(GP-8, access.reduceFlash). 켜면 화면 피격·SAN 번쩍임을 내지 않는다. 옛 파일은 기본값 false.</summary>
+        public bool ReduceFlash = false;
         /// <summary>손상·수동 편집으로 범위를 벗어난 값을 안전한 값으로 되돌린다.</summary>
         public void Sanitize()
         {
             if (BindingOverridesJson == null)
             {
                 BindingOverridesJson = string.Empty;
+            }
+            if (DifficultyIndex < 0 || DifficultyIndex >= DifficultyProfile.Count)
+            {
+                DifficultyIndex = DifficultyProfile.StandardIndex;
             }
             if (BattleIntentLevel < 0 || BattleIntentLevel > 3)
             {

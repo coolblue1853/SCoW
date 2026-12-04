@@ -584,7 +584,7 @@ namespace SCoW.Core.Rules
                 ev.Add(Make(BattleEventKind.SanResist, e.Id, t, 0, BattleDetail.None, -1, (int)r.Level));
                 return;
             }
-            LoseSan(t, SanCheck.RollLoss(rng), rng, ev, true, e.Id);
+            LoseSan(t, DifficultyProfile.Active.ScaleSanLoss(SanCheck.RollLoss(rng)), rng, ev, true, e.Id);
             if (StressEnabled && t.Status == UnitStatus.Ready && StatusRules.ApplyWeakened(t))
             {
                 ev.Add(Make(BattleEventKind.Weakened, e.Id, t, t.Weakened));
