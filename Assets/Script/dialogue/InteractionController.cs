@@ -129,6 +129,7 @@ public partial class InteractionController : MonoBehaviour
     public void RetrunDialogResult(string Sub_Dialog, string result_End, string SanCheck = "")
     {
         ApplyJudgeScene(Sub_Dialog, JudgeOutcomes.FromLegacy(result_End));
+        SewerFlow.ApplyPointRisk(Sub_Dialog, JudgeOutcomes.FromLegacy(result_End));
         RunJudge(Sub_Dialog, result_End);
         if (!string.IsNullOrEmpty(SanCheck))
         {

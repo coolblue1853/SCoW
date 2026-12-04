@@ -1,5 +1,6 @@
 using SCoW.Core.Sewer;
 using SCoW.Core.State;
+using SCoW.Core.Story;
 using UnityEngine;
 
 /// <summary>
@@ -144,6 +145,49 @@ public static class SewerFlow
         return SewerDoor.Left;
     }
 
+    /// <summary>
+    /// 조사 지점 판정 결과의 실패 대가를 표(RiskRewards)대로 적용한다(Q-GP-15). 하수도 안 현재 방의 판정 지점이 아니면 아무 일도 없다.
+    /// 성공 보상은 기존 대사 노드의 단서 플래그가 처리하므로 여기서 하지 않는다.
+    /// </summary>
+    public static void ApplyPointRisk(string topic, JudgeOutcome outcome)
+    {
+        if (DataBaseManager.nowPlace != SewerLegacy.SewerPlace)
+        {
+            return;
+        }
+        SewerPoint point = RiskPenalties.FindByTopic(Graph.Get(SewerState.Room(State)), topic);
+        PointPenalty pen = RiskPenalties.Plan(point == null ? null : point.Risk, outcome);
+        if (pen.IsNone)
+        {
+            return;
+        }
+        switch (pen.Kind)
+        {
+            case CostKind.Time:
+                RiskPenalties.AdvanceTime(State, pen.Amount);
+                SaveToast.Show("Time slipped away.", false); // TODO(I2)
+                break;
+            case CostKind.San:
+                int sanBefore = DataBaseManager.nowSan;
+                int sanCost = pen.Amount < sanBefore ? pen.Amount : sanBefore; // SanDown 은 0 하한이 없어 여기서 막는다
+                if (sanCost > 0)
+                {
+                    BillowUIManager.Instance.SanDown(sanCost);
+                    SaveToast.Show("It unsettles you. SAN -" + (sanBefore - DataBaseManager.nowSan), false); // TODO(I2) 허약 가산 포함 실제 감소량
+                }
+                break;
+            case CostKind.Hp:
+                BillowUIManager.Instance.HpDown(pen.Amount);
+                break;
+            case CostKind.Ambush:
+                int no = RiskPenalties.AmbushEncounter(State);
+                State.SetCounter(CounterKeys.sewerEnemyCounter, no);
+                SaveToast.Show("Something is coming!", false); // TODO(I2)
+                Present(no);
+                break;
+        }
+    }
+
     /// <summary>전투 승리: 지금 방의 적을 처치로 기록하고 맵의 적 표시를 끈다.</summary>
     public static void OnBattleWon()
     {
@@ -160,6 +204,10 @@ public static class SewerFlow
                 SaveToast.Show("Found a bandage x" + bandages, false); // TODO(I2)
             }
             SewerRoomApplier.HideEnemies(TimeManagere.Instance);
+        }
+        else
+        {
+            SewerRoomApplier.HideEnemies(TimeManagere.Instance); // 매복 전투(방 조우 아님): 보상 없이 적 표시만 끈다
         }
     }
 
