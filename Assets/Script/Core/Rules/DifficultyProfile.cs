@@ -62,6 +62,10 @@ namespace SCoW.Core.Rules
 
         private static int Percent(int v, int pct, int min)
         {
+            if (v <= 0)
+            {
+                return v;
+            }
             int r = (v * pct + 50) / 100;
             return r < min ? min : r;
         }
