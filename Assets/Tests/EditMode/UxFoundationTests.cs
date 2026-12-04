@@ -152,6 +152,8 @@ namespace SCoW.Tests
             Assert.IsTrue(d.ShowHints);
             Assert.IsFalse(d.FastRoll);
             Assert.IsTrue(d.ShowTimeHud);
+            Assert.IsFalse(d.LegacyRoulette, "GP-7: 옛 파일은 옛 룰렛 전투 꺼짐(기본 1인 파티 View)");
+            Assert.AreEqual(2, d.BattleIntentLevel);
         }
 
         [Test]

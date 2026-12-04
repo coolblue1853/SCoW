@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SCoW.Core.Rules;
 using SCoW.Core.Save;
 using SCoW.Core.Ui;
 using UnityEngine;
@@ -150,6 +151,9 @@ public sealed partial class SettingsView : MonoBehaviour
         AddToggle(2, SaveText.Pick("키 안내 표시", "Key Hints"), () => SettingsService.Current.ShowHints, v => SaveSettings(d => d.ShowHints = v));
         AddToggle(2, SaveText.Pick("시간 표시", "Time HUD"), () => SettingsService.Current.ShowTimeHud, v => SaveSettings(d => d.ShowTimeHud = v));
         AddToggle(2, SaveText.Pick("빠른 판정", "Fast Roll"), () => SettingsService.Current.FastRoll, v => SaveSettings(d => d.FastRoll = v));
+        string[] intents = { SaveText.Pick("끔", "Off"), SaveText.Pick("종류", "Kind"), SaveText.Pick("종류+대상", "Kind+Target"), SaveText.Pick("+피해", "+Damage") };
+        AddChoice(2, SaveText.Pick("적 의도 공개", "Enemy Intent"), intents, () => IntentLevel.Clamp(SettingsService.Current.BattleIntentLevel), i => SaveSettings(d => d.BattleIntentLevel = i));
+        AddToggle(2, SaveText.Pick("옛 룰렛 전투 (솔로)", "Legacy Roulette Battle"), () => SettingsService.Current.LegacyRoulette, v => SaveSettings(d => d.LegacyRoulette = v));
         BuildLimbRow(2);
     }
 

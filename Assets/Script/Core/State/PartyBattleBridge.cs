@@ -25,6 +25,15 @@ namespace SCoW.Core.State
         }
 
         /// <summary>
+        /// 전투를 파티 View 가 맡을지(GP-7). 명단 2명 이상이면 항상 파티 View(옛 경로에는 동료가 없다).
+        /// 1명(솔로)은 옛 룰렛 옵션이 꺼져 있을 때만 1인 파티 View, 0명이면 맡지 않는다.
+        /// </summary>
+        public static bool UsesPartyView(bool legacyRoulette, int rosterCount)
+        {
+            return rosterCount >= 2 || (rosterCount == 1 && !legacyRoulette);
+        }
+
+        /// <summary>
         /// 전투에 나설 명단. party.order 순서(파비안 자리는 leader)를 따르고 최대 3명.
         /// 합류했고 죽지 않았고 대기(standby)가 아니며 Ready 인 동료만. 복귀 시각이 지난 Recovering·Broken 은 먼저 되살려(상태를 쓴다) 포함한다.
         /// leader 가 null 이면 동료만. 동료 상태 Downed·Stable 은 전투 밖에 남지 않으므로(Settle 이 정리) 만나면 Ready 로 본다.

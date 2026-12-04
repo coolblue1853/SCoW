@@ -205,7 +205,7 @@ public class BattleManager : MonoBehaviour
             Invoke("EndSewerBattle", 1f);
         }
     }
-    // ---- PT-5: 다인원 전투 View(PartyBattleDirector)가 칸·적을 가져가는 입구. 솔로(동료 없음)는 쓰지 않는다. ----
+    // ---- PT-5: 다인원 전투 View(PartyBattleDirector)가 칸·적을 가져가는 입구. 솔로(동료 없음)도 옛 룰렛 설정이 꺼져 있으면 1인 파티로 쓴다(GP-7). ----
     private bool _partyChecked;
     // ---- LIMB-1 L3: 솔로 전투의 신체 손상 상태. 모드 끔이면 null. ----
     private LimbBattle _limb;

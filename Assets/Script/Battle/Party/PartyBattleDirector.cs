@@ -8,7 +8,7 @@ using UnityEngine;
 /// <summary>
 /// 다인원 전투 진행(PT-5, View). BattleField(Core)를 돌린다: 차례 -> BeginTurn -> 행동 선택(메뉴·대상) -> 해결 -> 이벤트 재생.
 /// 파비안의 판정은 기존 룰렛(Rollet.SetRollet, 주제 "PT_Fabian")을 거쳐 PreRolled 로 주입하고, 동료·적은 Core 가 자동으로 굴린다.
-/// 동료가 없으면(명단 1명) 시작하지 않는다: 솔로 전투는 옛 BattleManager 경로 그대로다.
+/// 동료가 없어도(명단 1명) 1인 파티로 시작한다(GP-7). 설정 "옛 룰렛 전투"(LegacyRoulette)를 켰을 때만 솔로가 옛 BattleManager 경로로 간다.
 /// </summary>
 public sealed class PartyBattleDirector : MonoBehaviour
 {
@@ -67,8 +67,8 @@ public sealed class PartyBattleDirector : MonoBehaviour
     }
 
     /// <summary>
-    /// 옛 전투가 막 시작될 때 부른다. 명단(파비안 + 합류한 동료)이 2명 이상이면 View 가 전투를 넘겨받고 true.
-    /// 솔로이거나 이미 돌고 있으면 false(돌고 있을 때는 Running 으로 먼저 거른다).
+    /// 옛 전투가 막 시작될 때 부른다. 명단(파비안 + 합류한 동료)이 2명 이상이거나, 솔로인데 옛 룰렛 옵션이 꺼져 있으면 View 가 전투를 넘겨받고 true.
+    /// 옛 룰렛 옵션이 켜진 솔로이거나 이미 돌고 있으면 false(돌고 있을 때는 Running 으로 먼저 거른다).
     /// </summary>
     public static bool TryStart(BattleManager manager)
     {
@@ -78,7 +78,7 @@ public sealed class PartyBattleDirector : MonoBehaviour
         }
         GameState s = GameRoot.Instance.State;
         List<PartyMember> roster = PartyBattleBridge.BuildRoster(s, BuildLeader(s), DataBaseManager.timeCount);
-        if (roster.Count < 2)
+        if (!PartyBattleBridge.UsesPartyView(SettingsService.Current.LegacyRoulette, roster.Count))
         {
             return false;
         }
@@ -532,7 +532,9 @@ public sealed class PartyBattleDirector : MonoBehaviour
     {
         bool blocked = !LeaderActionGate(a, kind);
         bool shaken = _field.StressEnabled && StressRules.BlocksAction(_field.TierOf(a), kind);
-        list.Add(new ActionOption { Label = label, Tip = blocked ? "Your injuries prevent this." : (shaken ? "Too shaken to aim." : tip), Kind = kind, NoTarget = noTarget, Enabled = !blocked && _field.ValidTargets(a, kind).Count > 0 });
+        bool hotHeaded = kind == ActionKind.Run && a.IsLeader && DataBaseManager.isDebuffShortTempred; // 옛 솔로 도주 버튼과 같은 규칙: 성급함 디버프 중에는 도주 불가
+        string why = blocked ? "Your injuries prevent this." : (shaken ? "Too shaken to aim." : (hotHeaded ? "Too hot-headed to run." : tip));
+        list.Add(new ActionOption { Label = label, Tip = why, Kind = kind, NoTarget = noTarget, Enabled = !blocked && !hotHeaded && _field.ValidTargets(a, kind).Count > 0 });
     }
 
     // ---------- 룰렛 ----------

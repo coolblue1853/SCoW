@@ -35,8 +35,10 @@ namespace SCoW.Core.Save
         public bool FastRoll = false;
         /// <summary>키 재지정 결과(Input System SaveBindingOverridesAsJson). UX-12 추가 필드: 옛 파일에는 없고 기본값 빈 문자열(= 기본 키).</summary>
         public string BindingOverridesJson = string.Empty;
-        /// <summary>적 의도 공개 수준(GP-5, battle.intentLevel). 0 끔 1 종류 2 종류+대상 3 +피해. 옛 파일은 기본값 2. 설정 화면 항목은 후속.</summary>
+        /// <summary>적 의도 공개 수준(GP-5, battle.intentLevel). 0 끔 1 종류 2 종류+대상 3 +피해. 옛 파일은 기본값 2. 설정 화면 항목은 GP-7.</summary>
         public int BattleIntentLevel = 2;
+        /// <summary>옛 룰렛 전투(GP-7, battle.legacyRoulette). 켜면 솔로(동료 없음) 전투가 1인 파티 View 대신 옛 BattleManager 룰렛 경로로 돈다. 동료가 있으면 영향 없음. 옛 파일은 기본값 false.</summary>
+        public bool LegacyRoulette = false;
         /// <summary>손상·수동 편집으로 범위를 벗어난 값을 안전한 값으로 되돌린다.</summary>
         public void Sanitize()
         {
