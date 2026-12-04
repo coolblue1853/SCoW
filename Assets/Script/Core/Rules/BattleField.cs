@@ -265,8 +265,15 @@ namespace SCoW.Core.Rules
         /// </summary>
         public LimbBattle Limb;
 
-        private bool IsValidTarget(IBattleUnit actor, ActionKind kind, int rank)
+        /// <summary>전투 아이템 재고(GP-6b). null 이면 아이템 행동이 꺼진다(기존 호출 불변).</summary>
+        public BattleItemStock Items;
+
+        private bool IsValidTarget(IBattleUnit actor, ActionKind kind, int rank, string special = null)
         {
+            if (kind == ActionKind.Item || kind == ActionKind.Special)
+            {
+                return ChoiceTargets(actor, kind, special).Contains(rank);
+            }
             FillTargets(actor, kind, _targetBuf);
             return _targetBuf.Contains(rank);
         }
@@ -347,6 +354,14 @@ namespace SCoW.Core.Rules
                     if (StressEnabled && m != null && m.BreatheUses < StressRules.BreatheMaxUses && m.San < m.MaxSan)
                     {
                         result.Add(actor.Rank);
+                    }
+                    break;
+                case ActionKind.Item:
+                case ActionKind.Special:
+                    // 존재 여부용 합집합(메뉴 줄 켜짐 판정). 실제 대상은 ItemTargets/SpecialTargets 로 종류별로 받는다.
+                    if (ally && m != null)
+                    {
+                        FillChoiceUnion(m, kind, result);
                     }
                     break;
             }
@@ -562,6 +577,7 @@ namespace SCoW.Core.Rules
             m.Weakened = 0;
             m.ResolveCharge = false;
             m.BreatheUses = 0;
+            System.Array.Clear(m.SpecialUses, 0, m.SpecialUses.Length);
             m.Guarding = false;
             m.Bout = BoutKind.None;
             m.BoutTurns = 0;

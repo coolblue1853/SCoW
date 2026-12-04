@@ -9,7 +9,7 @@ namespace SCoW.Core.Rules
 
     /// <summary>
     /// 전투 행동. 아군은 앞 7개, 적은 Melee/SanAttack/PoisonAttack.
-    /// Throw·Special·Reload·Item 은 자리만 확정한 것으로 PT-5 에서 구현(지금 Resolve 는 Invalid).
+    /// Item(GP-6b 구현: 소모품)·Special(GP-6b 구현: 동료 특수기)은 BattleCommand.Special 에 종류 이름을 싣는다. Throw·Reload 는 아직 Invalid.
     /// </summary>
     public enum ActionKind { Melee, Ranged, Guard, FirstAid, Calm, Swap, Run, SanAttack, PoisonAttack, Throw, Special, Reload, Item,
         /// <summary>호흡 정리(GP-6, 버티기 하위): 자기 SAN 소량 회복, 판정 없음, 전투당 2회.</summary>
@@ -48,11 +48,21 @@ namespace SCoW.Core.Rules
         /// <summary>약화가 걸렸다(Value = 지속 턴).</summary>
         Weakened,
         /// <summary>상태이상이 풀렸다(Value = StatusKind).</summary>
-        StatusEnd
+        StatusEnd,
+        /// <summary>아이템·특수기를 썼다(Value = 아이템이면 BattleItemKind, 특수기면 100 + SpecialKind). 대상 = 받는 쪽.</summary>
+        ItemUse,
+        /// <summary>아이템·특수기 판정 실패(효과 없음, 아이템은 그래도 소모).</summary>
+        ItemFail,
+        /// <summary>출혈이 멈췄다(신체 손상, 대상 = 파비안).</summary>
+        BleedStop,
+        /// <summary>아이템·특수기로 SAN 회복(Value = 회복량).</summary>
+        SanRecover,
+        /// <summary>특수기가 적에게 걸려 다음 차례를 잃는다.</summary>
+        Stunned
     }
 
     /// <summary>BattleEvent 의 부가 설명(문자열 대신).</summary>
-    public enum BattleDetail { None, Lash, Despair, Flee, Freeze, FirstAid, Calm, Poison, SanAttack, PoisonAttack, Counter, Limb }
+    public enum BattleDetail { None, Lash, Despair, Flee, Freeze, FirstAid, Calm, Poison, SanAttack, PoisonAttack, Counter, Limb, Stun }
 
     /// <summary>
     /// 해결 결과 한 줄(View 재생·골든 로그). Rank/Hp/San 은 대상의 변화 후 값(해당 없으면 -1),
@@ -172,6 +182,8 @@ namespace SCoW.Core.Rules
         private readonly string _id;
         /// <summary>미리 정해 둔 다음 행동(GP-5, BattleField.PlanIntents). null 이면 아직 안 정했다. 전투 안에서만 쓰며 저장하지 않는다.</summary>
         public BattleCommand? Planned;
+        /// <summary>특수기에 걸려 다음 차례를 건너뛴다(GP-6b). 전투 안에서만 쓰며 저장하지 않는다.</summary>
+        public bool Stunned;
 
         public EnemyUnit(EnemyState state, string id = null)
         {

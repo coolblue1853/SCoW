@@ -196,6 +196,23 @@ namespace SCoW.Core.Ui
                 case BattleEventKind.StatusEnd:
                     c.Add(new BattleCue(BattleCueKind.Status, s, e.TargetId, value: e.Value));
                     break;
+                case BattleEventKind.ItemUse:
+                    c.Add(new BattleCue(BattleCueKind.Popup, s, e.TargetId, value: e.Value, text: BattleChoiceText.UseLabel(e.Value), tone: CueTone.Neutral));
+                    break;
+                case BattleEventKind.ItemFail:
+                    c.Add(new BattleCue(BattleCueKind.Popup, s, e.TargetId, text: "Failed", tone: CueTone.Miss));
+                    break;
+                case BattleEventKind.BleedStop:
+                    c.Add(new BattleCue(BattleCueKind.Popup, s, e.TargetId, text: "Bleeding stopped", tone: CueTone.Heal));
+                    break;
+                case BattleEventKind.SanRecover:
+                    c.Add(new BattleCue(BattleCueKind.Popup, s, e.TargetId, value: e.Value, text: "SAN +" + e.Value, tone: CueTone.Heal));
+                    c.Add(new BattleCue(BattleCueKind.Bars, s, e.TargetId, hp: e.Hp, san: e.San, parallel: true));
+                    c.Add(new BattleCue(BattleCueKind.Status, s, e.TargetId, parallel: true));
+                    break;
+                case BattleEventKind.Stunned:
+                    c.Add(new BattleCue(BattleCueKind.Popup, s, e.TargetId, text: "Stunned", tone: CueTone.Neutral));
+                    break;
             }
         }
 
@@ -244,7 +261,12 @@ namespace SCoW.Core.Ui
                 case BattleEventKind.PoisonApplied: return t + " is poisoned";
                 case BattleEventKind.RunSuccess: return a + " escapes";
                 case BattleEventKind.RunFail: return a + " fails to escape";
-                case BattleEventKind.Skip: return e.Detail == BattleDetail.SanAttack ? a + "'s gaze falters" : a + " skips";
+                case BattleEventKind.Skip: return e.Detail == BattleDetail.SanAttack ? a + "'s gaze falters" : (e.Detail == BattleDetail.Stun ? a + " loses its turn" : a + " skips");
+                case BattleEventKind.ItemUse: return a + " uses " + BattleChoiceText.UseLabel(e.Value) + " on " + t;
+                case BattleEventKind.ItemFail: return a + "'s attempt fails" + Roll(e);
+                case BattleEventKind.BleedStop: return t + "'s bleeding stops";
+                case BattleEventKind.SanRecover: return t + " recovers " + e.Value + " SAN";
+                case BattleEventKind.Stunned: return t + " is stunned" + Roll(e);
                 case BattleEventKind.Broken: return t + " breaks down";
                 case BattleEventKind.Died: return t + " is lost";
                 case BattleEventKind.Bleed: return t + " bleeds for " + e.Value;

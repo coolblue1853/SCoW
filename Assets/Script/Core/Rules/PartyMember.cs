@@ -34,6 +34,8 @@ namespace SCoW.Core.Rules
         public bool ResolveCharge;
         /// <summary>호흡 정리를 쓴 횟수(전투당 StressRules.BreatheMaxUses).</summary>
         public int BreatheUses;
+        /// <summary>특수기별 사용 횟수(SpecialKind 인덱스, 전투당 BattleSpecials.MaxUses).</summary>
+        public readonly int[] SpecialUses = new int[3];
         /// <summary>정산(Settle) 결과 영구 사망.</summary>
         public bool Dead;
 

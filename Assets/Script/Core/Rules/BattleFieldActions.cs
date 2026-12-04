@@ -26,6 +26,13 @@ namespace SCoW.Core.Rules
             PartyMember m = actor as PartyMember;
             if (m == null)
             {
+                EnemyUnit stunned = actor as EnemyUnit;
+                if (stunned != null && stunned.Stunned && stunned.IsActing)
+                {
+                    stunned.Stunned = false;
+                    events.Add(Make(BattleEventKind.Skip, stunned.Id, stunned, 0, BattleDetail.Stun));
+                    return false;
+                }
                 return actor.IsActing;
             }
             m.Guarding = false;
@@ -302,7 +309,7 @@ namespace SCoW.Core.Rules
         public void Resolve(BattleCommand cmd, IRng rng, List<BattleEvent> events)
         {
             IBattleUnit actor = cmd.Actor;
-            if (HasPendingResponse || actor == null || !IsValidTarget(actor, cmd.Kind, cmd.TargetRank))
+            if (HasPendingResponse || actor == null || !IsValidTarget(actor, cmd.Kind, cmd.TargetRank, cmd.Special))
             {
                 events.Add(new BattleEvent(BattleEventKind.Invalid, actor == null ? null : actor.Id, null, (int)cmd.Kind, BattleDetail.None, -1, -1, cmd.TargetRank));
                 return;
@@ -351,6 +358,12 @@ namespace SCoW.Core.Rules
                     break;
                 case ActionKind.Breathe:
                     Breathe(a, ev);
+                    break;
+                case ActionKind.Item:
+                    UseItem(a, cmd, rng, ev);
+                    break;
+                case ActionKind.Special:
+                    UseSpecial(a, cmd, rng, ev);
                     break;
             }
             EndOfTurn(a, cmd.Kind == ActionKind.Guard, ev);

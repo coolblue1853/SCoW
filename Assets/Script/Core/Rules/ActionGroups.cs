@@ -26,7 +26,6 @@ namespace SCoW.Core.Rules
                 case ActionKind.Ranged:
                 case ActionKind.Throw:
                 case ActionKind.Reload:
-                case ActionKind.Special:
                     return ActionGroup.Attack;
                 case ActionKind.Guard:
                 case ActionKind.Breathe:
@@ -35,6 +34,7 @@ namespace SCoW.Core.Rules
                 case ActionKind.Calm:
                 case ActionKind.Swap:
                 case ActionKind.Item:
+                case ActionKind.Special:
                     return ActionGroup.Assist;
                 case ActionKind.Run:
                     return ActionGroup.Withdraw;
@@ -66,7 +66,7 @@ namespace SCoW.Core.Rules
             switch (g)
             {
                 case ActionGroup.Attack: return "Strike, shoot, or aim at a part.";
-                case ActionGroup.Assist: return "First aid, calm an ally, or swap places.";
+                case ActionGroup.Assist: return "First aid, items, special moves, calm an ally, or swap places.";
                 case ActionGroup.Hold: return "Guard, or catch your breath (SAN).";
                 case ActionGroup.Withdraw: return "Retreat one rank, or flee the fight.";
                 default: return string.Empty;
