@@ -122,6 +122,15 @@ namespace SCoW.Core.Story
             return res;
         }
 
+        /// <summary>topicId 의 첫 맞는 Case 노드가 판정 노드면 그 노드(Core·PushCost 조회용, 상태를 바꾸지 않는다). 아니면 null.</summary>
+        public static StoryNode FindJudgeNode(StoryScript script, string topicId, IStateReader r)
+        {
+            StoryCase c = script.Pick(topicId, r);
+            StoryNode node;
+            if (c == null || !script.Nodes.TryGetValue(c.NodeId, out node) || !node.IsJudge) { return null; }
+            return node;
+        }
+
         private static StoryResolution AppendBranch(StoryScript script, string next, StoryResolution res, IStateReader r, IStateWriter w,
             Func<string, IList<StoryLine>> csv, List<string> errors)
         {

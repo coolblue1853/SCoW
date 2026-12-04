@@ -289,5 +289,57 @@ namespace SCoW.Core.Rules
                 default: return "Result : Failure";
             }
         }
+
+        /// <summary>행운 소모 상한(판정당, Q-GP-2 임시 가정). 실제 상한은 min(행운, 이 값).</summary>
+        public const int MaxLuckSpend = 30;
+
+        /// <summary>
+        /// 실패를 성공으로 바꾸는 데 필요한 행운(굴림값을 1점당 1씩 낮춤, 7판 소모). 이미 성공이면 0, 불가면 -1.
+        /// 불가: 기능 판정이 아님(SAN·행운·전투), 밀어붙인 뒤, 대실패, 상한(min(luck, MaxLuckSpend)) 초과, 굴림값이 1 아래로 내려가야 할 때.
+        /// 완벽주의 디버프에서는 일반 성공이 실패로 강등되므로 대성공 구간까지 낮춰야 한다.
+        /// </summary>
+        public static int LuckNeeded(RollResult r, int luck, RollKind kind, bool afterPush, bool perfectionism = false)
+        {
+            if (r.IsSuccess)
+            {
+                return 0;
+            }
+            if (kind != RollKind.Skill || afterPush || r.Level == SuccessLevel.Fumble)
+            {
+                return -1;
+            }
+            int cap = luck < MaxLuckSpend ? luck : MaxLuckSpend;
+            for (int n = 1; n <= cap && r.Value - n >= 1; n++)
+            {
+                if (IsSuccessLevel(Evaluate(r.Value - n, r.Target, perfectionism)))
+                {
+                    return n;
+                }
+            }
+            return -1;
+        }
+
+        private static bool IsSuccessLevel(SuccessLevel l)
+        {
+            return l == SuccessLevel.Success || l == SuccessLevel.CriticalSuccess;
+        }
+
+        /// <summary>
+        /// 행운을 써서 성공으로 만든다. 쓴 양(0 이면 소모 없음)을 돌려주고 luck 을 그만큼 줄인다.
+        /// 불가(LuckNeeded 가 -1)면 luck·결과 모두 그대로. 이미 성공이어도 소모하지 않는다.
+        /// </summary>
+        public static int SpendLuck(RollResult r, ref int luck, RollKind kind, bool afterPush, bool perfectionism, out RollResult result)
+        {
+            result = r;
+            int need = LuckNeeded(r, luck, kind, afterPush, perfectionism);
+            if (need <= 0)
+            {
+                return 0;
+            }
+            int v = r.Value - need;
+            result = new RollResult(v, r.Target, Evaluate(v, r.Target, perfectionism));
+            luck -= need;
+            return need;
+        }
     }
 }

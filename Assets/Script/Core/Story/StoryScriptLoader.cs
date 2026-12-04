@@ -124,6 +124,15 @@ namespace SCoW.Core.Story
             {
                 errors.Add(w + ": failText·failCost 는 core 노드에서만 쓴다");
             }
+            if (n.ContainsKey("pushCost"))
+            {
+                SCoW.Core.Rules.PushCost pc;
+                if (!SCoW.Core.Rules.PushCost.TryParse(Str(n, "pushCost"), out pc))
+                {
+                    errors.Add(w + " pushCost: none / san:주사위식 / hp:주사위식 / time:칸수 형식");
+                }
+                node.PushCost = pc;
+            }
             node.FailCost = node.Core && !n.ContainsKey("failCost") ? DefaultFailCost : Eff(n, "failCost", w, errors);
             List<object> choices = Get<List<object>>(n, "choices");
             if (choices != null)

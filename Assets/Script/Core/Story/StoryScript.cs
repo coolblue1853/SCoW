@@ -83,6 +83,11 @@ namespace SCoW.Core.Story
         public Effect[] FailCost = new Effect[0];
         /// <summary>Core 실패 시 실패 줄과 성공 줄 사이에 끼는 한 줄(CSV 참조, 비면 없음).</summary>
         public string FailText = "";
+        /// <summary>
+        /// 밀어붙이기 대가(GP-2). JSON "pushCost"("none"/"san:1d3*5"/"hp:1d6"/"time:1"), 없으면 기본(SAN 1d3*5). 판정 노드에서만 쓴다.
+        /// 핵심 단서(Core)는 실패 시 전진이 있으므로 밀어붙이기를 열지 않는다(PushPolicy.CanPush).
+        /// </summary>
+        public SCoW.Core.Rules.PushCost PushCost = SCoW.Core.Rules.PushCost.Default;
 
         public bool IsJudge
         {

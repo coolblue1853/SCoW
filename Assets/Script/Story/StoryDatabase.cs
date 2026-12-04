@@ -61,6 +61,21 @@ public static class StoryDatabase
     }
 
     /// <summary>
+    /// 판정 key 의 핵심 단서 여부·밀어붙이기 대가(GP-2). Judge.json 에 없는 판정은 기본값(핵심 아님, 기본 대가). 상태를 바꾸지 않는다.
+    /// </summary>
+    public static void GetJudgeRules(string key, out bool core, out SCoW.Core.Rules.PushCost pushCost)
+    {
+        core = false;
+        pushCost = SCoW.Core.Rules.PushCost.Default;
+        StoryScript script = LoadScript(JudgeScript);
+        if (script == null || GameRoot.Instance == null || GameRoot.Instance.State == null) { return; }
+        StoryNode node = StoryResolver.FindJudgeNode(script, key, new GameStateAccess(GameRoot.Instance.State));
+        if (node == null) { return; }
+        core = node.Core;
+        pushCost = node.PushCost;
+    }
+
+    /// <summary>
     /// 판정 결과 대사(Resources/Story/Judge.json, C-2 P12). key = 판정 이름(옛 Sub_Dialog) 또는 "SanCheck/키", legacyResult = Rollet 결과 문자열 그대로.
     /// 결과와 무관한 효과(Case.Pre·판정 노드 OnEnter)와 가지 효과는 이미 GameState 에 적용된다. 띄울 줄이 없으면(맞는 Case 없음·가지 없음) false.
     /// </summary>

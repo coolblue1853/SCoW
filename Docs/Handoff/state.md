@@ -55,3 +55,4 @@
 - 12-04: 남음: 솔로 전투 키·패드 불가(P0, Q-PT1/Q-GP-6), 수첩 탭 전환 키(P1, Q-PT2). 결과 `Docs/Review/FullPlaytest_1201.md`.
 - 12-04: 솔로 전투 키보드·패드 경로(`BattleSoloInput`, `GameInput.ConfirmDown`)·수첩 탭 순환(Q/R·LB/RB) 추가, Q-PT1·Q-PT2 갱신. EditMode 714 통과. 미검증: 실제 물리 패드, 전투 아이템 UI 키 경로. 결과 `Docs/Review/FullPlaytest_1201.md` 후속 절.
 - 12-04: GP-1 완료(G1 룰렛 확률 패널 `RollOdds`·Core, G2 핵심 단서 4곳 실패 전진 `core/failText/failCost`·`time:n` 효과). EditMode 737 통과, 플레이 모드로 패널·실패 전진(줄 3개·시간 +1)·스샷 `Docs/Review/GP1/` 확인. 전수 점검표 `Docs/Playtest/CoreClues.md`, Q-GP-7. 미검증: 실제 플레이 흐름에서 핵심 4곳 실패 재현, 패드 실장치.
+- 12-04: GP-2 완료(행운 소모 `SkillCheck.SpendLuck`·밀어붙이기 `PushPolicy/PushCost`·노드 `pushCost`, 룰렛 선택지 `RollChoicePanel` 클릭·1/2/3·방향+확인·패드 X/Y/B·Esc). 새 카운터 `luck.spent`(구세이브 0), I2 키 추가 없음(룰렛 패널은 영문 픽셀 글꼴). EditMode 756 통과, 플레이 모드 행운(키 1)·밀어붙이기(패드 Y·방향+Enter)·Esc 받아들이기 확인, 스샷 `Docs/Review/GP2/`. 미구현: 일차 끝 행운 회복(GP-3 훅), HUD 행운 표시, 실제 물리 패드. Q-GP-8.

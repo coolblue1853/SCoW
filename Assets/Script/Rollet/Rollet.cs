@@ -157,6 +157,7 @@ public class Rollet : MonoBehaviour
         UiGate.Push(PanelKind.Rollet);
         this.subject = subject;
         subDialog = skill; // 나중에 다이얼로그 결과 전송시 사용
+        ConfigureLuckPush(subject, point_sting, skill);
         ResetString();
         rolletSetUi.SetActive(true);
         this.skill.text = skill;
@@ -481,19 +482,166 @@ public class Rollet : MonoBehaviour
     {
         SoundManager.Instance.PenCircle();
         resultLevel = SkillCheck.Evaluate(resultInt, skillPoint, DataBaseManager.isDebuffPerfectionism);
+        if (pushed)
+        {
+            ResolvePushedRoll();
+        }
         resultEnd.text = SkillCheck.ToLegacyString(resultLevel);
-        ReactToResult();
         if (@string == "Sanity")
         {
+            ReactToResult();
             Invoke("OpenSanRollet", 1f);
         }
         else
         {
-            endButton.SetActive(true);
+            OfferChoices();
+        }
+    }
+    // GP-2: 실패 직후 행운 소모 / 밀어붙이기 / 받아들이기. 규칙은 Core(SkillCheck.SpendLuck·PushPolicy), 여기는 표시·입력 연결만.
+    private RollChoicePanel choicePanel;
+    private bool pushed;
+    private bool coreClue;
+    private PushCost pushCost = PushCost.Default;
+    private RollKind rollKind = RollKind.Combat;
+    private void ConfigureLuckPush(string subj, string pointName, string skillName)
+    {
+        pushed = false;
+        rollKind = PushPolicy.Classify(subj, pointName);
+        coreClue = false;
+        pushCost = PushCost.Default;
+        if (subj == "dialog")
+        {
+            StoryDatabase.GetJudgeRules(skillName, out coreClue, out pushCost);
+        }
+        if (choicePanel != null)
+        {
+            choicePanel.Hide();
+        }
+    }
+    private void OfferChoices()
+    {
+        RollResult cur = new RollResult(resultInt, skillPoint, resultLevel);
+        bool perfectionism = DataBaseManager.isDebuffPerfectionism;
+        int luck = DataBaseManager.luk;
+        int need = SkillCheck.LuckNeeded(cur, luck, rollKind, pushed, perfectionism);
+        bool canPush = PushPolicy.CanPush(rollKind, resultLevel, pushed, coreClue, pushCost);
+        if (IsResultSuccess || rollKind != RollKind.Skill || pushed || (need < 0 && !canPush))
+        {
+            ShowEndButton();
+            return;
+        }
+        if (choicePanel == null)
+        {
+            choicePanel = RollChoicePanel.Create(resultEnd);
+        }
+        RollChoicePanel.Choice[] choices = new RollChoicePanel.Choice[3];
+        string[] labels = new string[3];
+        bool[] enabled = new bool[3];
+        int n = 0;
+        choices[n] = RollChoicePanel.Choice.Luck;
+        enabled[n] = need > 0;
+        labels[n] = need > 0 ? "1 Luck -" + need + " : Success  (Luck " + luck + ")"
+            : "1 Luck : need " + (resultInt - skillPoint) + ", limit " + SkillCheck.MaxLuckSpend + ", have " + luck;
+        n++;
+        if (canPush)
+        {
+            choices[n] = RollChoicePanel.Choice.Push;
+            enabled[n] = true;
+            labels[n] = (n + 1) + " Push : reroll, if fail " + pushCost.Preview;
+            n++;
+        }
+        choices[n] = RollChoicePanel.Choice.Accept;
+        enabled[n] = true;
+        labels[n] = (n + 1) + " Accept";
+        n++;
+        choicePanel.Show(n, choices, labels, enabled, OnChoice);
+    }
+    private void OnChoice(RollChoicePanel.Choice c)
+    {
+        if (c == RollChoicePanel.Choice.Luck)
+        {
+            int luck = DataBaseManager.luk;
+            RollResult after;
+            int spent = SkillCheck.SpendLuck(new RollResult(resultInt, skillPoint, resultLevel), ref luck, rollKind, pushed, DataBaseManager.isDebuffPerfectionism, out after);
+            if (spent > 0)
+            {
+                DataBaseManager.luk = luck;
+                GameState state = GameRoot.Instance.State;
+                if (state != null)
+                {
+                    state.SetCounter(LuckKeys.Spent, state.GetCounter(LuckKeys.Spent) + spent);
+                }
+                resultInt = after.Value;
+                resultLevel = after.Level;
+                resultString.text = "Dice : " + resultInt;
+                resultEnd.text = SkillCheck.ToLegacyString(resultLevel);
+                SoundManager.Instance.PenCircle();
+            }
+            Invoke("ShowEndButton", 0.3f);
+        }
+        else if (c == RollChoicePanel.Choice.Push)
+        {
+            pushed = true;
+            isClick = false;
+            resultString.text = "Dice : --";
+            resultEnd.text = "Result : --";
+            ActiveRollet();
+            if (!SettingsService.Current.FastRoll)
+            {
+                Invoke("FastStop", 0.9f); // 짧은 연출(자동 정지). 빠른 굴림은 ActiveRollet 이 이미 예약한다
+            }
+        }
+        else
+        {
+            Invoke("ShowEndButton", 0.15f);
+        }
+    }
+    // 결과가 확정된 뒤(행운·밀어붙이기 선택이 끝난 뒤) 동료 반응·교환 페널티를 한 번만 적용하고 끝 버튼을 연다.
+    private void ShowEndButton()
+    {
+        ReactToResult();
+        endButton.SetActive(true);
+    }
+    // 밀어붙인 재굴림: 실패면 더 나쁜 결과(대실패)로 격상하고 대가를 치른다. 대가는 판정 없이 직접 깎는다(SAN 판정·광기와 이중 적용 금지).
+    private void ResolvePushedRoll()
+    {
+        RollResult second = PushPolicy.ResolvePushed(new RollResult(resultInt, skillPoint, resultLevel));
+        resultLevel = second.Level;
+        resultString.text = "Dice : " + resultInt;
+        if (second.IsSuccess)
+        {
+            return;
+        }
+        int amount = pushCost.Roll(UnityRng.Instance);
+        switch (pushCost.Kind)
+        {
+            case PushCostKind.San:
+                amount = Mathf.Min(amount, Mathf.Max(0, DataBaseManager.nowSan - 1)); // 대가로는 죽거나 미치지 않는다
+                if (amount > 0)
+                {
+                    BillowUIManager.Instance.SanDown(amount);
+                }
+                break;
+            case PushCostKind.Hp:
+                amount = Mathf.Min(amount, Mathf.Max(0, DataBaseManager.nowHP - 1));
+                if (amount > 0)
+                {
+                    BillowUIManager.Instance.HpDown(amount);
+                }
+                break;
+            case PushCostKind.Time:
+                SCoW.Core.Story.GameStateAccess acc = new SCoW.Core.Story.GameStateAccess(GameRoot.Instance.State);
+                new SCoW.Core.Story.AdvanceTime(amount).Apply(acc, acc, null);
+                break;
         }
     }
     public void EndRollet()
     {
+        if (choicePanel != null)
+        {
+            choicePanel.Hide();
+        }
+        pushed = false;
         AssistChipsView.CloseIfAny();
         assistChoice = null;
         assistDice = 0;
