@@ -117,6 +117,19 @@ namespace SCoW.Tests
         }
 
         [Test]
+        public void LuckAfterRoll_keeps_luck_bonus_over_reroll()
+        {
+            EndingRecord r = new EndingRecord();
+            r.CarryChoice = CarryOver.Luck;
+            Assert.AreEqual(50, CarryOver.LuckAfterRoll(r, 50));
+            r.CountRun(EndingCatalog.Symbol);
+            Assert.AreEqual(60, CarryOver.LuckAfterRoll(r, 50));
+            Assert.AreEqual(99, CarryOver.LuckAfterRoll(r, 95));
+            r.CarryChoice = CarryOver.Skill;
+            Assert.AreEqual(50, CarryOver.LuckAfterRoll(r, 50));
+        }
+
+        [Test]
         public void Apply_luck_adds_ten_capped_at_99_and_unavailable_does_nothing()
         {
             EndingRecord r = new EndingRecord();

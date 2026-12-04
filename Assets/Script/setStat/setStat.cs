@@ -71,7 +71,7 @@ public class setStat : MonoBehaviour
             sanTxt.text = DataBaseManager.san.ToString();
             sanGuage.fillAmount = ((float)DataBaseManager.san / 100);
 
-            DataBaseManager.luk = (Random.Range(1, 7) + Random.Range(1, 7) + Random.Range(1, 7)) * 5;
+            DataBaseManager.luk = SCoW.Core.Save.CarryOver.LuckAfterRoll(EndingService.Current, (Random.Range(1, 7) + Random.Range(1, 7) + Random.Range(1, 7)) * 5);
             lukTxt.text = DataBaseManager.luk.ToString();
             lukGuage.fillAmount = ((float)DataBaseManager.luk / 100);
 
@@ -125,7 +125,7 @@ public class setStat : MonoBehaviour
         sanTxt.text = DataBaseManager.san.ToString();
         sanGuage.fillAmount = ((float)DataBaseManager.san / 100);
 
-        DataBaseManager.luk = (Random.Range(1, 7) + Random.Range(1, 7) + Random.Range(1, 7)) * 5;
+        DataBaseManager.luk = SCoW.Core.Save.CarryOver.LuckAfterRoll(EndingService.Current, (Random.Range(1, 7) + Random.Range(1, 7) + Random.Range(1, 7)) * 5);
         lukTxt.text = DataBaseManager.luk.ToString();
         lukGuage.fillAmount = ((float)DataBaseManager.luk / 100);
 

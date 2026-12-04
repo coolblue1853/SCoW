@@ -129,6 +129,17 @@ namespace SCoW.Core.Save
             return true;
         }
 
+        /// <summary>캐릭터 생성에서 행운을 (재)굴린 직후 부른다. 행운 보너스를 골랐다면 굴림값에 얹는다(굴림이 NewGame 때 얹은 보너스를 덮어쓰므로).</summary>
+        public static int LuckAfterRoll(EndingRecord r, int rolled)
+        {
+            if (!IsAvailable(r) || r.CarryChoice != Luck)
+            {
+                return rolled;
+            }
+            int luck = rolled + LuckBonus;
+            return luck > MaxLuck ? (rolled > MaxLuck ? rolled : MaxLuck) : luck;
+        }
+
         /// <summary>새 게임 상태에 선택한 보너스를 얹는다. 적용했으면 true.</summary>
         public static bool Apply(EndingRecord r, GameState s)
         {
