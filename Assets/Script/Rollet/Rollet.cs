@@ -246,6 +246,55 @@ public class Rollet : MonoBehaviour
         double chance = SkillCheck.SuccessChance(ActiveCondition, skillPoint, DataBaseManager.isDebuffPerfectionism, assistDice);
         succesProbability = (float)chance;
         expect.text = "Probability : " + ProbabilityLabel(succesProbability) + PercentSuffix(subDialog, chance);
+        RefreshOddsPanel();
+    }
+    // GP-1 G1: 보통/어려움/극단 % 와 보너스·페널티 칩. expect 를 복제해 바로 아래 한 줄로 둔다(글꼴·크기 상속). ShowHints 와 ??? 판정은 숨긴다.
+    private TextMeshProUGUI oddsText;
+    private RollOdds oddsCache;
+    private bool oddsCached;
+    private Condition oddsCond;
+    private int oddsTarget;
+    private bool oddsPerfect;
+    private int oddsAssist;
+    private void RefreshOddsPanel()
+    {
+        if (oddsText == null)
+        {
+            oddsText = Instantiate(expect, expect.transform.parent);
+            oddsText.name = "OddsText";
+            oddsText.raycastTarget = false;
+            RectTransform rt = oddsText.rectTransform;
+            rt.anchoredPosition = expect.rectTransform.anchoredPosition + new Vector2(0f, -expect.rectTransform.rect.height - 4f);
+        }
+        bool hidden = !SettingsService.Current.ShowHints || (subDialog != null && subDialog.StartsWith("???", System.StringComparison.Ordinal));
+        oddsText.gameObject.SetActive(!hidden);
+        if (hidden)
+        {
+            return;
+        }
+        Condition cond = ActiveCondition;
+        bool perfectionism = DataBaseManager.isDebuffPerfectionism;
+        if (!oddsCached || oddsCond != cond || oddsTarget != skillPoint || oddsPerfect != perfectionism || oddsAssist != assistDice)
+        {
+            oddsCache = RollOdds.Compute(cond, skillPoint, perfectionism, assistDice); // 최대 10^6 번 세므로 입력이 같으면 다시 세지 않는다
+            oddsCached = true;
+            oddsCond = cond;
+            oddsTarget = skillPoint;
+            oddsPerfect = perfectionism;
+            oddsAssist = assistDice;
+        }
+        RollOdds o = oddsCache;
+        // 보통 % 는 위 Probability 줄에 이미 있다. 이 룰렛 UI 는 영문 픽셀 글꼴(한글 글리프 없음)이라 문구도 영문(옆 Condition/Probability 와 동일).
+        string line = "Hard " + o.HardPercent + "%  Ext " + o.ExtremePercent + "%";
+        if (o.BonusDice > 0)
+        {
+            line += "  Bonus +" + o.BonusDice;
+        }
+        if (o.PenaltyDice > 0)
+        {
+            line += "  Pen -" + o.PenaltyDice;
+        }
+        oddsText.text = line;
     }
     private static bool ChipsUnderPointer()
     {
