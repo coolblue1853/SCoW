@@ -163,7 +163,6 @@ public sealed partial class SettingsView : MonoBehaviour
         AddChoice(DifficultyTab, SaveText.Pick("난이도", "Difficulty"), levels, () => SettingsService.Current.DifficultyIndex, i => SaveSettings(d => d.DifficultyIndex = i));
         string[] intents = { SaveText.Pick("끔", "Off"), SaveText.Pick("종류", "Kind"), SaveText.Pick("종류+대상", "Kind+Target"), SaveText.Pick("+피해", "+Damage") };
         AddChoice(DifficultyTab, SaveText.Pick("적 의도 공개", "Enemy Intent"), intents, () => IntentLevel.Clamp(SettingsService.Current.BattleIntentLevel), i => SaveSettings(d => d.BattleIntentLevel = i));
-        AddToggle(DifficultyTab, SaveText.Pick("옛 룰렛 전투 (솔로)", "Legacy Roulette Battle"), () => SettingsService.Current.LegacyRoulette, v => SaveSettings(d => d.LegacyRoulette = v));
         BuildLimbRow(DifficultyTab);
         AddToggle(DifficultyTab, SaveText.Pick("번쩍임 줄이기", "Reduce Flashing"), () => SettingsService.Current.ReduceFlash, v => SaveSettings(d => d.ReduceFlash = v));
     }

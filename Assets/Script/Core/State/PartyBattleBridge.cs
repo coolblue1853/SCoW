@@ -26,11 +26,12 @@ namespace SCoW.Core.State
 
         /// <summary>
         /// 전투를 파티 View 가 맡을지(GP-7). 명단 2명 이상이면 항상 파티 View(옛 경로에는 동료가 없다).
-        /// 1명(솔로)은 옛 룰렛 옵션이 꺼져 있을 때만 1인 파티 View, 0명이면 맡지 않는다.
+        /// 1명(솔로)은 사용자가 만든 원래 전투 화면(BattleManager, 림버스·루이나식)을 쓴다(12-04 사용자 지시로 GP-7 기본값 되돌림).
+        /// legacyRoulette 는 세이브 호환을 위해 인자만 남긴다(값과 무관).
         /// </summary>
         public static bool UsesPartyView(bool legacyRoulette, int rosterCount)
         {
-            return rosterCount >= 2 || (rosterCount == 1 && !legacyRoulette);
+            return rosterCount >= 2;
         }
 
         /// <summary>

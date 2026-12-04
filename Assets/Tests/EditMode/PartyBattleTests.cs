@@ -1291,10 +1291,10 @@ namespace SCoW.Tests
         // ---- GP-7: 솔로 = 1인 파티 ----
 
         [Test]
-        public void UsesPartyView_SoloFollowsLegacyOption_PartyAlways_EmptyNever()
+        public void UsesPartyView_SoloAlwaysOriginalView_PartyAlways_EmptyNever()
         {
-            Assert.IsTrue(PartyBattleBridge.UsesPartyView(false, 1), "솔로 기본: 1인 파티 View");
-            Assert.IsFalse(PartyBattleBridge.UsesPartyView(true, 1), "옛 룰렛 옵션: 솔로는 옛 경로");
+            Assert.IsFalse(PartyBattleBridge.UsesPartyView(false, 1), "솔로는 옵션과 무관하게 원래 전투 화면");
+            Assert.IsFalse(PartyBattleBridge.UsesPartyView(true, 1), "솔로는 옵션과 무관하게 원래 전투 화면");
             Assert.IsTrue(PartyBattleBridge.UsesPartyView(true, 2), "동료가 있으면 옵션과 무관하게 View");
             Assert.IsTrue(PartyBattleBridge.UsesPartyView(false, 3));
             Assert.IsFalse(PartyBattleBridge.UsesPartyView(false, 0));
