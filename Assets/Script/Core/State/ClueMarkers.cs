@@ -15,6 +15,32 @@ namespace SCoW.Core.State
             { "Accident Site", new[] { "Accident Site : Check" } },
         };
 
+        /// <summary>핵심 판정 완료 플래그 키(세이브 추가 키). 기록 상한(60줄)으로 잘려도 남는다.</summary>
+        public static string DoneFlag(string label)
+        {
+            return "clueDone." + label;
+        }
+
+        /// <summary>판정이 핵심 판정 이름이면 완료 플래그를 세운다. ActionLog.Add 가 부른다.</summary>
+        public static void NoteCheck(SCoW.Core.Story.IStateWriter w, string label)
+        {
+            if (w == null || string.IsNullOrEmpty(label))
+            {
+                return;
+            }
+            foreach (string[] labels in ByObject.Values)
+            {
+                for (int i = 0; i < labels.Length; i++)
+                {
+                    if (labels[i] == label)
+                    {
+                        w.SetFlag(DoneFlag(label), true);
+                        return;
+                    }
+                }
+            }
+        }
+
         /// <summary>오브젝트가 핵심 단서 지점이면 true 와 핵심 판정 이름들.</summary>
         public static bool TryGetLabels(string objectName, out string[] labels)
         {
@@ -30,9 +56,17 @@ namespace SCoW.Core.State
             {
                 return false;
             }
-            List<LogEntry> all = ActionLog.Load(s);
+            List<LogEntry> all = null;
             for (int i = 0; i < labels.Length; i++)
             {
+                if (s.GetFlag(DoneFlag(labels[i])))
+                {
+                    continue;
+                }
+                if (all == null)
+                {
+                    all = ActionLog.Load(s); // 플래그 도입 전 세이브: 기록에 남은 판정으로 판단
+                }
                 if (!Done(all, labels[i]))
                 {
                     return true;

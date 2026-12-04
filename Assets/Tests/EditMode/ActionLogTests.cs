@@ -133,6 +133,21 @@ namespace SCoW.Tests
         }
 
         [Test]
+        public void ClueMarker_StaysDoneAfterLogTrimmedPast60()
+        {
+            GameState s = AtTime(1);
+            Assert.IsTrue(ClueMarkers.IsPending(s, "Sewer"));
+            ActionLog.Add(s, Check("Sewer : Picking", 90, 40, SuccessLevel.Failure));
+            Assert.IsFalse(ClueMarkers.IsPending(s, "Sewer"));
+            for (int i = 0; i < ActionLog.MaxEntries + 5; i++)
+            {
+                ActionLog.Add(s, Check("c" + i, i, 50, SuccessLevel.Failure));
+            }
+            Assert.AreEqual(ActionLog.MaxEntries, ActionLog.Load(s).Count);
+            Assert.IsFalse(ClueMarkers.IsPending(s, "Sewer"));
+        }
+
+        [Test]
         public void AddChoice_RecordsNonCheckEntry()
         {
             GameState s = AtTime(8);

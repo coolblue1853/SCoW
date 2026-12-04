@@ -84,6 +84,10 @@ namespace SCoW.Core.State
                 all.RemoveAt(0);
             }
             w.SetText(Key, Serialize(all));
+            if (c.Kind == LogKind.Check)
+            {
+                ClueMarkers.NoteCheck(w, c.Label); // 60줄 상한으로 기록이 잘려도 핵심 판정 완료는 남긴다
+            }
         }
 
         public static void AddChoice(GameState s, string label, string note)
