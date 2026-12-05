@@ -32,3 +32,4 @@
 
 - 필요한 아트가 있으면 **바로바로 '픽셀렙 모션생성' 세션에 의뢰**해서 맞는 해상도로 받아 온다(이전 "금요일 모아 전달" 대체). `Docs/GraphicsNeeds.md` 에도 기록한다.
 - 파비안 뒤손 결손 세트 사용자 합격(픽셀렙 세션 보고): `Docs/ArtCandidates/Fabian/limb/`(정지 handL_still, 대기 lhidle_1 170ms, 걷기 lhwalk_1 120ms, 달리기 lhrun_2 90ms).
+- 파비안 팔+다리+목발 세트도 합격(정지 alc_still, 대기 acidle_1 170ms, 걷기 acwalk_1 150ms). 이로써 결손 세트 전부 완료. 게임 적용(`Assets/Resources/Limb/LimbSpriteSets.asset` 33칸)은 기본 파비안 모션 적용과 함께 다음 작업으로. `Docs/ArtCandidates/` 커밋 여부는 사용자 결정 대기.
