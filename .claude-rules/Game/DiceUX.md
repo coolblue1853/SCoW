@@ -287,6 +287,8 @@ public sealed class DiceTiming { float Appear, Roll, Settle, Hold; static DiceTi
 | 대상 선택 | 포인터가 가리키는 적 액터 쪽으로 카메라 약한 이동(기존 `SelectEnemy` 의 `ZoomUp/Midle/Down` 를 3칸 일반화 `ZoomTo(actor)`) + 외곽선. 3경로 같은 대상 이동 |
 | 대결 | 3A-5 의 박자. 카메라 중점 = 두 액터 중점, 줌 11~13, 회전 = 프로필 `RotateDeg` 부호만 방향에 맞춤 |
 | 복귀 | 대결 끝 0.3초 안에 `ResetCam` + 액터 제자리 |
+| 단차(12-05 사용자) | 일렬 금지. 슬롯마다 발 y 를 약 ±7px(320×180 기준) 엇갈리게, 뒷줄 밝기 0.82, 발밑 타원 그림자, y 가 작은 쪽(화면 아래=앞)이 위에 그려지도록 정렬 순서, HP/SAN 바는 유닛 위 레이어. 목업 `Docs/ArtCandidates/preview_battle_mock2.png`(_x4), 원판 `preview_battle_mock.png` |
+| 적 아트(12-05) | `Docs/ArtCandidates/Enemy/e2_mass.png`(96) 만 합격, 나머지 적 시안 보류 — 기존 적 스프라이트 유지 |
 
 ### 3A-5. 한 행동 박자 (3-2 시간 목표 유지, 기본 1.5초·빠른 0.5초)
 
