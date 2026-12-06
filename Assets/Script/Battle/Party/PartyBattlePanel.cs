@@ -39,6 +39,7 @@ public sealed class PartyBattlePanel
     private readonly RectTransform _below;
     private readonly RectTransform _above;
     private readonly Image[] _edges;
+    private readonly Image _threatMark;
     private bool _focused;
     private bool _threatened;
     private int _maxHp;
@@ -113,12 +114,13 @@ public sealed class PartyBattlePanel
         _group = go.GetComponent<CanvasGroup>();
         _below = PartyBattleUi.Holder(Rect, "Below");
         _above = PartyBattleUi.Holder(Rect, "Above");
-        _edges = new Image[4];
-        for (int i = 0; i < 4; i++)
+        _edges = new Image[8];
+        for (int i = 0; i < 8; i++)
         {
-            _edges[i] = PartyBattleUi.Edge(Rect, "Edge" + i, i);
+            _edges[i] = PartyBattleUi.Corner(Rect, "Corner" + i, i);
         }
         _outline = _edges[0];
+        _threatMark = PartyBattleUi.Box(_above, "ThreatMark", new Vector2(72f, 10f), new Vector2(0f, 14f), new Color(0.95f, 0.2f, 0.2f, 0f));
         _portrait = PartyBattleUi.Box(Rect, "Hit", Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0f));
         _portrait.gameObject.SetActive(false);
         _name = PartyBattleUi.Label(_below, font, "Name", new Vector2(220f, 30f), new Vector2(0f, -18f), 24, TextAnchor.MiddleCenter);
@@ -268,7 +270,9 @@ public sealed class PartyBattlePanel
     {
         if (_stage)
         {
-            Color edge = _focused ? new Color(1f, 0.85f, 0.3f, 0.95f) : (_threatened ? new Color(0.95f, 0.2f, 0.2f, 0.85f) : new Color(1f, 0.85f, 0.3f, 0f));
+            // 대상(포커스) = 노란 모서리 괄호, 적 의도 노림 = 머리 위 붉은 막대(상자 아님, 동시에 여러 개여도 구분됨)
+            Color edge = _focused ? new Color(1f, 0.85f, 0.3f, 0.95f) : new Color(1f, 0.85f, 0.3f, 0f);
+            _threatMark.color = new Color(0.95f, 0.2f, 0.2f, _threatened ? 0.9f : 0f);
             for (int i = 0; i < _edges.Length; i++)
             {
                 _edges[i].color = edge;
@@ -342,6 +346,22 @@ public static class PartyBattleUi
     }
 
     /// <summary>몸 상자 테두리 한 변(0 위 1 아래 2 왼 3 오른), 두께 5.</summary>
+    /// <summary>모서리 괄호 조각: corner 0~3 = 가로 팔(좌상·우상·좌하·우하), 4~7 = 세로 팔.</summary>
+    public static Image Corner(RectTransform parent, string name, int index)
+    {
+        Image img = Box(parent, name, Vector2.zero, Vector2.zero, new Color(1f, 0.85f, 0.3f, 0f));
+        RectTransform r = img.rectTransform;
+        int c = index % 4;
+        float x = (c == 1 || c == 3) ? 1f : 0f;
+        float y = c < 2 ? 1f : 0f;
+        r.anchorMin = new Vector2(x, y);
+        r.anchorMax = new Vector2(x, y);
+        r.pivot = new Vector2(x, y);
+        r.sizeDelta = index < 4 ? new Vector2(40f, 6f) : new Vector2(6f, 40f);
+        r.anchoredPosition = Vector2.zero;
+        return img;
+    }
+
     public static Image Edge(RectTransform parent, string name, int side)
     {
         Image img = Box(parent, name, Vector2.zero, Vector2.zero, new Color(1f, 0.85f, 0.3f, 0f));

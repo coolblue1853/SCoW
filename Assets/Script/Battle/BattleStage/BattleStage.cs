@@ -99,6 +99,9 @@ public sealed class BattleStage
         get { return _actors.Values; }
     }
 
+    /// <summary>대결 클로즈업 중이면 true(유닛 이름표·막대를 숨겨 전투 로그와 겹치지 않게 한다).</summary>
+    public bool Zoomed { get; private set; }
+
     /// <summary>대결 클로즈업: 두 인물의 중점으로 팬하고 조인다.</summary>
     public void FocusClash(StageActor a, StageActor b, float seconds = ClashSeconds)
     {
@@ -106,6 +109,7 @@ public sealed class BattleStage
         {
             return;
         }
+        Zoomed = true;
         float x;
         float y;
         BattleStageLayout.ClashFocus(a.Place, b.Place, out x, out y);
@@ -119,6 +123,7 @@ public sealed class BattleStage
         {
             return;
         }
+        Zoomed = false;
         MoveCamera(new Vector3(Center.x, Center.y, _camPos.z), _frameSize, seconds);
     }
 

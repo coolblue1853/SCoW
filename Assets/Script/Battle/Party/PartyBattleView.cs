@@ -261,7 +261,8 @@ public sealed partial class PartyBattleView : MonoBehaviour
         }
         foreach (KeyValuePair<string, PartyBattlePanel> kv in Panels)
         {
-            kv.Value.SetBelowVisible(!open || !menu.Overlaps(kv.Value.BelowRect()));
+            bool zoomed = _stage != null && _stage.Zoomed;
+            kv.Value.SetBelowVisible(!zoomed && (!open || !menu.Overlaps(kv.Value.BelowRect())));
         }
     }
 
