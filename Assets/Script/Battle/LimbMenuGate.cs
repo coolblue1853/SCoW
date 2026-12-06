@@ -95,6 +95,11 @@ public static class LimbMenuGate
                     }
                     break;
                 case "SetAciton":
+                case "ClickButton": // 무술 버튼(martialarts)은 실제 프리팹에서 ClickButton 을 부른다
+                    if (b.name != "martialarts" && FirstMethod(b) == "ClickButton")
+                    {
+                        break;
+                    }
                     RelabelBody(b.gameObject, body ? LimbText.BodyStrikeLabel(LimbRuntime.BodyStrikeOf(s)) : null);
                     break;
             }
@@ -158,8 +163,15 @@ public static class LimbMenuGate
             }
             existing = go.transform;
             RectTransform rt = (RectTransform)go.transform;
-            rt.anchoredPosition = new Vector2(0f, -((RectTransform)menu.transform).rect.height * 0.5f - 40f);
-            rt.sizeDelta = new Vector2(900f, 60f);
+            // 메뉴 중심은 화면 아래 패널 안이라 아래로 내리면 화면 밖이다. 버튼 줄 바로 위 장면 영역에 띄운다(실측: 화면 1캔버스 단위 약 2.6픽셀).
+            rt.anchoredPosition = new Vector2(-120f, ((RectTransform)menu.transform).rect.height * 0.5f + 50f);
+            rt.sizeDelta = new Vector2(520f, 40f);
+            TMP_Text label = go.GetComponent<TMP_Text>();
+            label.enableAutoSizing = false;
+            label.fontSize = 12f;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.alignment = TextAlignmentOptions.Center;
+            label.color = new Color(1f, 0.85f, 0.5f, 1f);
         }
         existing.gameObject.SetActive(true);
         existing.GetComponent<TMP_Text>().text = text;

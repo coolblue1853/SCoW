@@ -165,6 +165,24 @@ public sealed class PartyBattlePanel
         _above.anchoredPosition = new Vector2(0f, size.y * 0.5f);
     }
 
+    /// <summary>무대형: 몸 아래 이름·막대 영역(캔버스 로컬)이 메뉴와 겹칠 때 통째로 가린다.</summary>
+    public void SetBelowVisible(bool visible)
+    {
+        if (_stage && _below.gameObject.activeSelf != visible)
+        {
+            _below.gameObject.SetActive(visible);
+        }
+    }
+
+    /// <summary>무대형: 몸 아래 이름·막대가 차지하는 캔버스 로컬 사각형.</summary>
+    public Rect BelowRect()
+    {
+        float h = 80f;
+        Vector2 c = Rect.anchoredPosition;
+        float bottom = c.y - Rect.sizeDelta.y * 0.5f;
+        return new Rect(c.x - 80f, bottom - h, 160f, h);
+    }
+
     public void Refresh(IBattleUnit unit)
     {
         PartyMember m = unit as PartyMember;

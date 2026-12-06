@@ -713,6 +713,7 @@ public sealed class PartyBattleDirector : MonoBehaviour
         if (body && kind == ActionKind.Melee)
         {
             label = LimbText.BodyStrikeLabel(strike);
+            tip = LimbText.WeaponLockedEn; // 사유 한 줄(솔로 LimbReason 과 같은 문구). 원래 설명보다 짧아 툴팁이 힌트 줄을 넘지 않는다
         }
         string why = blocked ? (body ? LimbText.WeaponLockedEn : "Your injuries prevent this.") : (shaken ? "Too shaken to aim." : (hotHeaded ? "Too hot-headed to run." : tip));
         list.Add(new ActionOption { Label = label, Tip = why, Kind = kind, NoTarget = noTarget, Enabled = !blocked && !hotHeaded && _field.ValidTargets(a, kind).Count > 0 });

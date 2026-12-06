@@ -42,10 +42,11 @@ public sealed class StageActor
         go.transform.SetParent(parent, false);
         Root = go.transform;
         Vector3 scale = look.Scale;
+        StagePlacement slot = BattleStageLayout.SlotWorldPos(unit.Side, unit.Rank);
         if (look.Sprite != null)
         {
             Vector3 size = look.Sprite.bounds.size;
-            scale *= BattleStageLayout.FitScale(size.x * Mathf.Abs(scale.x), size.y * Mathf.Abs(scale.y)); // 거대한 적(심해인)이 이웃을 가리지 않게
+            scale *= BattleStageLayout.FitScale(size.x * Mathf.Abs(scale.x), size.y * Mathf.Abs(scale.y), slot.FootY); // 거대한 적(심해인)이 이웃을 가리지 않게
         }
         Root.localScale = scale;
         GameObject b = new GameObject("Body");
@@ -63,7 +64,7 @@ public sealed class StageActor
         _shadow.sortingLayerName = "Background";
         float width = look.Sprite != null ? look.Sprite.bounds.size.x * 0.9f : 2f;
         s.transform.localScale = new Vector3(width, width * 0.28f, 1f);
-        SetPlacement(BattleStageLayout.SlotWorldPos(unit.Side, unit.Rank), center);
+        SetPlacement(slot, center);
     }
 
     public StagePlacement Place

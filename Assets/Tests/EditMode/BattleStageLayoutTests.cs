@@ -102,13 +102,41 @@ namespace SCoW.Tests
         [Test]
         public void FitScale_ShrinksOnlyOversized()
         {
-            Assert.AreEqual(1f, BattleStageLayout.FitScale(4.9f, 8.8f), 0.0001f);
-            Assert.AreEqual(1f, BattleStageLayout.FitScale(BattleStageLayout.MaxActorWidth, BattleStageLayout.MaxActorHeight), 0.0001f);
-            float k = BattleStageLayout.FitScale(18.94f, 14.9f);
+            Assert.AreEqual(1f, BattleStageLayout.FitScale(4.9f, 8.8f, BattleStageLayout.SlotWorldPos(Side.Ally, 1).FootY), 0.0001f);
+            Assert.AreEqual(1f, BattleStageLayout.FitScale(BattleStageLayout.MaxActorWidth, BattleStageLayout.MaxActorHeight, BattleStageLayout.HeadTopLimitY - BattleStageLayout.MaxActorHeight), 0.0001f);
+            float k = BattleStageLayout.FitScale(18.94f, 14.9f, BattleStageLayout.BaseFootY);
             Assert.Less(k, 1f);
             Assert.LessOrEqual(18.94f * k, BattleStageLayout.MaxActorWidth + 0.0001f);
-            Assert.LessOrEqual(14.9f * k, BattleStageLayout.MaxActorHeight + 0.0001f);
-            Assert.AreEqual(BattleStageLayout.MaxActorHeight / 20f, BattleStageLayout.FitScale(2f, 20f), 0.0001f);
+            Assert.LessOrEqual(14.9f * k, BattleStageLayout.MaxHeightAt(BattleStageLayout.BaseFootY) + 0.0001f);
+            Assert.AreEqual(BattleStageLayout.MaxHeightAt(BattleStageLayout.BaseFootY) / 20f, BattleStageLayout.FitScale(2f, 20f, BattleStageLayout.BaseFootY), 0.0001f);
+        }
+
+        [Test]
+        public void BackRowHeadStaysInsideFrame_ForGiantEnemy()
+        {
+            for (int r = 0; r < 3; r++)
+            {
+                float footY = BattleStageLayout.SlotWorldPos(Side.Enemy, r).FootY;
+                float k = BattleStageLayout.FitScale(9f, 14f, footY);
+                Assert.LessOrEqual(footY + 14f * k, BattleStageLayout.HeadTopLimitY + 0.0001f);
+                Assert.LessOrEqual(BattleStageLayout.HeadTopLimitY, BattleStageLayout.MinCameraSize * 0.8f);
+            }
+            Assert.Less(BattleStageLayout.MaxHeightAt(BattleStageLayout.SlotWorldPos(Side.Enemy, 1).FootY),
+                BattleStageLayout.MaxHeightAt(BattleStageLayout.SlotWorldPos(Side.Enemy, 0).FootY));
+        }
+
+        [Test]
+        public void ClashCamera_NeverShowsBelowBackdropFloor()
+        {
+            for (int ar = 0; ar < 3; ar++)
+            {
+                for (int er = 0; er < 3; er++)
+                {
+                    float x, y;
+                    BattleStageLayout.ClashFocus(BattleStageLayout.SlotWorldPos(Side.Ally, ar), BattleStageLayout.SlotWorldPos(Side.Enemy, er), out x, out y);
+                    Assert.GreaterOrEqual(y - BattleStageLayout.ClashCameraSize, BattleStageLayout.BackdropFloorY - 0.0001f);
+                }
+            }
         }
 
         [Test]
@@ -119,7 +147,7 @@ namespace SCoW.Tests
             float x, y;
             BattleStageLayout.ClashFocus(a, e, out x, out y);
             Assert.AreEqual((a.X + e.X) * 0.5f, x, 0.0001f);
-            Assert.AreEqual((a.FootY + e.FootY) * 0.5f + BattleStageLayout.BodyCenterLift, y, 0.0001f);
+            Assert.AreEqual(System.Math.Max((a.FootY + e.FootY) * 0.5f + BattleStageLayout.BodyCenterLift, BattleStageLayout.BackdropFloorY + BattleStageLayout.ClashCameraSize), y, 0.0001f);
             Assert.Less(BattleStageLayout.ClashCameraSize, BattleStageLayout.CameraSize(3));
         }
     }

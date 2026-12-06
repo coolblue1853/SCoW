@@ -233,6 +233,36 @@ public sealed partial class PartyBattleView : MonoBehaviour
                 kv.Value.SetBody((lo + hi) * 0.5f, new Vector2(Mathf.Abs(hi.x - lo.x), Mathf.Abs(hi.y - lo.y)));
             }
         }
+        HideBelowUnderMenu();
+    }
+
+    private static readonly Vector3[] Corners = new Vector3[4];
+
+    /// <summary>메뉴가 열려 있으면 메뉴와 겹치는 유닛의 이름·막대를 숨긴다(겹침 0). 메뉴가 없으면 모두 보인다.</summary>
+    private void HideBelowUnderMenu()
+    {
+        bool open = _mode == Mode.Menu && _menuRoot.gameObject.activeSelf && _menuRects.Count > 0;
+        Rect menu = default(Rect);
+        if (open)
+        {
+            Vector2 lo = new Vector2(float.MaxValue, float.MaxValue);
+            Vector2 hi = new Vector2(float.MinValue, float.MinValue);
+            for (int i = 0; i < _menuRects.Count; i++)
+            {
+                _menuRects[i].GetWorldCorners(Corners);
+                for (int c = 0; c < 4; c++)
+                {
+                    Vector3 p = _root.InverseTransformPoint(Corners[c]);
+                    lo = Vector2.Min(lo, p);
+                    hi = Vector2.Max(hi, p);
+                }
+            }
+            menu = Rect.MinMaxRect(lo.x, lo.y, hi.x, hi.y);
+        }
+        foreach (KeyValuePair<string, PartyBattlePanel> kv in Panels)
+        {
+            kv.Value.SetBelowVisible(!open || !menu.Overlaps(kv.Value.BelowRect()));
+        }
     }
 
     public Vector2 SlotPos(Side side, int rank)

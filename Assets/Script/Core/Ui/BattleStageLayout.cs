@@ -49,6 +49,10 @@ namespace SCoW.Core.Ui
         /// <summary>인물 한 명이 차지할 수 있는 최대 월드 폭·높이(거대한 적이 이웃을 가리지 않게).</summary>
         public const float MaxActorWidth = 9f;
         public const float MaxActorHeight = 10.5f;
+        /// <summary>머리 꼭대기가 넘지 않을 y(무대 중심 기준 위쪽). 화면 위쪽 약 14%는 순서 바·안내 글·의도 칩 자리로 비운다.</summary>
+        public const float HeadTopLimitY = 7.2f;
+        /// <summary>전투 배경 바닥 y(무대 중심 기준). 카메라 아랫단이 이보다 내려가면 검은 빈칸이 보인다(하수도·길 실측 약 -6.2).</summary>
+        public const float BackdropFloorY = -6.1f;
         /// <summary>정렬 순서 바닥(배경 스프라이트 순서보다 위).</summary>
         public const int SortBase = 100;
 
@@ -71,26 +75,33 @@ namespace SCoW.Core.Ui
             return Math.Max(MinCameraSize, half / AspectRatio);
         }
 
-        /// <summary>스프라이트의 월드 크기(폭, 높이)가 상한을 넘으면 줄일 배율(1 이하). 넘지 않으면 1.</summary>
-        public static float FitScale(float width, float height)
+        /// <summary>발 y 에서 서 있는 키 상한. 뒷줄은 발이 높으니 더 낮다(머리가 화면 위로 잘리지 않게).</summary>
+        public static float MaxHeightAt(float footY)
         {
+            return Math.Min(MaxActorHeight, HeadTopLimitY - footY);
+        }
+
+        /// <summary>스프라이트의 월드 크기(폭, 높이)가 상한(발 y 별 키 포함)을 넘으면 줄일 배율(1 이하). 넘지 않으면 1.</summary>
+        public static float FitScale(float width, float height, float footY)
+        {
+            float maxHeight = MaxHeightAt(footY);
             float k = 1f;
             if (width > MaxActorWidth && width > 0f)
             {
                 k = Math.Min(k, MaxActorWidth / width);
             }
-            if (height > MaxActorHeight && height > 0f)
+            if (height > maxHeight && height > 0f)
             {
-                k = Math.Min(k, MaxActorHeight / height);
+                k = Math.Min(k, maxHeight / height);
             }
             return k;
         }
 
-        /// <summary>대결 초점: 두 칸의 중점(x, 몸통 높이 y).</summary>
+        /// <summary>대결 초점: 두 칸의 중점(x, 몸통 높이 y). 카메라 아랫단이 배경 바닥 아래로 내려가지 않게 y 를 끌어올린다.</summary>
         public static void ClashFocus(StagePlacement a, StagePlacement b, out float x, out float y)
         {
             x = (a.X + b.X) * 0.5f;
-            y = (a.FootY + b.FootY) * 0.5f + BodyCenterLift;
+            y = Math.Max((a.FootY + b.FootY) * 0.5f + BodyCenterLift, BackdropFloorY + ClashCameraSize);
         }
     }
 }
