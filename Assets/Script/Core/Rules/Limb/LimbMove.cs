@@ -63,7 +63,7 @@ namespace SCoW.Core.Rules
 
         /// <summary>
         /// 행동 가능 여부. 손 규칙(UsableHands, 양손 무기, 목발·휠체어 중 양손 불가, 갈고리 받침)과 교환·도주(Move).
-        /// weaponHands: 0 맨손/무기 없음, 1 한 손, 2 양손. 손이 하나도 없으면 Guard·Swap·Run·Calm 만 가능.
+        /// weaponHands: 0 맨손/무기 없음, 1 한 손, 2 양손. 손이 하나도 없으면 무기·던지기·응급처치 불가(맨손 공격은 맨몸 공격으로 대체), 두손 무기는 손 하나로 대체(LimbWeapon.cs).
         /// </summary>
         public static bool CanUse(LimbSet set, ActionKind kind, int weaponHands)
         {
@@ -78,6 +78,8 @@ namespace SCoW.Core.Rules
                     return Move(set).CanSwap;
                 case ActionKind.Run:
                     return Move(set).CanFlee;
+                case ActionKind.Melee when weaponHands <= 0:
+                    return true; // 손이 없으면 발차기·물어뜯기·박치기(LimbWeapon.cs)
                 default:
                     return HandsOk(set, weaponHands);
             }
@@ -85,25 +87,11 @@ namespace SCoW.Core.Rules
 
         private static bool HandsOk(LimbSet set, int weaponHands)
         {
-            int usable = set.UsableHands;
-            if (usable == 0)
+            if (weaponHands > 0)
             {
-                return false;
+                return WeaponUseOf(set, weaponHands) != WeaponUse.Blocked;
             }
-            if (weaponHands < 2)
-            {
-                return true;
-            }
-            LegMode mode = Move(set).Mode;
-            if (mode == LegMode.A || mode == LegMode.W)
-            {
-                return false;
-            }
-            if (usable == 2)
-            {
-                return true;
-            }
-            return HookSupports(set, LimbPart.HandR, LimbPart.ArmR) || HookSupports(set, LimbPart.HandL, LimbPart.ArmL);
+            return set.UsableHands > 0;
         }
 
         private static MoveProfile MoveOneLeg(LimbSet set, LimbPart other, LimbPart lost)

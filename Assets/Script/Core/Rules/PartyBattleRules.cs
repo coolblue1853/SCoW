@@ -50,18 +50,19 @@ namespace SCoW.Core.Rules
         }
 
         /// <summary>공격 기능 키. 사격 = 사격, 단검 = 검술, 그 외 근접 = 무술.</summary>
-        public static string AttackSkillKey(PartyMember m, bool ranged)
+        public static string AttackSkillKey(PartyMember m, bool ranged, bool disarmed = false)
         {
             if (ranged)
             {
                 return CounterKeys.gunShotPoint;
             }
-            return FindWeapon(m, false) == "Dagger" ? CounterKeys.swordPoint : CounterKeys.martialArtsPoint;
+            return !disarmed && FindWeapon(m, false) == "Dagger" ? CounterKeys.swordPoint : CounterKeys.martialArtsPoint;
         }
 
-        public static DiceExpr AttackDamage(PartyMember m, bool ranged)
+        /// <summary>disarmed(양손 사용 불가, LimbLoss.md 2-3a)면 근접도 맨몸 공격이라 맨손 1D3.</summary>
+        public static DiceExpr AttackDamage(PartyMember m, bool ranged, bool disarmed = false)
         {
-            return BattleDamage.ForWeapon(FindWeapon(m, ranged));
+            return BattleDamage.ForWeapon(disarmed && !ranged ? null : FindWeapon(m, ranged));
         }
 
         /// <summary>보너스 다이스 순합(+/-)을 컨디션으로. 이 단계의 판정은 컨디션 한 단계만 쓴다(PT-4 에서 다중 보너스 다이스).</summary>

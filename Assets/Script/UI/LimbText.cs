@@ -199,6 +199,32 @@ public static class LimbText
     private static readonly string[] EnemyPartKo = { "머리", "팔", "다리" };
     private static readonly string[] EnemyPartEn = { "Head", "Arm", "Leg" };
 
+    /// <summary>I2 키 Limb_Body_Kick·Headbutt·Bite. 양손을 못 쓸 때 공격 버튼 이름(다인원 View 는 영문 임시, 룰렛 UI 와 같은 영문).</summary>
+    public static string BodyStrikeLabel(BodyStrike b)
+    {
+        switch (b)
+        {
+            case BodyStrike.Kick: return P("발차기", "Kick");
+            case BodyStrike.Bite: return P("물어뜯기", "Bite");
+            default: return P("박치기", "Headbutt");
+        }
+    }
+
+    /// <summary>I2 키 Limb_Weapon_Locked. 잠긴 무기 메뉴의 사유 한 줄.</summary>
+    public static string WeaponLocked
+    {
+        get { return P("양손을 쓸 수 없어 무기를 쥘 수 없다", "No usable hands: cannot hold a weapon"); }
+    }
+
+    /// <summary>I2 키 Limb_Weapon_OneHand. 두손 무기를 한손으로 쓸 때 안내(감점).</summary>
+    public static string WeaponOneHand
+    {
+        get { return P("한 손으로 쥔다: 명중 -" + (-LimbRules.OneHandSubMod), "One-handed grip: hit -" + (-LimbRules.OneHandSubMod)); }
+    }
+
+    /// <summary>다인원 View 영문 사유(I2 키 Limb_Weapon_Locked 와 같은 뜻).</summary>
+    public const string WeaponLockedEn = "No usable hands: cannot hold a weapon.";
+
     /// <summary>I2 키 Limb_Aim_Label. 다인원 View 메뉴 줄(영문 임시). shot 이면 사격 조준.</summary>
     public static string AimedLabel(bool shot)
     {

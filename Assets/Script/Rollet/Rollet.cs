@@ -150,7 +150,7 @@ public partial class Rollet : MonoBehaviour
     {
         AssistChipsView.CloseIfAny();
         // 신체 손상 보정(LimbLoss.md 2-2)은 목표치 산출 직후 이 한 곳에서만 더한다. 상한·하한 클램프는 합산 뒤. 끔이면 0, "???" 판정(적 기능)은 대상 아님.
-        int limbMod = skill.StartsWith("???", System.StringComparison.Ordinal) ? 0 : SCoW.Core.State.LimbRuntime.SkillMod(GameRoot.Instance.State, point_sting, weaponHands == 2);
+        int limbMod = skill.StartsWith("???", System.StringComparison.Ordinal) ? 0 : SCoW.Core.State.LimbRuntime.WeaponSkillMod(GameRoot.Instance.State, point_sting, weaponHands);
         // GP-3: 성장 보너스(일차 끝 판정으로 오른 기능치)는 기능 판정(Skill)에만 더한다. 체크 기록용 목표치도 여기서 정한다.
         growthSkill = null;
         growthTarget = 0;

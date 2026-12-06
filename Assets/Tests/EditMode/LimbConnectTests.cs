@@ -83,8 +83,8 @@ namespace SCoW.Tests
         public void ModeOn_TwoHandedWeaponGrayWhenOneHandCrippled_OneHandedStillOk()
         {
             GameState s = With(LimbMode.Standard, (LimbPart.HandL, LimbState.Crippled));
-            Assert.IsFalse(LimbRuntime.CanUse(s, ActionKind.Ranged, LimbDefs.WeaponHands("Rifle")));
-            Assert.IsFalse(LimbRuntime.CanUse(s, ActionKind.Melee, LimbDefs.WeaponHands("Bat")));
+            Assert.IsTrue(LimbRuntime.CanUse(s, ActionKind.Ranged, LimbDefs.WeaponHands("Rifle"))); // 한손 대체
+            Assert.AreEqual(WeaponUse.OneHandSub, LimbRuntime.WeaponUseOf(s, LimbDefs.WeaponHands("Bat")));
             Assert.IsTrue(LimbRuntime.CanUse(s, ActionKind.Ranged, LimbDefs.WeaponHands("Revolver")));
             Assert.IsTrue(LimbRuntime.CanUse(s, ActionKind.Melee, 0));
         }
@@ -93,8 +93,10 @@ namespace SCoW.Tests
         public void ModeOn_NoUsableHand_NoWeaponsButGuardAndRun()
         {
             GameState s = With(LimbMode.Standard, (LimbPart.ArmR, LimbState.Crippled), (LimbPart.ArmL, LimbState.Crippled));
-            Assert.IsFalse(LimbRuntime.CanUse(s, ActionKind.Melee, 0));
+            Assert.IsTrue(LimbRuntime.CanUse(s, ActionKind.Melee, 0)); // 맨몸 공격
+            Assert.IsTrue(LimbRuntime.NeedsBodyStrike(s));
             Assert.IsFalse(LimbRuntime.CanUse(s, ActionKind.Throw, 1));
+            Assert.IsFalse(LimbRuntime.CanUse(s, ActionKind.Ranged, LimbDefs.WeaponHands("Revolver")));
             Assert.IsTrue(LimbRuntime.CanUse(s, ActionKind.Guard, 0));
             Assert.IsTrue(LimbRuntime.CanUse(s, ActionKind.Run, 0));
         }

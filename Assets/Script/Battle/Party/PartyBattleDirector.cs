@@ -278,7 +278,7 @@ public sealed class PartyBattleDirector : MonoBehaviour
             _view.OpenMenu(leader, options, pick);
             yield return new WaitUntil(() => pick.Done);
             DefenseChoice choice = pick.Index == 1 ? DefenseChoice.Counter : DefenseChoice.Evasion;
-            string key = choice == DefenseChoice.Counter ? PartyBattleRules.AttackSkillKey(leader, false) : CounterKeys.evasionPoint;
+            string key = choice == DefenseChoice.Counter ? PartyBattleRules.AttackSkillKey(leader, false, _field.Disarmed(leader)) : CounterKeys.evasionPoint;
             SuccessLevel level = SuccessLevel.Failure;
             yield return RollLeader(choice == DefenseChoice.Counter ? "Fabian : Counter" : "Fabian : Dodge", key, leader.GetSkill(key),
                 Condition.Nomal, l => level = l, choice == DefenseChoice.Counter ? LeaderWeaponHands(leader, ActionKind.Melee) : 0);
@@ -516,11 +516,11 @@ public sealed class PartyBattleDirector : MonoBehaviour
         return list;
     }
 
-    private static string SkillKeyOf(PartyMember actor, ActionKind kind)
+    private string SkillKeyOf(PartyMember actor, ActionKind kind)
     {
         switch (kind)
         {
-            case ActionKind.Melee: return PartyBattleRules.AttackSkillKey(actor, false);
+            case ActionKind.Melee: return PartyBattleRules.AttackSkillKey(actor, false, _field.Disarmed(actor));
             case ActionKind.Ranged: return PartyBattleRules.AttackSkillKey(actor, true);
             case ActionKind.FirstAid:
             case ActionKind.Item: return CounterKeys.medicinePoint;
@@ -542,8 +542,12 @@ public sealed class PartyBattleDirector : MonoBehaviour
 
     // ---------- 신체 손상(LimbLoss.md 2-3): 파비안만 적용. 모드 끔이면 전부 통과 ----------
 
-    private static int LeaderWeaponHands(PartyMember m, ActionKind kind)
+    private int LeaderWeaponHands(PartyMember m, ActionKind kind)
     {
+        if (kind == ActionKind.Melee && _field.Disarmed(m))
+        {
+            return 0; // 양손 불가: 근접은 맨몸 공격(무기 없음 취급)
+        }
         if (kind == ActionKind.Ranged)
         {
             return LimbDefs.WeaponHands(PartyBattleRules.FindWeapon(m, true));
@@ -551,14 +555,48 @@ public sealed class PartyBattleDirector : MonoBehaviour
         return kind == ActionKind.Melee ? LimbDefs.WeaponHands(PartyBattleRules.FindWeapon(m, false)) : 0;
     }
 
-    private static bool LeaderActionGate(IBattleUnit actor, ActionKind kind)
+    private bool LeaderActionGate(IBattleUnit actor, ActionKind kind)
     {
         PartyMember m = actor as PartyMember;
-        if (m == null || !m.IsLeader)
+        if (m == null)
         {
             return true;
         }
+        if (!m.IsLeader)
+        {
+            LimbSet c = CompanionLimb(m);
+            return c == null || LimbRules.CanUse(c, kind, LeaderWeaponHands(m, kind));
+        }
         return LimbRuntime.CanUse(GameRoot.Instance.State, kind, LeaderWeaponHands(m, kind));
+    }
+
+    /// <summary>동료 신체 상태(모드 끔·전투 밖이면 null).</summary>
+    private LimbSet CompanionLimb(PartyMember m)
+    {
+        LimbSet c;
+        return _limb != null && _limb.Active && _limb.Companions.TryGetValue(m.Id, out c) ? c : null;
+    }
+
+    /// <summary>양손을 못 써 맨몸 공격만 되는가(LimbLoss.md 2-3a). 파비안·동료 공통, 끔이면 null.</summary>
+    private bool TryBodyStrike(PartyMember m, out BodyStrike strike)
+    {
+        strike = BodyStrike.Kick;
+        if (m.IsLeader)
+        {
+            if (!LimbRuntime.NeedsBodyStrike(GameRoot.Instance.State))
+            {
+                return false;
+            }
+            strike = LimbRuntime.BodyStrikeOf(GameRoot.Instance.State);
+            return true;
+        }
+        LimbSet c = CompanionLimb(m);
+        if (c == null || !LimbRules.NeedsBodyStrike(c))
+        {
+            return false;
+        }
+        strike = LimbRules.BodyStrikeOf(c);
+        return true;
     }
 
     private static float LeaderGaugeFactor(IBattleUnit unit)
@@ -670,7 +708,13 @@ public sealed class PartyBattleDirector : MonoBehaviour
         bool blocked = !LeaderActionGate(a, kind);
         bool shaken = _field.StressEnabled && StressRules.BlocksAction(_field.TierOf(a), kind);
         bool hotHeaded = kind == ActionKind.Run && a.IsLeader && DataBaseManager.isDebuffShortTempred; // 옛 솔로 도주 버튼과 같은 규칙: 성급함 디버프 중에는 도주 불가
-        string why = blocked ? "Your injuries prevent this." : (shaken ? "Too shaken to aim." : (hotHeaded ? "Too hot-headed to run." : tip));
+        BodyStrike strike;
+        bool body = TryBodyStrike(a, out strike) && (kind == ActionKind.Melee || kind == ActionKind.Ranged);
+        if (body && kind == ActionKind.Melee)
+        {
+            label = LimbText.BodyStrikeLabel(strike);
+        }
+        string why = blocked ? (body ? LimbText.WeaponLockedEn : "Your injuries prevent this.") : (shaken ? "Too shaken to aim." : (hotHeaded ? "Too hot-headed to run." : tip));
         list.Add(new ActionOption { Label = label, Tip = why, Kind = kind, NoTarget = noTarget, Enabled = !blocked && !hotHeaded && _field.ValidTargets(a, kind).Count > 0 });
     }
 

@@ -540,6 +540,7 @@ public class BattleManager : MonoBehaviour
         SoundManager.Instance.ClickSoundPlay();
         playerActionUi.SetActive(false);
         battleState = BattlePhase.PlayerAttack;
+        LimbMenuGate.RefreshAttackMenu(this);
         playerAttackUi.SetActive(true);
     }
     public void PlayerSetSwords()

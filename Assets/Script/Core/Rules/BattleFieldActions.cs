@@ -441,7 +441,7 @@ namespace SCoW.Core.Rules
             {
                 bool counter = choice == DefenseChoice.Counter;
                 int net = NeighborPenalty(t) + (!counter && t.Guarding ? 1 : 0) + StressNet(t);
-                string key = counter ? PartyBattleRules.AttackSkillKey(t, false) : CounterKeys.evasionPoint;
+                string key = counter ? PartyBattleRules.AttackSkillKey(t, false, Disarmed(t)) : CounterKeys.evasionPoint;
                 SuccessLevel p = StressCap(t, pre ?? SkillCheck.Roll(rng, SkillCheck.ClampTarget(t.GetSkill(key)), PartyBattleRules.ConditionFromNet(net)).Level);
                 SuccessLevel q = PartyBattleRules.RollPlain(rng, EnemyPartRules.AttackSkill(e.State, e.State.MartialArts));
                 pl = (int)p;
@@ -451,7 +451,7 @@ namespace SCoW.Core.Rules
                 {
                     if (counter)
                     {
-                        DamageEnemy(t, e, PartyBattleRules.AttackDamage(t, false).Roll(rng), pl, el, BattleDetail.Counter, ev);
+                        DamageEnemy(t, e, PartyBattleRules.AttackDamage(t, false, Disarmed(t)).Roll(rng), pl, el, BattleDetail.Counter, ev);
                     }
                     else
                     {
@@ -538,7 +538,7 @@ namespace SCoW.Core.Rules
         {
             EnemyUnit t = (EnemyUnit)Enemies[rank].Unit;
             int net = NeighborPenalty(a) - (ranged && a.Rank == 0 ? 1 : 0) + StressNet(a);
-            int skill = a.GetSkill(PartyBattleRules.AttackSkillKey(a, ranged));
+            int skill = a.GetSkill(PartyBattleRules.AttackSkillKey(a, ranged, Disarmed(a)));
             SuccessLevel pl = StressCap(a, Level(pre, rng, aim.HasValue ? EnemyPartRules.AimTarget(skill) : skill, net));
             SuccessLevel el = PartyBattleRules.RollPlain(rng, ranged ? t.State.Evasion : t.State.MartialArts);
             if (!BattleEngine.ResolveContest(ContestKind.MartialArts, pl, el))
@@ -546,7 +546,7 @@ namespace SCoW.Core.Rules
                 ev.Add(Make(BattleEventKind.Miss, a.Id, t, 0, BattleDetail.None, (int)pl, (int)el));
                 return;
             }
-            DamageEnemy(a, t, PartyBattleRules.AttackDamage(a, ranged).Roll(rng), (int)pl, (int)el, BattleDetail.None, ev);
+            DamageEnemy(a, t, PartyBattleRules.AttackDamage(a, ranged, Disarmed(a)).Roll(rng), (int)pl, (int)el, BattleDetail.None, ev);
             if (aim.HasValue && !t.State.IsDead && EnemyPartRules.Apply(t.State, aim.Value))
             {
                 ev.Add(Make(BattleEventKind.EnemyPart, a.Id, t, (int)aim.Value));

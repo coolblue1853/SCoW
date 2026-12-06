@@ -81,6 +81,34 @@ namespace SCoW.Core.State
             return LimbRules.SkillMod(LimbStore.Load(s), skillId, twoHanded);
         }
 
+        /// <summary>무기 공격 목표치 보정(2-3a). 두손 무기 한손 대체 감점·맨몸 공격 보정 포함. 끔이면 0.</summary>
+        public static int WeaponSkillMod(GameState s, string skillId, int weaponHands)
+        {
+            if (!IsOn(s))
+            {
+                return 0;
+            }
+            return LimbRules.WeaponSkillMod(LimbStore.Load(s), skillId, weaponHands);
+        }
+
+        /// <summary>무기 사용 방식(2-3a). 끔이면 Normal.</summary>
+        public static WeaponUse WeaponUseOf(GameState s, int weaponHands)
+        {
+            return IsOn(s) ? LimbRules.WeaponUseOf(LimbStore.Load(s), weaponHands) : WeaponUse.Normal;
+        }
+
+        /// <summary>양손을 못 써 맨몸 공격만 가능한가(2-3a). 끔이면 false.</summary>
+        public static bool NeedsBodyStrike(GameState s)
+        {
+            return IsOn(s) && LimbRules.NeedsBodyStrike(LimbStore.Load(s));
+        }
+
+        /// <summary>맨몸 공격 종류(2-3a). NeedsBodyStrike 가 참일 때 의미가 있다.</summary>
+        public static BodyStrike BodyStrikeOf(GameState s)
+        {
+            return LimbRules.BodyStrikeOf(LimbStore.Load(s));
+        }
+
         /// <summary>행동 가능 여부(2-3). 끔이면 항상 true. weaponHands: 0 맨손, 1 한 손, 2 양손.</summary>
         public static bool CanUse(GameState s, ActionKind kind, int weaponHands)
         {

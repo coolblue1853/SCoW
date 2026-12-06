@@ -613,10 +613,12 @@ namespace SCoW.Tests
             LimbSet one = Make((LimbPart.HandR, LimbState.Crippled));
             Assert.IsTrue(LimbRules.CanUse(one, ActionKind.Melee, 1));
             Assert.IsTrue(LimbRules.CanUse(one, ActionKind.Throw, 1));
-            Assert.IsFalse(LimbRules.CanUse(one, ActionKind.Ranged, 2));
+            Assert.IsTrue(LimbRules.CanUse(one, ActionKind.Ranged, 2)); // 두손 무기는 한손 대체(감점)
+            Assert.AreEqual(WeaponUse.OneHandSub, LimbRules.WeaponUseOf(one, 2));
             LimbSet none = Make((LimbPart.HandR, LimbState.Lost), (LimbPart.HandL, LimbState.Crippled));
             Assert.IsFalse(LimbRules.CanUse(none, ActionKind.Melee, 1));
-            Assert.IsFalse(LimbRules.CanUse(none, ActionKind.Melee, 0));
+            Assert.IsTrue(LimbRules.CanUse(none, ActionKind.Melee, 0)); // 발차기·물어뜯기·박치기로 대체
+            Assert.IsFalse(LimbRules.CanUse(none, ActionKind.Ranged, 2));
             Assert.IsFalse(LimbRules.CanUse(none, ActionKind.Throw, 1));
             Assert.IsFalse(LimbRules.CanUse(none, ActionKind.FirstAid, 0));
             Assert.IsTrue(LimbRules.CanUse(none, ActionKind.Guard, 0));
@@ -633,11 +635,12 @@ namespace SCoW.Tests
             Assert.IsTrue(LimbRules.CanUse(set, ActionKind.Ranged, 2));
             Assert.IsTrue(LimbRules.CanUse(set, ActionKind.Melee, 1)); // 왼손으로
             LimbSet noAid = Make((LimbPart.HandR, LimbState.Lost));
-            Assert.IsFalse(LimbRules.CanUse(noAid, ActionKind.Ranged, 2));
+            Assert.AreEqual(WeaponUse.OneHandSub, LimbRules.WeaponUseOf(noAid, 2)); // 받침 없으면 한손 대체
+            Assert.AreEqual(WeaponUse.Normal, LimbRules.WeaponUseOf(set, 2));
             // 팔이 불구면 받침 못 함
             LimbSet badArm = Make((LimbPart.HandR, LimbState.Lost), (LimbPart.ArmR, LimbState.Crippled));
             badArm.SetAid(LimbPart.HandR, LimbAid.Hook);
-            Assert.IsFalse(LimbRules.CanUse(badArm, ActionKind.Ranged, 2));
+            Assert.AreEqual(WeaponUse.OneHandSub, LimbRules.WeaponUseOf(badArm, 2));
         }
 
         [Test]
@@ -645,11 +648,11 @@ namespace SCoW.Tests
         {
             LimbSet a = Make((LimbPart.LegR, LimbState.Lost));
             a.HasCrutch = true;
-            Assert.IsFalse(LimbRules.CanUse(a, ActionKind.Ranged, 2));
+            Assert.AreEqual(WeaponUse.OneHandSub, LimbRules.WeaponUseOf(a, 2));
             Assert.IsTrue(LimbRules.CanUse(a, ActionKind.Ranged, 1));
             LimbSet w = Make((LimbPart.LegR, LimbState.Lost), (LimbPart.LegL, LimbState.Lost));
             w.HasWheelchair = true;
-            Assert.IsFalse(LimbRules.CanUse(w, ActionKind.Melee, 2));
+            Assert.AreEqual(WeaponUse.OneHandSub, LimbRules.WeaponUseOf(w, 2));
             Assert.IsTrue(LimbRules.CanUse(w, ActionKind.Melee, 1));
         }
 

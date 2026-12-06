@@ -1,6 +1,7 @@
 using SCoW.Core.Rules;
 using SCoW.Core.State;
 using UnityEngine;
+using TMPro;
 using UnityEngine.UI;
 
 /// <summary>
@@ -65,6 +66,109 @@ public static class LimbMenuGate
                 Set(b.gameObject, LimbRuntime.CanUse(s, kind, hands));
             }
         }
+    }
+
+    private const string ReasonName = "LimbReason";
+
+    /// <summary>
+    /// 공격 하위 메뉴(LimbLoss.md 2-3a): 양손을 못 쓰면 무기 계열(검·사격·던지기) 잠금 + 사유 한 줄, 무술 버튼은 발차기·물어뜯기·박치기 이름으로.
+    /// uGUI interactable 이라 마우스·키보드·패드가 같게 막힌다. 손이 돌아오면(또는 끔) 원래대로 되돌린다.
+    /// </summary>
+    public static void RefreshAttackMenu(BattleManager bm)
+    {
+        if (bm == null || bm.playerAttackUi == null || GameRoot.Instance == null)
+        {
+            return;
+        }
+        GameState s = GameRoot.Instance.State;
+        bool body = LimbRuntime.NeedsBodyStrike(s);
+        foreach (Button b in bm.playerAttackUi.GetComponentsInChildren<Button>(true))
+        {
+            switch (FirstMethod(b))
+            {
+                case "PlayerSetSwords":
+                case "PlayerSetMarkmenship":
+                case "PlayerSetDeftness":
+                    if (body || b.GetComponent<CanvasGroup>() != null)
+                    {
+                        Set(b.gameObject, !body);
+                    }
+                    break;
+                case "SetAciton":
+                    RelabelBody(b.gameObject, body ? LimbText.BodyStrikeLabel(LimbRuntime.BodyStrikeOf(s)) : null);
+                    break;
+            }
+        }
+        ShowReason(bm.playerAttackUi, body ? LimbText.WeaponLocked : null);
+    }
+
+    private static string FirstMethod(Button b)
+    {
+        return b.onClick.GetPersistentEventCount() > 0 ? b.onClick.GetPersistentMethodName(0) : string.Empty;
+    }
+
+    private static void RelabelBody(GameObject go, string text)
+    {
+        TMP_Text t = go.GetComponentInChildren<TMP_Text>(true);
+        if (t == null)
+        {
+            return;
+        }
+        LimbLabelMark mark = go.GetComponent<LimbLabelMark>();
+        if (text != null)
+        {
+            if (mark == null)
+            {
+                mark = go.AddComponent<LimbLabelMark>();
+                mark.Original = t.text;
+            }
+            t.text = text;
+        }
+        else if (mark != null)
+        {
+            t.text = mark.Original;
+            Object.Destroy(mark);
+        }
+    }
+
+    private static void ShowReason(GameObject menu, string text)
+    {
+        Transform existing = menu.transform.Find(ReasonName);
+        if (text == null)
+        {
+            if (existing != null)
+            {
+                existing.gameObject.SetActive(false);
+            }
+            return;
+        }
+        if (existing == null)
+        {
+            TMP_Text src = menu.GetComponentInChildren<TMP_Text>(true);
+            if (src == null)
+            {
+                return;
+            }
+            GameObject go = Object.Instantiate(src.gameObject, menu.transform);
+            go.name = ReasonName;
+            Button stray = go.GetComponent<Button>();
+            if (stray != null)
+            {
+                Object.Destroy(stray);
+            }
+            existing = go.transform;
+            RectTransform rt = (RectTransform)go.transform;
+            rt.anchoredPosition = new Vector2(0f, -((RectTransform)menu.transform).rect.height * 0.5f - 40f);
+            rt.sizeDelta = new Vector2(900f, 60f);
+        }
+        existing.gameObject.SetActive(true);
+        existing.GetComponent<TMP_Text>().text = text;
+    }
+
+    /// <summary>무술 버튼의 원래 이름을 기억해 두는 표식(양손이 돌아오면 복구).</summary>
+    private sealed class LimbLabelMark : MonoBehaviour
+    {
+        public string Original;
     }
 
     private static void Set(GameObject go, bool ok)

@@ -126,6 +126,14 @@ enum LimbState { Sound = 0, Hurt = 1, Crippled = 2, Lost = 3 }
 - 갈고리 의수(손 Lost 쪽 장착)는 한 손 무기는 못 쥐나 양손 무기 **받침**으로 인정(-10 추가).
 - 목발 보유·사용(이동 모드 A) 중엔 양손 무기 불가(한 손이 목발). 휠체어(W)도 양손 무기 불가(Q-LIMB-17).
 
+**2-3a. 양팔 결손 무기 규칙(12-05 사용자 지시, 피어 앤 헝거식).** 구현 `Core/Rules/Limb/LimbWeapon.cs`(`WeaponUseOf`·`BodyStrikeOf`·`WeaponSkillMod`), 어댑터 `LimbRuntime`, 메뉴 `LimbMenuGate.RefreshAttackMenu`·파티 `PartyBattleDirector.Add`.
+- 쓸 수 있는 손(UsableHands)이 0개(양팔·양손이 Crippled 이상): **무기(검·총·던지기) 전부 `Blocked`**, 사유 "양손을 쓸 수 없어 무기를 쥘 수 없다". 근접 공격은 **맨몸 공격**으로 대체: 다리가 하나라도 있으면 발차기, 다리가 없으면 물어뜯기, 혀도 없으면 박치기. 피해는 맨손과 같은 1D3(`BattleDamage.Hit1D3`), 목표치는 손 보정 대신 발차기만 다리 보정, 물어뜯기·박치기는 0. 응급처치·재장전은 기존대로 손 필요.
+- 손이 1개뿐이면 **두손 무기는 한손 대체(`OneHandSub`)**: 막지 않고 목표치 `OneHandSubMod = -15`(페널티 다이스 1개 상당, 임시 가정 Q-LIMB-20). 한 손 기준(덜 다친 쪽) 보정을 쓴다. 목발(A)·휠체어(W)로 한 손이 막힌 경우도 같은 대체(이전엔 불가였음, 이 지시로 바뀜). 갈고리 받침이면 감점 없이 `Normal`.
+- 플레이어·동료가 같은 규칙(`BattleField.Disarmed`가 파비안 `Limb.Set`·동료 `Limb.Companions` 를 본다). 적은 현재 무기·팔 결손 상태가 없어(`EnemyPart` 는 조준 효과뿐) 규칙은 같은 `LimbSet` 을 줄 때 그대로 적용된다(테스트 `EnemyLimbSet_FollowsSameRule`).
+- 메뉴: 솔로는 공격 하위 메뉴에서 검·사격·던지기 버튼을 CanvasGroup 으로 잠그고(마우스·키보드·패드 같은 경로) 사유 한 줄(`LimbReason`)을 보이며 무술 버튼 이름을 발차기 등으로 바꾼다. 파티는 Attack 이 맨몸 공격 이름, Shoot 은 회색 + 사유. 새 문구는 `LimbText`(I2 키 Limb_Body_*·Limb_Weapon_*, 기존 키 불변). 모드 끔은 전부 통과.
+- 세이브 키 추가 없음(기존 LimbSet 에서 계산).
+- 남음: 동료 한손 대체 감점은 Core 자동 굴림에 아직 미반영(게이트·맨몸 공격만), 맨몸 공격 연출 그래픽(`ArmsOut` 발차기·물어뜯기 모션)은 그래픽 세션 몫.
+
 **이동 모드 `LegMode`.** 다리 Lost 수와 보조 소품(`limb.item.*`)으로 결정한다.
 
 | 모드 | 조건 | 월드 달리기 | 빠른 걷기 | `SpeedFactor` | 교환(Swap)·도주 |

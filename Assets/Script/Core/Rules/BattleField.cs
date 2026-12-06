@@ -265,6 +265,25 @@ namespace SCoW.Core.Rules
         /// </summary>
         public LimbBattle Limb;
 
+        /// <summary>양손을 못 써 맨몸 공격만 되는가(LimbLoss.md 2-3a). 파비안은 Limb.Set, 동료는 Limb.Companions. 끔이면 false.</summary>
+        public bool Disarmed(PartyMember m)
+        {
+            if (m == null || Limb == null || !Limb.Active)
+            {
+                return false;
+            }
+            LimbSet set;
+            if (m.IsLeader)
+            {
+                set = Limb.Set;
+            }
+            else if (!Limb.Companions.TryGetValue(m.Id, out set))
+            {
+                return false;
+            }
+            return LimbRules.NeedsBodyStrike(set);
+        }
+
         /// <summary>전투 아이템 재고(GP-6b). null 이면 아이템 행동이 꺼진다(기존 호출 불변).</summary>
         public BattleItemStock Items;
 
