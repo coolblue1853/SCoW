@@ -1,0 +1,78 @@
+using System;
+using SCoW.Core.Rules;
+
+namespace SCoW.Core.Ui
+{
+    /// <summary>무대 칸 하나의 배치(DiceUX 3A-4). 좌표는 무대 중심(카메라 중심) 기준 월드 단위.</summary>
+    public readonly struct StagePlacement
+    {
+        public readonly float X;
+        public readonly float FootY;
+        public readonly float Brightness;
+        public readonly int SortOrder;
+
+        public StagePlacement(float x, float footY, float brightness, int sortOrder)
+        {
+            X = x;
+            FootY = footY;
+            Brightness = brightness;
+            SortOrder = sortOrder;
+        }
+    }
+
+    /// <summary>
+    /// 파티 전투 무대 6칸 배치 순수 계산(DX-S0, DiceUX 3A-4). 엔진 타입을 모른다.
+    /// 아군은 왼쪽·적은 오른쪽(좌우 반전), 앞 칸(Rank 0)이 중앙에 가깝다. 발 y 를 칸마다 엇갈리게 하고(단차),
+    /// 위로 올라간 뒷줄은 어둡게, 발이 낮은(화면 아래 = 앞) 쪽이 위에 그려지도록 정렬 순서를 낸다.
+    /// </summary>
+    public static class BattleStageLayout
+    {
+        public const int Ranks = 3;
+        /// <summary>16:9 기준 가로/세로. 무대는 이 비율로 6명이 다 들어오게 잡는다.</summary>
+        public const float AspectRatio = 16f / 9f;
+        /// <summary>앞 칸(Rank 0)의 중심 거리.</summary>
+        public const float CenterGap = 6f;
+        public const float RankStep = 4.2f;
+        /// <summary>발 기준선(무대 중심 아래, 월드 단위). 아래 UI(메뉴·막대) 위에 발이 오게.</summary>
+        public const float BaseFootY = -2.4f;
+        /// <summary>발 y 엇갈림 한쪽 크기(320x180 기준 약 7px = 월드 0.8).</summary>
+        public const float StaggerWorld = 0.8f;
+        public const float BackRowBrightness = 0.82f;
+        /// <summary>인물 반폭 + 여백 가늠(모든 칸이 화면에 들어오는지 계산용).</summary>
+        public const float ActorHalfWidth = 2.6f;
+        public const float FrameMargin = 0.8f;
+        public const float MinCameraSize = 10f;
+        /// <summary>대결 클로즈업 직교 크기(기본 틀보다 조여 든다).</summary>
+        public const float ClashCameraSize = 7.5f;
+        /// <summary>발 y 에서 몸통 중심까지 높이(대결 카메라 초점용).</summary>
+        public const float BodyCenterLift = 3f;
+        /// <summary>정렬 순서 바닥(배경 스프라이트 순서보다 위).</summary>
+        public const int SortBase = 100;
+
+        public static StagePlacement SlotWorldPos(Side side, int rank)
+        {
+            int r = Math.Max(0, Math.Min(Ranks - 1, rank));
+            float dist = CenterGap + r * RankStep;
+            bool backRow = (r & 1) == 1;
+            float footY = BaseFootY + (backRow ? StaggerWorld : -StaggerWorld);
+            int row = (int)Math.Round(-footY * 10f);
+            int order = SortBase + row * 10 + r * 2 + (side == Side.Enemy ? 1 : 0);
+            return new StagePlacement(side == Side.Ally ? -dist : dist, footY, backRow ? BackRowBrightness : 1f, order);
+        }
+
+        /// <summary>한 편에 쓰는 칸 수(1~3)에 맞춘 기본 직교 크기. 최솟값 아래로는 내려가지 않는다(인물 크기 일정).</summary>
+        public static float CameraSize(int ranksUsed)
+        {
+            int n = Math.Max(1, Math.Min(Ranks, ranksUsed));
+            float half = CenterGap + (n - 1) * RankStep + ActorHalfWidth + FrameMargin;
+            return Math.Max(MinCameraSize, half / AspectRatio);
+        }
+
+        /// <summary>대결 초점: 두 칸의 중점(x, 몸통 높이 y).</summary>
+        public static void ClashFocus(StagePlacement a, StagePlacement b, out float x, out float y)
+        {
+            x = (a.X + b.X) * 0.5f;
+            y = (a.FootY + b.FootY) * 0.5f + BodyCenterLift;
+        }
+    }
+}
