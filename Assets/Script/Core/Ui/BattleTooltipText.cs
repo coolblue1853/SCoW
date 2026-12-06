@@ -87,7 +87,7 @@ namespace SCoW.Core.Ui
             PartyMember m = u as PartyMember;
             if (m != null)
             {
-                return "HP " + m.Hp + "/" + m.MaxHp + "  SAN " + m.San + "/" + m.MaxSan;
+                return "HP " + m.Hp + "/" + m.MaxHp + "\nSAN " + m.San + "/" + m.MaxSan;
             }
             EnemyUnit e = u as EnemyUnit;
             return e == null ? string.Empty : "HP " + e.State.NowHp + "/" + e.State.FullHp;
