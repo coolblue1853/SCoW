@@ -40,6 +40,8 @@ namespace SCoW.Core.Save
         public int BattleIntentLevel = 2;
         /// <summary>옛 룰렛 전투(GP-7, battle.legacyRoulette). 켜면 솔로(동료 없음) 전투가 1인 파티 View 대신 옛 BattleManager 룰렛 경로로 돈다. 동료가 있으면 영향 없음. 옛 파일은 기본값 false.</summary>
         public bool LegacyRoulette = false;
+        /// <summary>파티 전투를 원래 전투 무대(BattleManager 월드, 림버스식)에 세운다(DX-S1, battle.stageView). 끄면 옛 패널형 PartyBattleView. 사용자 요구(12-05)로 기본 켬. 옛 파일은 기본값 true.</summary>
+        public bool StageView = true;
         /// <summary>난이도 프리셋(GP-8, difficulty.level). 0 이야기 1 표준 2 도전. 옛 파일은 기본값 1(표준 = 출시판 수치).</summary>
         public int DifficultyIndex = DifficultyProfile.StandardIndex;
         /// <summary>번쩍임 줄이기(GP-8, access.reduceFlash). 켜면 화면 피격·SAN 번쩍임을 내지 않는다. 옛 파일은 기본값 false.</summary>

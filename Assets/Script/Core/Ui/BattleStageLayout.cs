@@ -3,7 +3,7 @@ using SCoW.Core.Rules;
 
 namespace SCoW.Core.Ui
 {
-    /// <summary>¹«´ë Ä­ ÇÏ³ªÀÇ ¹èÄ¡(DiceUX 3A-4). ÁÂÇ¥´Â ¹«´ë Áß½É(Ä«¸Ş¶ó Áß½É) ±âÁØ ¿ùµå ´ÜÀ§.</summary>
+    /// <summary>ë¬´ëŒ€ ì¹¸ í•˜ë‚˜ì˜ ë°°ì¹˜(DiceUX 3A-4). ì¢Œí‘œëŠ” ë¬´ëŒ€ ì¤‘ì‹¬(ì¹´ë©”ë¼ ì¤‘ì‹¬) ê¸°ì¤€ ì›”ë“œ ë‹¨ìœ„.</summary>
     public readonly struct StagePlacement
     {
         public readonly float X;
@@ -21,32 +21,35 @@ namespace SCoW.Core.Ui
     }
 
     /// <summary>
-    /// ÆÄÆ¼ ÀüÅõ ¹«´ë 6Ä­ ¹èÄ¡ ¼ø¼ö °è»ê(DX-S0, DiceUX 3A-4). ¿£Áø Å¸ÀÔÀ» ¸ğ¸¥´Ù.
-    /// ¾Æ±ºÀº ¿ŞÂÊ¡¤ÀûÀº ¿À¸¥ÂÊ(ÁÂ¿ì ¹İÀü), ¾Õ Ä­(Rank 0)ÀÌ Áß¾Ó¿¡ °¡±õ´Ù. ¹ß y ¸¦ Ä­¸¶´Ù ¾ù°¥¸®°Ô ÇÏ°í(´ÜÂ÷),
-    /// À§·Î ¿Ã¶ó°£ µŞÁÙÀº ¾îµÓ°Ô, ¹ßÀÌ ³·Àº(È­¸é ¾Æ·¡ = ¾Õ) ÂÊÀÌ À§¿¡ ±×·ÁÁöµµ·Ï Á¤·Ä ¼ø¼­¸¦ ³½´Ù.
+    /// íŒŒí‹° ì „íˆ¬ ë¬´ëŒ€ 6ì¹¸ ë°°ì¹˜ ìˆœìˆ˜ ê³„ì‚°(DX-S0, DiceUX 3A-4). ì—”ì§„ íƒ€ì…ì„ ëª¨ë¥¸ë‹¤.
+    /// ì•„êµ°ì€ ì™¼ìª½Â·ì ì€ ì˜¤ë¥¸ìª½(ì¢Œìš° ë°˜ì „), ì• ì¹¸(Rank 0)ì´ ì¤‘ì•™ì— ê°€ê¹ë‹¤. ë°œ y ë¥¼ ì¹¸ë§ˆë‹¤ ì—‡ê°ˆë¦¬ê²Œ í•˜ê³ (ë‹¨ì°¨),
+    /// ìœ„ë¡œ ì˜¬ë¼ê°„ ë’·ì¤„ì€ ì–´ë‘¡ê²Œ, ë°œì´ ë‚®ì€(í™”ë©´ ì•„ë˜ = ì•) ìª½ì´ ìœ„ì— ê·¸ë ¤ì§€ë„ë¡ ì •ë ¬ ìˆœì„œë¥¼ ë‚¸ë‹¤.
     /// </summary>
     public static class BattleStageLayout
     {
         public const int Ranks = 3;
-        /// <summary>16:9 ±âÁØ °¡·Î/¼¼·Î. ¹«´ë´Â ÀÌ ºñÀ²·Î 6¸íÀÌ ´Ù µé¾î¿À°Ô Àâ´Â´Ù.</summary>
+        /// <summary>16:9 ê¸°ì¤€ ê°€ë¡œ/ì„¸ë¡œ. ë¬´ëŒ€ëŠ” ì´ ë¹„ìœ¨ë¡œ 6ëª…ì´ ë‹¤ ë“¤ì–´ì˜¤ê²Œ ì¡ëŠ”ë‹¤.</summary>
         public const float AspectRatio = 16f / 9f;
-        /// <summary>¾Õ Ä­(Rank 0)ÀÇ Áß½É °Å¸®.</summary>
+        /// <summary>ì• ì¹¸(Rank 0)ì˜ ì¤‘ì‹¬ ê±°ë¦¬.</summary>
         public const float CenterGap = 6f;
         public const float RankStep = 4.2f;
-        /// <summary>¹ß ±âÁØ¼±(¹«´ë Áß½É ¾Æ·¡, ¿ùµå ´ÜÀ§). ¾Æ·¡ UI(¸Ş´º¡¤¸·´ë) À§¿¡ ¹ßÀÌ ¿À°Ô.</summary>
+        /// <summary>ë°œ ê¸°ì¤€ì„ (ë¬´ëŒ€ ì¤‘ì‹¬ ì•„ë˜, ì›”ë“œ ë‹¨ìœ„). ì•„ë˜ UI(ë©”ë‰´Â·ë§‰ëŒ€) ìœ„ì— ë°œì´ ì˜¤ê²Œ.</summary>
         public const float BaseFootY = -2.4f;
-        /// <summary>¹ß y ¾ù°¥¸² ÇÑÂÊ Å©±â(320x180 ±âÁØ ¾à 7px = ¿ùµå 0.8).</summary>
+        /// <summary>ë°œ y ì—‡ê°ˆë¦¼ í•œìª½ í¬ê¸°(320x180 ê¸°ì¤€ ì•½ 7px = ì›”ë“œ 0.8).</summary>
         public const float StaggerWorld = 0.8f;
         public const float BackRowBrightness = 0.82f;
-        /// <summary>ÀÎ¹° ¹İÆø + ¿©¹é °¡´Æ(¸ğµç Ä­ÀÌ È­¸é¿¡ µé¾î¿À´ÂÁö °è»ê¿ë).</summary>
+        /// <summary>ì¸ë¬¼ ë°˜í­ + ì—¬ë°± ê°€ëŠ (ëª¨ë“  ì¹¸ì´ í™”ë©´ì— ë“¤ì–´ì˜¤ëŠ”ì§€ ê³„ì‚°ìš©).</summary>
         public const float ActorHalfWidth = 2.6f;
         public const float FrameMargin = 0.8f;
         public const float MinCameraSize = 10f;
-        /// <summary>´ë°á Å¬·ÎÁî¾÷ Á÷±³ Å©±â(±âº» Æ²º¸´Ù Á¶¿© µç´Ù).</summary>
+        /// <summary>ëŒ€ê²° í´ë¡œì¦ˆì—… ì§êµ í¬ê¸°(ê¸°ë³¸ í‹€ë³´ë‹¤ ì¡°ì—¬ ë“ ë‹¤).</summary>
         public const float ClashCameraSize = 7.5f;
-        /// <summary>¹ß y ¿¡¼­ ¸öÅë Áß½É±îÁö ³ôÀÌ(´ë°á Ä«¸Ş¶ó ÃÊÁ¡¿ë).</summary>
+        /// <summary>ë°œ y ì—ì„œ ëª¸í†µ ì¤‘ì‹¬ê¹Œì§€ ë†’ì´(ëŒ€ê²° ì¹´ë©”ë¼ ì´ˆì ìš©).</summary>
         public const float BodyCenterLift = 3f;
-        /// <summary>Á¤·Ä ¼ø¼­ ¹Ù´Ú(¹è°æ ½ºÇÁ¶óÀÌÆ® ¼ø¼­º¸´Ù À§).</summary>
+        /// <summary>ì¸ë¬¼ í•œ ëª…ì´ ì°¨ì§€í•  ìˆ˜ ìˆëŠ” ìµœëŒ€ ì›”ë“œ í­Â·ë†’ì´(ê±°ëŒ€í•œ ì ì´ ì´ì›ƒì„ ê°€ë¦¬ì§€ ì•Šê²Œ).</summary>
+        public const float MaxActorWidth = 9f;
+        public const float MaxActorHeight = 10.5f;
+        /// <summary>ì •ë ¬ ìˆœì„œ ë°”ë‹¥(ë°°ê²½ ìŠ¤í”„ë¼ì´íŠ¸ ìˆœì„œë³´ë‹¤ ìœ„).</summary>
         public const int SortBase = 100;
 
         public static StagePlacement SlotWorldPos(Side side, int rank)
@@ -60,7 +63,7 @@ namespace SCoW.Core.Ui
             return new StagePlacement(side == Side.Ally ? -dist : dist, footY, backRow ? BackRowBrightness : 1f, order);
         }
 
-        /// <summary>ÇÑ Æí¿¡ ¾²´Â Ä­ ¼ö(1~3)¿¡ ¸ÂÃá ±âº» Á÷±³ Å©±â. ÃÖ¼Ú°ª ¾Æ·¡·Î´Â ³»·Á°¡Áö ¾Ê´Â´Ù(ÀÎ¹° Å©±â ÀÏÁ¤).</summary>
+        /// <summary>í•œ í¸ì— ì“°ëŠ” ì¹¸ ìˆ˜(1~3)ì— ë§ì¶˜ ê¸°ë³¸ ì§êµ í¬ê¸°. ìµœì†Ÿê°’ ì•„ë˜ë¡œëŠ” ë‚´ë ¤ê°€ì§€ ì•ŠëŠ”ë‹¤(ì¸ë¬¼ í¬ê¸° ì¼ì •).</summary>
         public static float CameraSize(int ranksUsed)
         {
             int n = Math.Max(1, Math.Min(Ranks, ranksUsed));
@@ -68,7 +71,22 @@ namespace SCoW.Core.Ui
             return Math.Max(MinCameraSize, half / AspectRatio);
         }
 
-        /// <summary>´ë°á ÃÊÁ¡: µÎ Ä­ÀÇ ÁßÁ¡(x, ¸öÅë ³ôÀÌ y).</summary>
+        /// <summary>ìŠ¤í”„ë¼ì´íŠ¸ì˜ ì›”ë“œ í¬ê¸°(í­, ë†’ì´)ê°€ ìƒí•œì„ ë„˜ìœ¼ë©´ ì¤„ì¼ ë°°ìœ¨(1 ì´í•˜). ë„˜ì§€ ì•Šìœ¼ë©´ 1.</summary>
+        public static float FitScale(float width, float height)
+        {
+            float k = 1f;
+            if (width > MaxActorWidth && width > 0f)
+            {
+                k = Math.Min(k, MaxActorWidth / width);
+            }
+            if (height > MaxActorHeight && height > 0f)
+            {
+                k = Math.Min(k, MaxActorHeight / height);
+            }
+            return k;
+        }
+
+        /// <summary>ëŒ€ê²° ì´ˆì : ë‘ ì¹¸ì˜ ì¤‘ì (x, ëª¸í†µ ë†’ì´ y).</summary>
         public static void ClashFocus(StagePlacement a, StagePlacement b, out float x, out float y)
         {
             x = (a.X + b.X) * 0.5f;

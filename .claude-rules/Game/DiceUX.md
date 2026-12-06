@@ -414,9 +414,9 @@ public sealed class DiceTiming { float Appear, Roll, Settle, Hold; static DiceTi
 
 | 단계 | 내용 | 바꾸는 파일 | 검증(전후 스샷·GIF) | 되돌리기 |
 |---|---|---|---|---|
-| **S0 (첫 단계, 작음, 코드는 순수 C# + 에디터 프로브만)** | 레이아웃 순수 계산·실측. `BattleStageLayout.SlotWorldPos(side, rank, count)`·`CameraSize(count)`, 테스트. 프로브가 솔로 원래 화면의 `player`·적 슬롯·카메라 월드 좌표를 로그로 남기고 파티 전투를 켰을 때 `BattleManager` 무대 오브젝트가 켜지는지 확인(3A-8 ⑤). **게임 동작 변화 없음** | `Core/Ui/BattleStageLayout.cs`(신규), `Tests/EditMode/BattleStageLayoutTests.cs`, `Editor/` 프로브(신규 또는 `BattlePlaytestDriver` 추가만) | EditMode 통과, 솔로 원래 화면 스샷 1장(기준선 `DXS0/solo_base.png`) | 파일 삭제만 |
-| S1 | 정적 3v3 배치: `StageActor`·무대 병행. 설정 `battle.stageView`(기본 OFF) ON 이면 파티 전투가 원래 무대에서 시작하고 `PartyBattleView` 패널은 숨김(메뉴는 기존 목록 그대로 표시) | `Battle/BattleStage/StageActor.cs`·`BattleStage.cs`(신규), `PartyBattleDirector.cs`(분기 한 곳), `Core/Save/SettingsData.cs` | 3v3 스샷 1280x720·2560x1440(`gp5_2560_round` 대응), 6명 전부 화면 안 | 설정 OFF |
-| S2 | 오버레이 이식: 의도 칩·상태 칩·HP/SAN 막대·순서 바를 액터 앵커로. 메뉴·툴팁·힌트 바 유지 | `PartyBattleView*.cs`, `DiceAnchor` 재사용 | 메뉴·대상 선택 3경로 스샷(`gp5_1280_menu` 대응), 겹침 없음 | `stageView` OFF |
+| **S0 (완료 12-06, 6acb12d)** | 레이아웃 순수 계산·실측. `BattleStageLayout.SlotWorldPos(side, rank, count)`·`CameraSize(count)`, 테스트. 프로브가 솔로 원래 화면의 `player`·적 슬롯·카메라 월드 좌표를 로그로 남기고 파티 전투를 켰을 때 `BattleManager` 무대 오브젝트가 켜지는지 확인(3A-8 ⑤). **게임 동작 변화 없음** | `Core/Ui/BattleStageLayout.cs`(신규), `Tests/EditMode/BattleStageLayoutTests.cs`, `Editor/` 프로브(신규 또는 `BattlePlaytestDriver` 추가만) | EditMode 통과, 솔로 원래 화면 스샷 1장(기준선 `DXS0/solo_base.png`) | 파일 삭제만 |
+| S1 (완료 12-06) | 정적 3v3 배치: `StageActor`·무대 병행. 설정 `battle.stageView`(기본 OFF) ON 이면 파티 전투가 원래 무대에서 시작하고 `PartyBattleView` 패널은 숨김(메뉴는 기존 목록 그대로 표시) | `Battle/BattleStage/StageActor.cs`·`BattleStage.cs`(신규), `PartyBattleDirector.cs`(분기 한 곳), `Core/Save/SettingsData.cs` | 3v3 스샷 1280x720·2560x1440(`gp5_2560_round` 대응), 6명 전부 화면 안 | 설정 OFF |
+| S2 (완료 12-06) | 오버레이 이식: 의도 칩·상태 칩·HP/SAN 막대·순서 바를 액터 앵커로. 메뉴·툴팁·힌트 바 유지 | `PartyBattleView*.cs`, `DiceAnchor` 재사용 | 메뉴·대상 선택 3경로 스샷(`gp5_1280_menu` 대응), 겹침 없음 | `stageView` OFF |
 | S3 | `IBattleStage` 추출 + `WorldStage` 이벤트 재생(Banner·Hit·Popup·Bars·Down·Move·Status, 연출은 기본 이동만) | `Battle/Party/BattleEventPlayer.cs`, `Battle/BattleStage/WorldStage.cs`, `BattleCameraMove.cs`(`ZoomTo` 추가, 기존 위임) | 시드 고정 한 라운드 GIF, 기존 골든 `PartyBattlePT2.golden.txt` 유지, 로그 문장 동치 | `PanelStage` 사용 |
 | S4 | 대결 연출 `BattleDuelFx`(충돌점·카메라 줌·회전·회피·반격, 프로필 표 재사용). 솔로 `Play*` 는 불변 | `Battle/BattleStage/BattleDuelFx.cs`, `Core/Ui/BattleCue.cs`(`Clash` 큐), `BattleEvent` 굴림 필드 | 행동별(근접·사격·회피·반격) 연속 캡처 GIF 8종, 시간 1.5초 측정 | `stageView` OFF |
 | DX-5 | 솔로 `BattleRollet` -> `DiceOverhead` | 위 DX-5 행 | 솔로 1회 스샷 | `DiceStyle=Classic` |
@@ -425,6 +425,7 @@ public sealed class DiceTiming { float Appear, Roll, Settle, Hold; static DiceTi
 | S6 | 솔로도 `BattleDuelFx` 로 합류(`Play*` 가 부르게). 동치(F 단계 120프레임 트레이스) 재입증 후만 | `BattleManager.cs`, `BattleFxProfile.md` F 절 | 94조합 트레이스 동일 + 스샷 | 구 `Play*` 되돌림(커밋 단위) |
 | 마무리 | `PartyBattlePanel`·`PanelStage` 삭제, `stageView` 기본 ON | `Battle/Party/*` | 전체 전투 시나리오 회귀(프로브 7절) | 삭제 커밋 revert |
 
+- **S0~S2 실측·결정(12-06, 스샷 `Docs/Screenshots/s0s2/`)**: 솔로 원래 화면 실측 = 카메라 직교 14.5216·중심 (-776.8,119.8)(하수도)·(-774.6,120.1)(길), `player` (-791,120.8) 배율 2.12, 적 슬롯 x -765~-757, 스프라이트 피벗이 몸 중앙이라 발 기준 배치를 위해 `bounds.min.y` 로 올린다. `BattleManager` 무대 오브젝트는 파티 전투에서도 그대로 켜져 있고 렌더러만 `PartyBattleOldUi` 가 가린다(3A-8 ⑤ 확인). 배치(`BattleStageLayout`): 앞 칸 |x| 6.0, 칸 간격 4.2, 발 기준선 -2.4, 단차 ±0.8(앞줄·뒤줄 번갈아), 뒷줄 밝기 0.82, 직교 크기 10.0125(6명이 16:9 에 들어옴, 솔로보다 인물 약 1.45배), 대결 클로즈업 7.5, 거대한 적(심해인 18.9x14.9)은 폭 9·높이 10.5 로 `FitScale`. 구현: `BattleStage`·`StageActor`(새 인물 오브젝트, 옛 오브젝트 불변), `PartyBattlePanel` 무대형 생성자(몸 상자 오버레이: 발 아래 이름·HP/SAN 막대(수치는 툴팁), 머리 위 의도·상태 칩, 대상 윤곽 4변), `PartyBattleView.LateUpdate` 가 월드->캔버스 변환, `BattleEventPlayer` 의 Lunge·Hit·Down·Remove·Move 무대 분기와 대결 중점 카메라(S3·S4 일부를 먼저 넣음: 회전·히트스톱·d100 은 아직). 설정 `SettingsData.StageView`(battle.stageView) **기본 true**(사용자 요구 12-05, Q-DX-13 갱신), 끄면 옛 패널형. 동료는 파비안 스프라이트 색 틴트 임시.
 - **세이브**: 새 설정 필드만 추가(`SettingsData`, ES3 키 불변). 판정 중 상태는 저장하지 않는다.
 - **I2**: 새 문구(`목표`, `보통/어려움/극단`, `운`, `밀어붙이기`, `받아들이기`, `반격`)는 새 키로 추가만. 기존 `Nomal` 등 옛 키는 이름 불변.
 - **옛 연출 되돌리기**: `DiceStyle=Classic` 이면 `Rollet.cs`·`BattleRollet.cs` 의 옛 패널·`RollChoicePanel` 경로를 그대로 쓴다. 옛 코드는 DX-9 까지 삭제하지 않는다.
@@ -456,4 +457,4 @@ public sealed class DiceTiming { float Appear, Roll, Settle, Hold; static DiceTi
 | Q-DX-10 | 림버스 강화 요소(3A-7b)의 강도·타이밍(레퍼런스 영상 없음) | 참고 느낌 영상 URL `https://www.youtube.com/shorts/uO98fPEsjy8`(재생하지 않음, 기록만). 영상을 직접 분석하지 않고 `LimbusReference.md` 문법 + 3A-7b·7c 임시 수치로 시작, S5 에서 사용자가 GIF 보고 조정 |
 | Q-DX-11 | 알버트·메이브 스프라이트 부재 | 파비안 스프라이트 틴트 실루엣 임시, `GraphicsNeeds.md` 에 필요 목록(생성 금지, 금요일 세션) |
 | Q-DX-12 | 솔로 `Play*` 를 `BattleDuelFx` 로 합칠지(S6) | 파티 쪽 안정 후 동치 입증 조건으로만 합침. 안 합쳐도 동작은 같다(값 표 공유) |
-| Q-DX-13 | `stageView` 기본값 | 마무리 단계 전까지 OFF(패널 유지), 사용자 확인 후 ON |
+| Q-DX-13 | `stageView` 기본값 | **ON(12-06 사용자 요구로 변경)**, 끄면 패널형 유지 |

@@ -35,6 +35,10 @@ public sealed class PartyBattlePanel
     private readonly Text _tier;
     private readonly Image[] _chipBoxes = new Image[StatusRules.MaxEffects];
     private readonly Text[] _chipTexts = new Text[StatusRules.MaxEffects];
+    private readonly bool _stage;
+    private readonly RectTransform _below;
+    private readonly RectTransform _above;
+    private readonly Image[] _edges;
     private bool _focused;
     private bool _threatened;
     private int _maxHp;
@@ -88,6 +92,77 @@ public sealed class PartyBattlePanel
         }
         _name.text = BattleTooltipText.UnitName(unit);
         Refresh(unit);
+    }
+
+    /// <summary>
+    /// 무대형 오버레이 칸(DX-S2). 초상화·배경 없이 인물 몸 위치에 겹치는 투명 판: Rect = 몸 상자(대상 고르기·툴팁 앵커),
+    /// 발 아래에 이름·HP/SAN 막대, 머리 위에 의도·SAN 구간·상태이상 칩, 대상 윤곽은 몸 테두리 4변.
+    /// 위치·크기는 View 가 매 프레임 SetBody 로 맞춘다.
+    /// </summary>
+    public PartyBattlePanel(Transform parent, Font font, IBattleUnit unit)
+    {
+        Id = unit.Id;
+        Side = unit.Side;
+        Rank = unit.Rank;
+        _stage = true;
+        _baseColor = Color.white;
+        GameObject go = new GameObject("Panel_" + unit.Id, typeof(RectTransform), typeof(CanvasGroup));
+        go.transform.SetParent(parent, false);
+        Rect = (RectTransform)go.transform;
+        Rect.sizeDelta = new Vector2(Width, Height);
+        _group = go.GetComponent<CanvasGroup>();
+        _below = PartyBattleUi.Holder(Rect, "Below");
+        _above = PartyBattleUi.Holder(Rect, "Above");
+        _edges = new Image[4];
+        for (int i = 0; i < 4; i++)
+        {
+            _edges[i] = PartyBattleUi.Edge(Rect, "Edge" + i, i);
+        }
+        _outline = _edges[0];
+        _portrait = PartyBattleUi.Box(Rect, "Hit", Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0f));
+        _portrait.gameObject.SetActive(false);
+        _name = PartyBattleUi.Label(_below, font, "Name", new Vector2(220f, 30f), new Vector2(0f, -18f), 24, TextAnchor.MiddleCenter);
+        _name.gameObject.AddComponent<Outline>().effectColor = Color.black;
+        _hpFill = PartyBattleUi.Bar(_below, "Hp", new Vector2(0f, -44f), 150f, new Color(0.75f, 0.15f, 0.15f, 1f));
+        _sanFill = PartyBattleUi.Bar(_below, "San", new Vector2(0f, -62f), 150f, new Color(0.25f, 0.45f, 0.85f, 1f));
+        _hpText = PartyBattleUi.Label(_below, font, "Vitals", new Vector2(220f, 44f), new Vector2(0f, -96f), 16, TextAnchor.MiddleCenter);
+        _hpText.gameObject.SetActive(false); // 수치는 툴팁에(막대만 두어 아래 메뉴·이웃 칸과 겹치지 않게, 목업 기준)
+        _status = PartyBattleUi.Label(Rect, font, "Status", new Vector2(Width, 28f), Vector2.zero, 22, TextAnchor.MiddleCenter);
+        _status.gameObject.AddComponent<Outline>().effectColor = Color.black;
+        if (unit.Side == Side.Enemy)
+        {
+            Image tag = PartyBattleUi.Box(_above, "IntentTag", new Vector2(150f, 40f), new Vector2(0f, 30f), new Color(0.45f, 0.08f, 0.08f, 0.92f));
+            _intent = PartyBattleUi.Label((RectTransform)tag.transform, font, "IntentText", new Vector2(150f, 40f), Vector2.zero, 26, TextAnchor.MiddleCenter);
+            tag.gameObject.SetActive(false);
+        }
+        else
+        {
+            _tierBox = PartyBattleUi.Box(_above, "TierTag", new Vector2(96f, 26f), new Vector2(0f, 60f), new Color(0.2f, 0.2f, 0.3f, 0.9f));
+            _tier = PartyBattleUi.Label((RectTransform)_tierBox.transform, font, "TierText", new Vector2(96f, 26f), Vector2.zero, 18, TextAnchor.MiddleCenter);
+            _tierBox.gameObject.SetActive(false);
+            for (int i = 0; i < _chipBoxes.Length; i++)
+            {
+                _chipBoxes[i] = PartyBattleUi.Box(_above, "Fx" + i, new Vector2(64f, 24f), new Vector2(-70f + i * 70f, 24f), Color.gray);
+                _chipTexts[i] = PartyBattleUi.Label((RectTransform)_chipBoxes[i].transform, font, "FxText", new Vector2(64f, 24f), Vector2.zero, 16, TextAnchor.MiddleCenter);
+                _chipBoxes[i].gameObject.SetActive(false);
+            }
+        }
+        _name.text = BattleTooltipText.UnitName(unit);
+        Refresh(unit);
+    }
+
+    public bool IsStage
+    {
+        get { return _stage; }
+    }
+
+    /// <summary>무대형: 몸 상자(캔버스 로컬 좌표)에 맞춘다.</summary>
+    public void SetBody(Vector2 center, Vector2 size)
+    {
+        Rect.anchoredPosition = center;
+        Rect.sizeDelta = size;
+        _below.anchoredPosition = new Vector2(0f, -size.y * 0.5f);
+        _above.anchoredPosition = new Vector2(0f, size.y * 0.5f);
     }
 
     public void Refresh(IBattleUnit unit)
@@ -173,6 +248,15 @@ public sealed class PartyBattlePanel
 
     private void PaintOutline()
     {
+        if (_stage)
+        {
+            Color edge = _focused ? new Color(1f, 0.85f, 0.3f, 0.95f) : (_threatened ? new Color(0.95f, 0.2f, 0.2f, 0.85f) : new Color(1f, 0.85f, 0.3f, 0f));
+            for (int i = 0; i < _edges.Length; i++)
+            {
+                _edges[i].color = edge;
+            }
+            return;
+        }
         _outline.color = _focused ? new Color(1f, 0.85f, 0.3f, 0.95f) : (_threatened ? new Color(0.95f, 0.2f, 0.2f, 0.85f) : new Color(1f, 0.85f, 0.3f, 0f));
     }
 
@@ -194,6 +278,10 @@ public sealed class PartyBattlePanel
 
     public void SetDimmed(bool dimmed)
     {
+        if (_stage)
+        {
+            return; // 무대형은 인물 스프라이트(StageActor)가 어두워진다
+        }
         Color normal = _portrait.sprite == null ? _baseColor : Color.white;
         _portrait.color = dimmed ? normal * new Color(0.4f, 0.4f, 0.4f, 1f) : normal;
     }
@@ -205,6 +293,10 @@ public sealed class PartyBattlePanel
 
     public Tween FlashRed(float duration)
     {
+        if (_stage)
+        {
+            return DOTween.Sequence();
+        }
         Color keep = _portrait.sprite == null ? _baseColor : Color.white;
         _portrait.DOKill();
         _portrait.color = new Color(1f, 0.25f, 0.25f, 1f);
@@ -220,6 +312,32 @@ public sealed class PartyBattlePanel
 /// <summary>PartyBattleView 가 쓰는 uGUI 조립 도우미.</summary>
 public static class PartyBattleUi
 {
+    /// <summary>크기 0 자리 잡이(무대형 칸의 위·아래 묶음).</summary>
+    public static RectTransform Holder(RectTransform parent, string name)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform));
+        go.transform.SetParent(parent, false);
+        RectTransform r = (RectTransform)go.transform;
+        r.sizeDelta = Vector2.zero;
+        r.anchoredPosition = Vector2.zero;
+        return r;
+    }
+
+    /// <summary>몸 상자 테두리 한 변(0 위 1 아래 2 왼 3 오른), 두께 5.</summary>
+    public static Image Edge(RectTransform parent, string name, int side)
+    {
+        Image img = Box(parent, name, Vector2.zero, Vector2.zero, new Color(1f, 0.85f, 0.3f, 0f));
+        RectTransform r = img.rectTransform;
+        bool horizontal = side < 2;
+        float y = side == 0 ? 1f : 0f;
+        float x = side == 3 ? 1f : 0f;
+        r.anchorMin = horizontal ? new Vector2(0f, y) : new Vector2(x, 0f);
+        r.anchorMax = horizontal ? new Vector2(1f, y) : new Vector2(x, 1f);
+        r.sizeDelta = horizontal ? new Vector2(0f, 5f) : new Vector2(5f, 0f);
+        r.anchoredPosition = Vector2.zero;
+        return img;
+    }
+
     public static Image Box(RectTransform parent, string name, Vector2 size, Vector2 pos, Color color)
     {
         GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));

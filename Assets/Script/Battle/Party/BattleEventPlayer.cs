@@ -20,6 +20,9 @@ public sealed class BattleEventPlayer
     private const float FadeSeconds = 0.35f;
     private const float BannerSeconds = 0.25f;
     private const float PopupHold = 0.35f;
+    private const float StageLungeIn = 0.18f;
+    private const float StageLungeOut = 0.12f;
+    private const float StageClashGap = 2.4f;
 
     private readonly PartyBattleView _view;
     private readonly List<BattleCue> _cues = new List<BattleCue>();
@@ -55,6 +58,10 @@ public sealed class BattleEventPlayer
                 beat.Kill();
             }
         }
+        if (_view.Stage != null)
+        {
+            _view.Stage.ResetFrame();
+        }
         _view.RefreshAll();
     }
 
@@ -80,8 +87,23 @@ public sealed class BattleEventPlayer
                 _view.SetActiveUnit(c.UnitId);
                 return BannerSeconds;
             case BattleCueKind.Lunge:
+                if (_view.Stage != null)
+                {
+                    return StageLunge(beat, _view.Stage.ActorOf(c.UnitId), _view.Stage.ActorOf(c.OtherId));
+                }
                 return Lunge(beat, unit, _view.PanelOf(c.OtherId));
             case BattleCueKind.Hit:
+                if (_view.Stage != null)
+                {
+                    StageActor hit = _view.Stage.ActorOf(c.UnitId);
+                    if (hit == null)
+                    {
+                        return 0f;
+                    }
+                    beat.Insert(0f, hit.FlashRed(HitSeconds));
+                    beat.Insert(0f, hit.Shake(HitSeconds, 0.5f));
+                    return HitSeconds;
+                }
                 if (unit == null)
                 {
                     return 0f;
@@ -102,6 +124,10 @@ public sealed class BattleEventPlayer
                 }
                 return 0f;
             case BattleCueKind.Down:
+                if (_view.Stage != null && _view.Stage.ActorOf(c.UnitId) != null)
+                {
+                    _view.Stage.ActorOf(c.UnitId).SetDimmed(true);
+                }
                 if (unit != null)
                 {
                     unit.SetDimmed(true);
@@ -143,6 +169,28 @@ public sealed class BattleEventPlayer
         return LungeSeconds;
     }
 
+    /// <summary>무대형 대결: 카메라가 두 사람 중점으로 붙고, 행위자가 상대 앞 충돌점까지 갔다가 제자리로 돌아온다.</summary>
+    private float StageLunge(Sequence beat, StageActor actor, StageActor target)
+    {
+        if (actor == null || target == null || actor == target)
+        {
+            return 0f;
+        }
+        BattleStage stage = _view.Stage;
+        Vector3 home = actor.HomeWorld(stage.Center);
+        Vector3 there = target.HomeWorld(stage.Center);
+        float dir = actor.Side == Side.Ally ? 1f : -1f;
+        Vector3 clash = new Vector3(there.x - dir * StageClashGap, home.y, home.z);
+        stage.FocusClash(actor, target);
+        actor.Root.DOKill();
+        Sequence s = DOTween.Sequence();
+        s.Append(actor.Root.DOMove(clash, StageLungeIn).SetEase(Ease.OutQuad));
+        s.AppendInterval(0.05f);
+        s.Append(actor.Root.DOMove(home, StageLungeOut).SetEase(Ease.InQuad));
+        beat.Insert(0f, s);
+        return StageLungeIn + 0.05f + StageLungeOut + 0.05f;
+    }
+
     private float Remove(Sequence beat, PartyBattlePanel unit)
     {
         if (unit == null)
@@ -150,6 +198,12 @@ public sealed class BattleEventPlayer
             return 0f;
         }
         unit.Gone = true;
+        StageActor gone = _view.Stage != null ? _view.Stage.ActorOf(unit.Id) : null;
+        if (gone != null)
+        {
+            gone.Gone = true;
+            beat.Insert(0f, DOTween.To(() => 1f, a => gone.SetAlpha(a), 0f, FadeSeconds).SetTarget(gone.Root));
+        }
         CanvasGroup group = unit.Rect.GetComponent<CanvasGroup>();
         beat.Insert(0f, DOTween.To(() => group.alpha, a => group.alpha = a, 0f, FadeSeconds).SetTarget(unit.Rect));
         return FadeSeconds;
@@ -162,6 +216,16 @@ public sealed class BattleEventPlayer
             return 0f;
         }
         unit.Rank = rank;
+        StageActor moved = _view.Stage != null ? _view.Stage.ActorOf(unit.Id) : null;
+        if (moved != null)
+        {
+            moved.Rank = rank;
+            StagePlacement place = BattleStageLayout.SlotWorldPos(moved.Side, rank);
+            moved.SetPlacementKeepWorld(place);
+            moved.Root.DOKill();
+            beat.Insert(0f, moved.Root.DOMove(moved.HomeWorld(_view.Stage.Center), MoveSeconds).SetEase(Ease.OutQuad));
+            return MoveSeconds;
+        }
         unit.Rect.DOKill();
         beat.Insert(0f, unit.Rect.DOAnchorPos(_view.SlotPos(unit.Side, rank), MoveSeconds).SetEase(Ease.OutQuad));
         return MoveSeconds;

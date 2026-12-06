@@ -4,7 +4,7 @@ using SCoW.Core.Ui;
 
 namespace SCoW.Tests
 {
-    /// <summary>DX-S0: ÀüÅõ ¹«´ë 6Ä­ ¹èÄ¡ ¼ø¼ö °è»ê(ÁÂÇ¥¡¤´ÜÂ÷¡¤¹à±â¡¤Á¤·Ä¡¤Ä«¸Ş¶ó Å©±â).</summary>
+    /// <summary>DX-S0: ì „íˆ¬ ë¬´ëŒ€ 6ì¹¸ ë°°ì¹˜ ìˆœìˆ˜ ê³„ì‚°(ì¢Œí‘œÂ·ë‹¨ì°¨Â·ë°ê¸°Â·ì •ë ¬Â·ì¹´ë©”ë¼ í¬ê¸°).</summary>
     public class BattleStageLayoutTests
     {
         [Test]
@@ -97,6 +97,18 @@ namespace SCoW.Tests
         {
             Assert.AreEqual(BattleStageLayout.SlotWorldPos(Side.Ally, 2).X, BattleStageLayout.SlotWorldPos(Side.Ally, 9).X, 0.0001f);
             Assert.AreEqual(BattleStageLayout.SlotWorldPos(Side.Ally, 0).X, BattleStageLayout.SlotWorldPos(Side.Ally, -3).X, 0.0001f);
+        }
+
+        [Test]
+        public void FitScale_ShrinksOnlyOversized()
+        {
+            Assert.AreEqual(1f, BattleStageLayout.FitScale(4.9f, 8.8f), 0.0001f);
+            Assert.AreEqual(1f, BattleStageLayout.FitScale(BattleStageLayout.MaxActorWidth, BattleStageLayout.MaxActorHeight), 0.0001f);
+            float k = BattleStageLayout.FitScale(18.94f, 14.9f);
+            Assert.Less(k, 1f);
+            Assert.LessOrEqual(18.94f * k, BattleStageLayout.MaxActorWidth + 0.0001f);
+            Assert.LessOrEqual(14.9f * k, BattleStageLayout.MaxActorHeight + 0.0001f);
+            Assert.AreEqual(BattleStageLayout.MaxActorHeight / 20f, BattleStageLayout.FitScale(2f, 20f), 0.0001f);
         }
 
         [Test]

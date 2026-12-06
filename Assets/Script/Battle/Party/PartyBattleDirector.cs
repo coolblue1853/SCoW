@@ -32,6 +32,7 @@ public sealed class PartyBattleDirector : MonoBehaviour
     private BattleField _field;
     private LimbBattle _limb;
     private PartyBattleView _view;
+    private BattleStage _stage;
     private BattleEventPlayer _player;
     private List<PartyMember> _roster;
     private List<int> _enemyIndices;
@@ -132,7 +133,8 @@ public sealed class PartyBattleDirector : MonoBehaviour
             _view = PartyBattleView.Create();
         }
         _player = new BattleEventPlayer(_view);
-        _view.Setup(_field, SpriteOf);
+        _stage = SettingsService.Current.StageView ? BattleStage.Begin(_field, LookOf) : null; // DX-S1: 원래 전투 무대에 6칸을 세운다(카메라 못 찾으면 패널형)
+        _view.Setup(_field, SpriteOf, _stage);
         PartyBattleOldUi.Hide(manager); // BATTLE-UI-1: 옛 전투 스프라이트·날짜 박스·턴 게이지는 파티 화면 뒤로 비치지 않게 감춘다
         _running = true;
         StartCoroutine(Run());
@@ -181,6 +183,42 @@ public sealed class PartyBattleDirector : MonoBehaviour
         }
         int index;
         return _enemyIndexById.TryGetValue(u.Id, out index) ? _manager.EnemySprite(index) : null;
+    }
+
+    private static readonly Color AlbertTint = new Color(0.6f, 0.7f, 1f, 1f);
+    private static readonly Color MaeveTint = new Color(1f, 0.65f, 0.65f, 1f);
+
+    /// <summary>무대 인물 겉모습: 파비안·적은 옛 전투 오브젝트의 스프라이트·배율·좌우를 그대로, 동료는 파비안 스프라이트 색 틴트 임시 실루엣.</summary>
+    private ActorLook LookOf(IBattleUnit u)
+    {
+        ActorLook look = new ActorLook { Scale = Vector3.one * 2f, Tint = Color.white };
+        if (_manager == null)
+        {
+            return look;
+        }
+        PartyMember m = u as PartyMember;
+        if (m != null)
+        {
+            look.Sprite = _manager.PlayerSprite();
+            look.Scale = _manager.player.transform.lossyScale;
+            look.FlipX = _manager.playerRender != null && _manager.playerRender.flipX;
+            look.Tint = m.IsLeader ? Color.white : (m.Id == CompanionDefs.AlbertId ? AlbertTint : MaeveTint);
+            return look;
+        }
+        int index;
+        if (_enemyIndexById.TryGetValue(u.Id, out index))
+        {
+            GameObject[] obs = { _manager.deepOneHybrid1Ob, _manager.deepOneHybrid2Ob, _manager.deepOneHybrid3Ob, _manager.deepOneHybrid4Ob, _manager.deepOne1Ob };
+            GameObject ob = index >= 0 && index < obs.Length ? obs[index] : null;
+            SpriteRenderer r = ob != null ? ob.GetComponentInChildren<SpriteRenderer>(true) : null;
+            look.Sprite = _manager.EnemySprite(index);
+            if (ob != null)
+            {
+                look.Scale = ob.transform.lossyScale;
+            }
+            look.FlipX = r != null && r.flipX;
+        }
+        return look;
     }
 
     // ---------- 진행 ----------
@@ -724,6 +762,11 @@ public sealed class PartyBattleDirector : MonoBehaviour
             DataBaseManager.nowSan = leader.San;
         }
         _view.Close();
+        if (_stage != null)
+        {
+            _stage.End();
+            _stage = null;
+        }
         _running = false;
         if (_manager != null)
         {

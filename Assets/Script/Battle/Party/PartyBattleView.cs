@@ -81,6 +81,8 @@ public sealed partial class PartyBattleView : MonoBehaviour
     private readonly List<(Side side, int rank)> _targetKeys = new List<(Side, int)>();
 
     private BattleField _field;
+    private BattleStage _stage;
+    private Image _dim;
     private RectTransform _root;
     private RectTransform _menuRoot;
     private RectTransform _orderRoot;
@@ -117,9 +119,9 @@ public sealed partial class PartyBattleView : MonoBehaviour
         _root = NewAnchored("Root", transform, Vector2.zero, Vector2.one);
         _root.offsetMin = Vector2.zero;
         _root.offsetMax = Vector2.zero;
-        Image dim = _root.gameObject.AddComponent<Image>();
-        dim.color = new Color(0f, 0f, 0f, 0.55f);
-        dim.raycastTarget = false;
+        _dim = _root.gameObject.AddComponent<Image>();
+        _dim.color = new Color(0f, 0f, 0f, 0.55f);
+        _dim.raycastTarget = false;
 
         _orderRoot = NewAnchored("Order", _root, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
         _orderRoot.anchoredPosition = new Vector2(0f, -70f);
@@ -156,10 +158,18 @@ public sealed partial class PartyBattleView : MonoBehaviour
 
     // ---------- 판 구성 ----------
 
-    public void Setup(BattleField field, Func<IBattleUnit, Sprite> spriteOf)
+    /// <summary>무대형(DX-S1~S2)이면 원래 전투 무대 위에 얹는 오버레이 칸을 쓰고 화면 어둡힘을 끈다. null 이면 옛 패널형.</summary>
+    public BattleStage Stage
+    {
+        get { return _stage; }
+    }
+
+    public void Setup(BattleField field, Func<IBattleUnit, Sprite> spriteOf, BattleStage stage = null)
     {
         ClearPanels();
         _field = field;
+        _stage = stage;
+        _dim.enabled = stage == null;
         _root.gameObject.SetActive(true);
         TimeHudView.Compact = true;
         _log.Clear();
@@ -175,8 +185,13 @@ public sealed partial class PartyBattleView : MonoBehaviour
                     continue;
                 }
                 Color c = u.Side == Side.Ally ? new Color(0.3f, 0.45f, 0.7f) : new Color(0.65f, 0.3f, 0.3f);
-                PartyBattlePanel p = new PartyBattlePanel(_root, _font, u, spriteOf == null ? null : spriteOf(u), c);
-                p.Rect.anchoredPosition = SlotPos(u.Side, u.Rank);
+                PartyBattlePanel p = stage != null
+                    ? new PartyBattlePanel(_root, _font, u)
+                    : new PartyBattlePanel(_root, _font, u, spriteOf == null ? null : spriteOf(u), c);
+                if (stage == null)
+                {
+                    p.Rect.anchoredPosition = SlotPos(u.Side, u.Rank);
+                }
                 Panels[u.Id] = p;
             }
         }
@@ -194,6 +209,32 @@ public sealed partial class PartyBattleView : MonoBehaviour
         Panels.Clear();
     }
 
+    /// <summary>무대형: 인물 몸(월드 스프라이트 경계)을 화면으로 옮겨 오버레이 칸에 맞춘다. 무대 카메라가 움직여도 막대·칩이 따라간다.</summary>
+    private void LateUpdate()
+    {
+        if (_stage == null || Panels.Count == 0)
+        {
+            return;
+        }
+        Camera cam = _stage.Cam;
+        foreach (KeyValuePair<string, PartyBattlePanel> kv in Panels)
+        {
+            StageActor a = _stage.ActorOf(kv.Key);
+            if (a == null || kv.Value.Gone)
+            {
+                continue;
+            }
+            Bounds b = a.BodyBounds;
+            Vector2 lo;
+            Vector2 hi;
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(_root, cam.WorldToScreenPoint(b.min), null, out lo)
+                && RectTransformUtility.ScreenPointToLocalPointInRectangle(_root, cam.WorldToScreenPoint(b.max), null, out hi))
+            {
+                kv.Value.SetBody((lo + hi) * 0.5f, new Vector2(Mathf.Abs(hi.x - lo.x), Mathf.Abs(hi.y - lo.y)));
+            }
+        }
+    }
+
     public Vector2 SlotPos(Side side, int rank)
     {
         float x = AllyX + rank * RankStep;
@@ -208,6 +249,7 @@ public sealed partial class PartyBattleView : MonoBehaviour
 
     public void Close()
     {
+        _stage = null;
         SetMode(Mode.None);
         TooltipView.HideAll();
         ClearPanels();
@@ -420,7 +462,7 @@ public sealed partial class PartyBattleView : MonoBehaviour
             : tone == CueTone.SanLoss ? new Color(0.45f, 0.65f, 1f)
             : tone == CueTone.Heal ? new Color(0.4f, 1f, 0.5f)
             : tone == CueTone.Miss ? new Color(0.8f, 0.8f, 0.8f) : Color.white;
-        Text t = PartyBattleUi.Label(_root, _font, "Popup", new Vector2(260f, 50f), panel.Rect.anchoredPosition + new Vector2(0f, 150f), 40, TextAnchor.MiddleCenter);
+        Text t = PartyBattleUi.Label(_root, _font, "Popup", new Vector2(260f, 50f), panel.Rect.anchoredPosition + new Vector2(0f, panel.IsStage ? panel.Rect.sizeDelta.y * 0.5f + 60f : 150f), 40, TextAnchor.MiddleCenter);
         t.text = text;
         t.color = c;
         t.gameObject.AddComponent<Outline>().effectColor = Color.black;
