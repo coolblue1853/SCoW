@@ -970,16 +970,16 @@ public partial class Rollet : MonoBehaviour
         SoundManager.Instance.PenCircle();
         if (sanRolletText.text == "Sanity Decline")
         {
-            if (SanCheck.RollLoss(UnityRng.Instance) == 10)
+            int declineBase = SanCheck.RollLoss(UnityRng.Instance); // 난수는 한 번(출시판과 같음), 난이도 배율만 뒤에 곱한다(Q-GP-13)
+            int decline = DifficultyProfile.Active.ScaleSanLoss(declineBase);
+            detailSan.text = "Sanity Decline : " + decline + "\n\nThe current sanity reduced by " + decline + " Point.";
+            BillowUIManager.Instance.SanDown(decline);
+            if (declineBase == 10)
             {
-                detailSan.text = "Sanity Decline : 10\n\nThe current sanity reduced by 10 Point.";
-                BillowUIManager.Instance.SanDown(10);
                 sanM10.SetActive(true);
             }
             else
             {
-                detailSan.text = "Sanity Decline : 5\n\nThe current sanity reduced by 5 Point.";
-                BillowUIManager.Instance.SanDown(5);
                 sanM5.SetActive(true);
             }
         }

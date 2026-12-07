@@ -99,6 +99,19 @@ namespace SCoW.Tests
         }
 
         [Test]
+        public void SanDecline_Standard_IsIdentity_ForSeeds_AndOthersScaleOnly()
+        {
+            // 솔로 Rollet 탐험·시선 SAN 감소: 난수는 SanCheck.RollLoss 한 번, 표준은 항등(Q-GP-13)
+            for (int seed = 1; seed <= 30; seed++)
+            {
+                int baseLoss = SanCheck.RollLoss(new SeededRng(seed));
+                Assert.AreEqual(baseLoss, DifficultyProfile.For(DifficultyProfile.StandardIndex).ScaleSanLoss(baseLoss));
+                Assert.AreEqual(baseLoss == 10 ? 8 : 4, DifficultyProfile.For(0).ScaleSanLoss(baseLoss));
+                Assert.AreEqual(baseLoss == 10 ? 13 : 6, DifficultyProfile.For(2).ScaleSanLoss(baseLoss));
+            }
+        }
+
+        [Test]
         public void EnemyUnit_HpScaledByActiveProfile_RngUnchanged()
         {
             EnemyDef def = EnemyDefs.Get("DeepOne1");
