@@ -26,9 +26,9 @@ namespace SCoW.Tests
         }
 
         [Test]
-        public void ElevenSets_Exact()
+        public void FifteenSets_Exact()
         {
-            Assert.AreEqual(11, LimbSpriteTable.SetCount);
+            Assert.AreEqual(15, LimbSpriteTable.SetCount);
             AssertExact("Sound", new LimbSet());
             AssertExact("ArmsOut", Lost(LimbPart.ArmR, LimbPart.ArmL));
             AssertExact("ArmN", Lost(LimbPart.ArmR));
@@ -46,6 +46,34 @@ namespace SCoW.Tests
             AssertExact("LegW", w);
             AssertExact("ArmLeg_B", Lost(LimbPart.ArmR, LimbPart.LegR));
             AssertExact("HandLeg_B", Lost(LimbPart.HandR, LimbPart.LegR));
+            AssertExact("HandN", Lost(LimbPart.HandR));
+            AssertExact("HandF", Lost(LimbPart.HandL));
+            AssertExact("ArmF", Lost(LimbPart.ArmL));
+            LimbSet al = Lost(LimbPart.ArmL, LimbPart.LegL);
+            al.HasCrutch = true;
+            AssertExact("ArmLeg_A_F", al);
+        }
+
+        [Test]
+        public void AddedSets_AppendedAfterExisting_OrderUnchanged()
+        {
+            string[] old = { "Sound", "ArmsOut", "ArmN", "LegB_N", "LegB_F", "LegA_N", "LegA_F", "LegC", "LegW", "ArmLeg_B", "HandLeg_B" };
+            for (int i = 0; i < old.Length; i++)
+            {
+                Assert.AreEqual(old[i], LimbSpriteTable.SetKeyAt(i));
+            }
+        }
+
+        [Test]
+        public void RunGait_ArmAndHandSets_HaveRun()
+        {
+            Assert.AreEqual(Gait.Run, LimbSpriteTable.ResolveVisual(Lost(LimbPart.ArmR), Gait.Run).Gait);
+            Assert.AreEqual(Gait.Run, LimbSpriteTable.ResolveVisual(Lost(LimbPart.ArmL), Gait.Run).Gait);
+            Assert.AreEqual(Gait.Run, LimbSpriteTable.ResolveVisual(Lost(LimbPart.HandR), Gait.Run).Gait);
+            Assert.AreEqual(Gait.Run, LimbSpriteTable.ResolveVisual(Lost(LimbPart.HandL), Gait.Run).Gait);
+            LimbSet al = Lost(LimbPart.ArmL, LimbPart.LegL);
+            al.HasCrutch = true;
+            Assert.AreEqual(Gait.Walk, LimbSpriteTable.ResolveVisual(al, Gait.Run).Gait);
         }
 
         [Test]
@@ -66,18 +94,15 @@ namespace SCoW.Tests
         }
 
         [Test]
-        public void SingleHand_NearUsesArmN_FarUsesArmsOut()
+        public void SingleHand_NearUsesHandN_FarUsesHandF()
         {
             LimbVisual near = LimbSpriteTable.ResolveVisual(Lost(LimbPart.HandR), Gait.Idle);
-            Assert.AreEqual("ArmN", near.SetKey);
-            Assert.IsFalse(near.Exact);
-            Assert.AreEqual(0, near.Uncovered);
-            // far 손은 ArmN 이면 다시 보이므로 금지 -> ArmsOut
+            Assert.AreEqual("HandN", near.SetKey);
+            Assert.IsTrue(near.Exact);
             LimbVisual far = LimbSpriteTable.ResolveVisual(Lost(LimbPart.HandL), Gait.Idle);
-            Assert.AreEqual("ArmsOut", far.SetKey);
-            Assert.IsFalse(far.Exact);
-            Assert.AreEqual(0, far.Uncovered);
-            Assert.AreEqual("ArmsOut", LimbSpriteTable.ResolveVisual(Lost(LimbPart.ArmL), Gait.Idle).SetKey);
+            Assert.AreEqual("HandF", far.SetKey);
+            Assert.IsTrue(far.Exact);
+            Assert.AreEqual("ArmF", LimbSpriteTable.ResolveVisual(Lost(LimbPart.ArmL), Gait.Idle).SetKey);
         }
 
         [Test]
@@ -133,7 +158,7 @@ namespace SCoW.Tests
             Assert.AreEqual(Gait.Fast, LimbSpriteTable.ResolveVisual(b, Gait.Run).Gait);
             Assert.AreEqual(Gait.Fast, LimbSpriteTable.ResolveVisual(b, Gait.Fast).Gait);
             Assert.AreEqual(Gait.Walk, LimbSpriteTable.ResolveVisual(b, Gait.Walk).Gait);
-            Assert.AreEqual(Gait.Walk, LimbSpriteTable.ResolveVisual(Lost(LimbPart.ArmR), Gait.Run).Gait);
+            Assert.AreEqual(Gait.Run, LimbSpriteTable.ResolveVisual(Lost(LimbPart.ArmR), Gait.Run).Gait);
             Assert.AreEqual(Gait.Walk, LimbSpriteTable.ResolveVisual(Lost(LimbPart.LegR, LimbPart.LegL), Gait.Run).Gait);
         }
 
@@ -166,6 +191,10 @@ namespace SCoW.Tests
                 case "LegW": return new[] { LimbPart.LegR, LimbPart.LegL };
                 case "ArmLeg_B": return new[] { LimbPart.ArmR, LimbPart.HandR, LimbPart.LegR };
                 case "HandLeg_B": return new[] { LimbPart.HandR, LimbPart.LegR };
+                case "HandN": return new[] { LimbPart.HandR };
+                case "HandF": return new[] { LimbPart.HandL };
+                case "ArmF": return new[] { LimbPart.ArmL, LimbPart.HandL };
+                case "ArmLeg_A_F": return new[] { LimbPart.ArmL, LimbPart.HandL, LimbPart.LegL };
                 default: return null;
             }
         }
@@ -260,10 +289,10 @@ namespace SCoW.Tests
         [Test]
         public void FacingLeft_MirrorsNearFar()
         {
-            // 오른손 Lost: 오른쪽을 보면 near 손 -> ArmN, 왼쪽을 보면 far 손 -> ArmsOut
+            // 오른손 Lost: 오른쪽을 보면 near 손 -> HandN, 왼쪽을 보면 far 손 -> HandF
             LimbSet set = Lost(LimbPart.HandR);
-            Assert.AreEqual("ArmN", LimbSpriteTable.ResolveVisual(set, Gait.Idle, false).SetKey);
-            Assert.AreEqual("ArmsOut", LimbSpriteTable.ResolveVisual(set, Gait.Idle, true).SetKey);
+            Assert.AreEqual("HandN", LimbSpriteTable.ResolveVisual(set, Gait.Idle, false).SetKey);
+            Assert.AreEqual("HandF", LimbSpriteTable.ResolveVisual(set, Gait.Idle, true).SetKey);
             // 왼다리 Lost: 오른쪽을 보면 far 다리, 왼쪽을 보면 near 다리
             LimbSet leg = Lost(LimbPart.LegL);
             Assert.AreEqual("LegB_F", LimbSpriteTable.ResolveVisual(leg, Gait.Idle, false).SetKey);

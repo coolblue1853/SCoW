@@ -26,7 +26,7 @@ public sealed class LimbSpriteSets : ScriptableObject
     [Serializable]
     public sealed class Slot
     {
-        /// <summary>LimbSpriteTable 의 SetKey (ArmsOut, ArmN, LegB_N, LegB_F, LegA_N, LegA_F, LegC, LegW, ArmLeg_B, HandLeg_B).</summary>
+        /// <summary>LimbSpriteTable 의 SetKey (ArmsOut, ArmN, LegB_N, LegB_F, LegA_N, LegA_F, LegC, LegW, ArmLeg_B, HandLeg_B, HandN, HandF, ArmF, ArmLeg_A_F).</summary>
         public string setKey;
         public LimbPose pose;
         /// <summary>비워 둔다(그림 칸). 한 장이면 정지 그림으로 쓴다.</summary>
@@ -122,6 +122,7 @@ public sealed class LimbSpriteSets : ScriptableObject
         "ArmN", "Still", "0", "limb/grab_1/f4",
         "ArmN", "Idle", "150", "limb/idle_1 (ms 추정)",
         "ArmN", "Walk", "150", "limb/walk_1 8프레임 (ms 추정)",
+        "ArmN", "Run", "90", "run_2 f1-8",
         "LegB_N", "Still", "0", "legB_still",
         "LegB_N", "Idle", "170", "lidle_7 6프레임",
         "LegB_N", "Walk", "120", "lwalk_2 8프레임",
@@ -148,5 +149,20 @@ public sealed class LimbSpriteSets : ScriptableObject
         "HandLeg_B", "Still", "0", "handleg_still2",
         "HandLeg_B", "Idle", "170", "hlidle_2",
         "HandLeg_B", "Walk", "120", "hlwalk_2 깡충",
+        "HandN", "Still", "0", "hgrab_1/f4",
+        "HandN", "Idle", "170", "hidle_1 (ms 추정)",
+        "HandN", "Walk", "120", "hwalk_1 (ms 추정)",
+        "HandN", "Run", "90", "hrun_2 (ms 추정)",
+        "HandF", "Still", "0", "handL_still",
+        "HandF", "Idle", "170", "lhidle_1 f2-8",
+        "HandF", "Walk", "120", "lhwalk_1",
+        "HandF", "Run", "90", "lhrun_2",
+        "ArmF", "Still", "0", "armL_still",
+        "ArmF", "Idle", "170", "lidleA_1",
+        "ArmF", "Walk", "120", "lwalkA_1",
+        "ArmF", "Run", "90", "lrunA_2",
+        "ArmLeg_A_F", "Still", "0", "alc_still",
+        "ArmLeg_A_F", "Idle", "170", "acidle_1",
+        "ArmLeg_A_F", "Walk", "150", "acwalk_1",
     };
 }

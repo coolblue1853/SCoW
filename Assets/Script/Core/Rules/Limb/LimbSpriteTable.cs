@@ -76,7 +76,7 @@ namespace SCoW.Core.Rules
         {
             new Row("Sound", 0, LegMode.Normal, GaitIdle | GaitWalk | GaitRun),
             new Row("ArmsOut", ArmN | ArmF, LegMode.Normal, GaitIdle | GaitWalk | GaitRun),
-            new Row("ArmN", ArmN, LegMode.Normal, GaitIdle | GaitWalk),
+            new Row("ArmN", ArmN, LegMode.Normal, GaitIdle | GaitWalk | GaitRun),
             new Row("LegB_N", LegN, LegMode.B, GaitIdle | GaitWalk),
             new Row("LegB_F", LegF, LegMode.B, GaitIdle | GaitWalk),
             new Row("LegA_N", LegN, LegMode.A, GaitIdle | GaitWalk | GaitFast),
@@ -85,6 +85,11 @@ namespace SCoW.Core.Rules
             new Row("LegW", LegN | LegF, LegMode.W, GaitIdle | GaitWalk),
             new Row("ArmLeg_B", ArmN | LegN, LegMode.B, GaitIdle | GaitWalk),
             new Row("HandLeg_B", HandN | LegN, LegMode.B, GaitIdle | GaitWalk),
+            // 12-07 추가(기존 키·순서 불변, 뒤에만 덧붙임): 손 앞/뒤, 뒤팔, 뒤팔+뒤다리+목발
+            new Row("HandN", HandN, LegMode.Normal, GaitIdle | GaitWalk | GaitRun),
+            new Row("HandF", HandF, LegMode.Normal, GaitIdle | GaitWalk | GaitRun),
+            new Row("ArmF", ArmF, LegMode.Normal, GaitIdle | GaitWalk | GaitRun),
+            new Row("ArmLeg_A_F", ArmF | LegF, LegMode.A, GaitIdle | GaitWalk),
         };
 
         public static int SetCount

@@ -296,10 +296,15 @@ PT 3인 전투: `BattleField.ValidTargets`/`Resolve` 에서 `LimbRules.CanUse(se
 | `LegW` | 양다리 + 휠체어 | `wheel_still` | `widle_6` 170ms | 굴리기 `wroll_5` 130ms(제자리) | 없음 |
 | `ArmLeg_B` | 팔(+손) + 다리, 목발 없음 | `armleg_still` | `alidle_1` | 깡충 `alwalk_1` | 없음 |
 | `HandLeg_B` | 손 + 다리, 목발 없음 | `handleg_still2` | `hlidle_2` | 깡충 `hlwalk_2` | 없음 |
+| `HandN` *(12-07 추가)* | near 손 | `hgrab_1/f4` | `hidle_1` 170ms(추정) | `hwalk_1` 120ms(추정) | 달리기 `hrun_2` 90ms(추정) |
+| `HandF` *(12-07 추가)* | far 손 | `handL_still` | `lhidle_1` f2~f8 170ms | `lhwalk_1` 120ms | 달리기 `lhrun_2` 90ms |
+| `ArmF` *(12-07 추가)* | far 팔(+손) | `armL_still` | `lidleA_1` 170ms | `lwalkA_1` 120ms | 달리기 `lrunA_2` 90ms |
+| `ArmLeg_A_F` *(12-07 추가)* | far 팔(+손) + far 다리 + 목발 | `alc_still` | `acidle_1` 170ms | `acwalk_1` 150ms | 없음 |
 
+- 12-07: 위 4키는 `LimbSpriteTable.Rows` 끝에 덧붙였다(기존 11키 순서·값 불변). `ArmN` 행에 달리기가 추가됐다(`run_2` f1~f8 90ms). 손/팔 결손은 이제 정확한 세트(HandN·HandF·ArmF)를 고른다(전엔 ArmN·ArmsOut 대체). 월드 입력은 걷기까지만 있어(Q-LIMB-19) 달리기 칸은 데이터다. 그림 위치 `Assets/Sprite/Player/Fabian/<원본이름>/`. near 팔+near 다리+목발(`ArmLeg_A_N`)은 그림이 없어 미제작(5-3 대체).
 - `LegC`·`LegW` 의 기기·굴리기는 걷기 슬롯으로 취급한다.
 - 걷기 2종(`awalk_5c`·`fawalk_5c`)은 앞으로 걷게 생성한 뒤 프레임 전체를 옮겨 제자리로 맞췄다.
-- `ArmN` 은 달리기가 없다(시험 합격은 대기·걷기). `ArmN` 에 달리기가 필요하면 ART 요청.
+- `ArmN` 달리기는 12-07 `run_2` 로 채웠다.
 - **측면 정보 부족(Q-LIMB-16):** `ArmLeg_B`·`HandLeg_B`·`ArmN` 의 near/far 와, 목록의 "왼다리/오른다리" 와 near/far 의 대응은 기록에 없다. L6 에서 이미지 확인 후 `LimbSpriteTable` 에 채운다. 그 전엔 임시로 `ArmLeg_B`·`HandLeg_B` 를 near 팔·near 다리 기준으로 둔다.
 - 미확정 후보(픽셀렙 추천): 양손 없음, 한 팔 + 반대 손 없음(Q-LIMB-14).
 
