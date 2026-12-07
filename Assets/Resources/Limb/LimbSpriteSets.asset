@@ -15,169 +15,358 @@ MonoBehaviour:
   _slots:
   - setKey: ArmsOut
     pose: 0
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: a378b3442d714b28a726551243ca3673, type: 3}
     frameMs: 0
     note: arm2_still
   - setKey: ArmsOut
     pose: 1
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: aaf52c318d014ff09f6082341475475e, type: 3}
+    - {fileID: 21300000, guid: 9c687fca5d6b4290ada7a54a0cda4de8, type: 3}
+    - {fileID: 21300000, guid: 2857875697c741acb3e6097dc0667ba7, type: 3}
+    - {fileID: 21300000, guid: 32919e3028a249e69d7ea7df8c9c2e4c, type: 3}
+    - {fileID: 21300000, guid: d9eed818a83c4627b6dad6948b345938, type: 3}
+    - {fileID: 21300000, guid: 2c353f33a7e8402f94cda4d6aa13f1f3, type: 3}
+    - {fileID: 21300000, guid: 2cc3b88b180242638035d2013ddcbe77, type: 3}
+    - {fileID: 21300000, guid: 0a5a5058785048e688da82c65f17e59f, type: 3}
     frameMs: 170
     note: a2idle_1
   - setKey: ArmsOut
     pose: 2
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: 35cbffbd277146a3b9b68eb0c717e79e, type: 3}
+    - {fileID: 21300000, guid: bc776e5bf1e3497389c1854db4e9db39, type: 3}
+    - {fileID: 21300000, guid: 10f26603d4cf41789c1da96d5da8d021, type: 3}
+    - {fileID: 21300000, guid: 3a8934acddd342fab70e63af3b91a858, type: 3}
+    - {fileID: 21300000, guid: 96165245968f47b99bb5f886f6cb850a, type: 3}
+    - {fileID: 21300000, guid: 62eb9804bf4e4b909b47cb7fe626cfd4, type: 3}
+    - {fileID: 21300000, guid: 5e20742246a04e1cbeeb1cf9b5a31f62, type: 3}
+    - {fileID: 21300000, guid: 2b8bdf215ca24dff9d72380175a3c0ac, type: 3}
     frameMs: 120
     note: a2walk_1
   - setKey: ArmsOut
     pose: 4
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: 7f12ad7a838247c0aba0dce24579da27, type: 3}
+    - {fileID: 21300000, guid: d260235e10eb4d9db37e92e1554b91b0, type: 3}
+    - {fileID: 21300000, guid: c97a23f9a89d4c419de987f44d963ffa, type: 3}
+    - {fileID: 21300000, guid: 0cebd1bd3ed24ab1a7c0d1e43d6536af, type: 3}
+    - {fileID: 21300000, guid: 3b7bd8feb3f14567aa4b94ca61846c7f, type: 3}
+    - {fileID: 21300000, guid: 7585d9e44dfe42bfa04b88756d68e4e1, type: 3}
+    - {fileID: 21300000, guid: 28b7f5dc3b60412b87e5b1d3adaddf6c, type: 3}
+    - {fileID: 21300000, guid: 4304afe35d434c59a336a0ed1598d790, type: 3}
     frameMs: 90
     note: "a2run_2 (\uB2EC\uB9AC\uAE30 \uB370\uC774\uD130\uB9CC, \uC6D4\uB4DC \uB2EC\uB9AC\uAE30
       \uC785\uB825 \uC5C6\uC74C Q-LIMB-19)"
   - setKey: ArmN
     pose: 0
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: 5bac4176f0e346c2a5df608dcbfdef33, type: 3}
     frameMs: 0
     note: limb/grab_1/f4
   - setKey: ArmN
     pose: 1
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: adc2db4b28a9406b81b86c5760a232db, type: 3}
+    - {fileID: 21300000, guid: 795231fe722b43ceb398da2644d536e0, type: 3}
+    - {fileID: 21300000, guid: c17fcea88ee54605af7d560856e9a398, type: 3}
+    - {fileID: 21300000, guid: c68d51089c7d44b5a19b143e23ea45d3, type: 3}
+    - {fileID: 21300000, guid: 9526cf7bc53a47b5877bbe201e2806cc, type: 3}
+    - {fileID: 21300000, guid: e84da2a165e24363a2940a0880416161, type: 3}
+    - {fileID: 21300000, guid: 07ec1b84d8a64c3cba486636f91941e0, type: 3}
+    - {fileID: 21300000, guid: eca2fe56783f44969f87523ab41f7cf9, type: 3}
     frameMs: 150
     note: "limb/idle_1 (ms \uCD94\uC815)"
   - setKey: ArmN
     pose: 2
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: fad1a041803845dfb0b5c4f794d7e160, type: 3}
+    - {fileID: 21300000, guid: 0c8a1c9b945847cf927226458ce9621a, type: 3}
+    - {fileID: 21300000, guid: 5f608ff65ca542ceb5693c64daef629d, type: 3}
+    - {fileID: 21300000, guid: 7e3e2fdab2d7403dbdd14aee52da49b6, type: 3}
+    - {fileID: 21300000, guid: dbf075564c6f477c84b8beef625e6678, type: 3}
+    - {fileID: 21300000, guid: 41c2d7cf77a54b11b7a79b50c342a230, type: 3}
+    - {fileID: 21300000, guid: e5db8d661d204175bed30937b563d782, type: 3}
+    - {fileID: 21300000, guid: 7aaab7d52f25411a8875b73c131f4394, type: 3}
     frameMs: 150
     note: "limb/walk_1 8\uD504\uB808\uC784 (ms \uCD94\uC815)"
   - setKey: LegB_N
     pose: 0
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: 7217aad8710c42d29f9dd5a10ec5c37d, type: 3}
     frameMs: 0
     note: legB_still
   - setKey: LegB_N
     pose: 1
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: 07d767cba2054134b75d772d6a822e0e, type: 3}
+    - {fileID: 21300000, guid: 638444eb893d46debad56eee5d80f246, type: 3}
+    - {fileID: 21300000, guid: 118cee8a4310431da6abf9c701e6b777, type: 3}
+    - {fileID: 21300000, guid: 57e117b6d34d467b866066f056c61d94, type: 3}
+    - {fileID: 21300000, guid: 36941c485b1144c09f9bc95cb6fec1a1, type: 3}
+    - {fileID: 21300000, guid: 0165ccda8cfe4f6b8ec8814980bfa8a4, type: 3}
     frameMs: 170
     note: "lidle_7 6\uD504\uB808\uC784"
   - setKey: LegB_N
     pose: 2
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: 4d4e4259c6974122bd7d12840f0765cf, type: 3}
+    - {fileID: 21300000, guid: fb7c413886214250a0fbaf0a88367416, type: 3}
+    - {fileID: 21300000, guid: 6070f059fe474630869d360c18c85e8d, type: 3}
+    - {fileID: 21300000, guid: dca43bf559ab4be2bf821cd1850e0e72, type: 3}
+    - {fileID: 21300000, guid: 331c06d224504fbba397026d4428e860, type: 3}
+    - {fileID: 21300000, guid: 881e4cd9cbf348339e490e655e4c5fdc, type: 3}
+    - {fileID: 21300000, guid: c6ad4fe3b71349388f46a04733cde05c, type: 3}
+    - {fileID: 21300000, guid: bc43b636e0c44962bdb6bf58318e6dc1, type: 3}
     frameMs: 120
     note: "lwalk_2 8\uD504\uB808\uC784"
   - setKey: LegB_F
     pose: 0
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: e7d5f8a3e8bd4d188f54f08a59ffcd59, type: 3}
     frameMs: 0
     note: legF_still
   - setKey: LegB_F
     pose: 1
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: 65981f4b06d4499f84ab81669ebcf4d6, type: 3}
+    - {fileID: 21300000, guid: 9103f01d112f4cec94f597a4e198eabe, type: 3}
+    - {fileID: 21300000, guid: 71d879c073134955a0d2b5fe5a824b90, type: 3}
+    - {fileID: 21300000, guid: 8b6aeebd25794920a188116ef8e4a19d, type: 3}
+    - {fileID: 21300000, guid: 4a37c4e47db84cf09ff4c3acbc330cea, type: 3}
+    - {fileID: 21300000, guid: 0a095e6c73434db6a18202296cc32c40, type: 3}
+    - {fileID: 21300000, guid: b1bb8540479b4d2784a22026e0026e5e, type: 3}
     frameMs: 170
     note: "fidle_1 7\uD504\uB808\uC784"
   - setKey: LegB_F
     pose: 2
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: 7dd005de7bb24a32ba12d818ad0b4ff0, type: 3}
+    - {fileID: 21300000, guid: 884cad721abf477a9a919d694eec810d, type: 3}
+    - {fileID: 21300000, guid: 828ed5f054a04eed8a19b46ed282f777, type: 3}
+    - {fileID: 21300000, guid: 2bad7989802b4cfda9ede14067232dda, type: 3}
+    - {fileID: 21300000, guid: 3c2e970e212e42d0ac424f0e1230c473, type: 3}
+    - {fileID: 21300000, guid: a4a7890890214eb4948994fe3947b6f1, type: 3}
+    - {fileID: 21300000, guid: efd816f46f6a4c0b89f1380439af6a65, type: 3}
+    - {fileID: 21300000, guid: e00413fa545c4e899cc62a6ddaffe6f8, type: 3}
     frameMs: 120
     note: "fwalk_1 8\uD504\uB808\uC784"
   - setKey: LegA_N
     pose: 0
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: a4c65007d95145b7951b9b03976bf8cb, type: 3}
     frameMs: 0
     note: legA_still
   - setKey: LegA_N
     pose: 1
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: 70a6a3b123b5461aa71508f69fc5d35f, type: 3}
+    - {fileID: 21300000, guid: dab4c1a34b2b4b3186dd89f9505ba440, type: 3}
+    - {fileID: 21300000, guid: 9a3f4d22470c43f8b7b6e5b80c69774a, type: 3}
+    - {fileID: 21300000, guid: bbffa8b2d98b4a90b5cdbe24b060a25f, type: 3}
+    - {fileID: 21300000, guid: f4772d1284e340638ab53068820e9dc9, type: 3}
+    - {fileID: 21300000, guid: ea32c80b4e144152bcff5aa9a6e48ff1, type: 3}
+    - {fileID: 21300000, guid: 759c7fdc5fd9465e8e5dce39f0d5f7db, type: 3}
+    - {fileID: 21300000, guid: c9bdca1e9a8a4b58b857f52fa1b2c3c5, type: 3}
     frameMs: 150
     note: "aidle_3 8\uD504\uB808\uC784"
   - setKey: LegA_N
     pose: 2
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: f259b0267b404b2aa6ab4ee544d7cfa7, type: 3}
+    - {fileID: 21300000, guid: f19b82b31d59417ebf3fb7b486e74abc, type: 3}
+    - {fileID: 21300000, guid: e7ef49d58dc549f2b8dea4be5d8981c5, type: 3}
+    - {fileID: 21300000, guid: 737c0e3fad6f43dc9b2277c443424238, type: 3}
+    - {fileID: 21300000, guid: 1735ba046ae24ebd99d0b20ab9062994, type: 3}
+    - {fileID: 21300000, guid: 3d4216010289464795a8c44545e66d42, type: 3}
+    - {fileID: 21300000, guid: 3e3bb88f90254c47bd495b41749a0c68, type: 3}
     frameMs: 130
     note: "awalk_5c 7\uD504\uB808\uC784"
   - setKey: LegA_N
     pose: 3
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: 8384835848f94f309852c041aab8225c, type: 3}
+    - {fileID: 21300000, guid: fda4ee85b429453f846eb3dda7e5a6e2, type: 3}
+    - {fileID: 21300000, guid: 67aa172fd68c4da7aca92d5313d948dd, type: 3}
+    - {fileID: 21300000, guid: b44031f00e674175b7d763d1007af681, type: 3}
+    - {fileID: 21300000, guid: 26e2aa89b9044a499c3ed812a8447e45, type: 3}
+    - {fileID: 21300000, guid: 31c41e194a71490f94768e210e9dce5b, type: 3}
+    - {fileID: 21300000, guid: 13f71e2b9c394376bd6af5a06c359eb7, type: 3}
+    - {fileID: 21300000, guid: b22142729362416183454575e870d107, type: 3}
     frameMs: 100
     note: "afast_2c 8\uD504\uB808\uC784 (\uC6D4\uB4DC \uBE60\uB978 \uAC77\uAE30 \uC785\uB825
       \uC5C6\uC74C, \uB370\uC774\uD130\uB9CC)"
   - setKey: LegA_F
     pose: 0
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: e043b33187b0494f98ad4c70e14ebbbc, type: 3}
     frameMs: 0
     note: legFA_still2
   - setKey: LegA_F
     pose: 1
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: 8262131d60454792936621d2e4fb890e, type: 3}
+    - {fileID: 21300000, guid: e9bb4e6b3bd14d62889866e1ac00f017, type: 3}
+    - {fileID: 21300000, guid: 77a375139172436480890d4f4f8a58c4, type: 3}
+    - {fileID: 21300000, guid: 68bb8bc184654bf99fe97b6a14b567ab, type: 3}
+    - {fileID: 21300000, guid: 6ea43c28c0334daeaf0436991b0b06bc, type: 3}
+    - {fileID: 21300000, guid: ed670fbf3e454e94a39fb684164c3033, type: 3}
+    - {fileID: 21300000, guid: b658079f33034a5997b43f937d9c5c76, type: 3}
+    - {fileID: 21300000, guid: f9fb9fd5e45e4a649f7bdfd4bce5e9c7, type: 3}
     frameMs: 150
     note: faidle_2
   - setKey: LegA_F
     pose: 2
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: d735191e70ca45c59e7e29f33181560c, type: 3}
+    - {fileID: 21300000, guid: f7b3bf8b6758435ba54495ffb5551bd5, type: 3}
+    - {fileID: 21300000, guid: 856a406d0f494d8b99fb474d2098d29e, type: 3}
+    - {fileID: 21300000, guid: 7b5c92378da54667a74cfeeb345a350d, type: 3}
+    - {fileID: 21300000, guid: 39430f6de86e4ffcbdf39a2636d1fd0a, type: 3}
+    - {fileID: 21300000, guid: fa343d37883f4dd8a22ee62ecd52cd58, type: 3}
+    - {fileID: 21300000, guid: a8bd60fe0b494cc6918eb6ee73d80bbc, type: 3}
+    - {fileID: 21300000, guid: 082f3a9c247744ec8c1c3b91fbf605c3, type: 3}
     frameMs: 150
     note: fawalk_5c
   - setKey: LegA_F
     pose: 3
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: c2bc890dc72842ca99ac9e7b73431b8d, type: 3}
+    - {fileID: 21300000, guid: cf78bc5db16f48f6b9fa9d1d826f7953, type: 3}
+    - {fileID: 21300000, guid: fcd387aa699342a4bec6e1b1123d91dd, type: 3}
+    - {fileID: 21300000, guid: a98f729a1e5d4bf2be48ca393bf2161d, type: 3}
+    - {fileID: 21300000, guid: b21bcbc70fcf44e6a768f44b21e06993, type: 3}
+    - {fileID: 21300000, guid: dd1abc25cfb24fd1a76fbd5fe3366b94, type: 3}
+    - {fileID: 21300000, guid: 58db6c70c6934854a35bcc9e9932577a, type: 3}
+    - {fileID: 21300000, guid: 240d9c9a7ddd4b41ad3cb95624a2ef0a, type: 3}
     frameMs: 100
     note: "fawalk_3c (\uC6D4\uB4DC \uBE60\uB978 \uAC77\uAE30 \uC785\uB825 \uC5C6\uC74C,
       \uB370\uC774\uD130\uB9CC)"
   - setKey: LegC
     pose: 0
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: 44cbe0c5d3284f7ebdbb62479f922dbb, type: 3}
     frameMs: 0
     note: leg2_still
   - setKey: LegC
     pose: 1
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: ddbfe88e159c43d8abd455fce57ae26d, type: 3}
+    - {fileID: 21300000, guid: e5822460db054b1bac8b62cfbde56c91, type: 3}
+    - {fileID: 21300000, guid: bd44a7becc9e48a38fa2a02f69681f97, type: 3}
+    - {fileID: 21300000, guid: 4605ba375a564ead940ca379b022c3cd, type: 3}
+    - {fileID: 21300000, guid: f57ca68465e5490e8c24709089ca126f, type: 3}
+    - {fileID: 21300000, guid: 81f28a6cb292427f8d9df0cd34aa36d1, type: 3}
+    - {fileID: 21300000, guid: 19ed873cc89246549fa651952283c130, type: 3}
+    - {fileID: 21300000, guid: 1592ae6073c24a4b9971e7f99dceae3d, type: 3}
     frameMs: 150
     note: "l2idle_4 (ms \uCD94\uC815)"
   - setKey: LegC
     pose: 2
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: dc091ff872e94d5e88c228cb0b0f0382, type: 3}
+    - {fileID: 21300000, guid: ce34799dc4b44202b0ad2baecd221b86, type: 3}
+    - {fileID: 21300000, guid: 0fe1bf312047495899aeb14d74aff462, type: 3}
+    - {fileID: 21300000, guid: 649f9656486b42ef9020ccd42551c2cb, type: 3}
+    - {fileID: 21300000, guid: 1dc04788367b44dca9edf1a2aa2a9d81, type: 3}
+    - {fileID: 21300000, guid: 683c61cdc28641cf9a6af0f9c3ee87d7, type: 3}
+    - {fileID: 21300000, guid: fbcc37411c594fa1818ceca6147f26a5, type: 3}
+    - {fileID: 21300000, guid: c2aa7703106f451587462838b2fa9b50, type: 3}
     frameMs: 140
     note: "l2crawl_1c \uAE30\uAE30"
   - setKey: LegW
     pose: 0
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: 00ba1bbf76e945b5a6c83d24d8ade476, type: 3}
     frameMs: 0
     note: wheel_still
   - setKey: LegW
     pose: 1
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: 2b39838a73014b758ba6dd5fd027f1c7, type: 3}
+    - {fileID: 21300000, guid: b5d19e809088443a9ef8402c1ba8c45c, type: 3}
+    - {fileID: 21300000, guid: 95f2569517eb44e787144f0c9737174c, type: 3}
+    - {fileID: 21300000, guid: bf8feff3a56a4c6f8c62f3f7664cb234, type: 3}
+    - {fileID: 21300000, guid: 2f7ad3dca2b54f31b19d4a7d599c6471, type: 3}
+    - {fileID: 21300000, guid: f9c6f7d7361d4b899e57d43c49beefc6, type: 3}
+    - {fileID: 21300000, guid: a8fe7ed44db44ab2a1ee637275e5b363, type: 3}
+    - {fileID: 21300000, guid: a44b53af888f40aa939a500848b70287, type: 3}
     frameMs: 170
     note: widle_6
   - setKey: LegW
     pose: 2
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: 29be82ac5a4d4243882f952e95ba5eac, type: 3}
+    - {fileID: 21300000, guid: c9d244952a674b76a067e5cb03061bc4, type: 3}
+    - {fileID: 21300000, guid: fcd90af9b7074df2938e5e23d77af05e, type: 3}
+    - {fileID: 21300000, guid: 5fdcc5b64256440abe4ec03c10d92af0, type: 3}
+    - {fileID: 21300000, guid: 58a8bbdf72a4480385b8e0c631bf080c, type: 3}
+    - {fileID: 21300000, guid: 0ab945e4a0324d30b082714faa7dcfd0, type: 3}
+    - {fileID: 21300000, guid: 664dfb1795d547a086e12752a644261e, type: 3}
+    - {fileID: 21300000, guid: 7d2bc072c323480ebead525557b60862, type: 3}
     frameMs: 130
     note: "wroll_5 \uAD74\uB9AC\uAE30(\uC81C\uC790\uB9AC)"
   - setKey: ArmLeg_B
     pose: 0
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: cb49a20e63384d75ad99ec105ac15b0b, type: 3}
     frameMs: 0
     note: armleg_still
   - setKey: ArmLeg_B
     pose: 1
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: 54b5626512d944a5bfe48b1a4e88c1e8, type: 3}
+    - {fileID: 21300000, guid: 822fc4274ee24a4489455ff746bfd899, type: 3}
+    - {fileID: 21300000, guid: 67011d2420ab4965a66b4b32969a536c, type: 3}
+    - {fileID: 21300000, guid: 831cb5881369484c85b720b36cd4b1ed, type: 3}
+    - {fileID: 21300000, guid: 6445dd61ca9f48499bc15788868c5884, type: 3}
+    - {fileID: 21300000, guid: 16c976903cf84979912767a0401a9e8f, type: 3}
+    - {fileID: 21300000, guid: f56652e3d2bf4fea9ef96ef8a1ce7ec5, type: 3}
+    - {fileID: 21300000, guid: 0c07818400cc48978430283cb7c744fb, type: 3}
     frameMs: 170
     note: alidle_1
   - setKey: ArmLeg_B
     pose: 2
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: 6aa4338730144954a9e199be4a4a3d97, type: 3}
+    - {fileID: 21300000, guid: 053aa37e52a94788b3f645e7b135f3f8, type: 3}
+    - {fileID: 21300000, guid: b9b16bcde00046ae9857d59a535767e8, type: 3}
+    - {fileID: 21300000, guid: 1978464a636d424aaf481f4c62a75341, type: 3}
+    - {fileID: 21300000, guid: 4664e7cd7d4f47a6be4ff37b60aae97a, type: 3}
+    - {fileID: 21300000, guid: bc02190e304545f3a8d4617589ff70a7, type: 3}
+    - {fileID: 21300000, guid: 3d0d03335d5747a6b7477b5f9a33d00b, type: 3}
+    - {fileID: 21300000, guid: 2c6d7b92ed004aa6936a887a8bb29145, type: 3}
     frameMs: 120
     note: "alwalk_1 \uAE61\uCDA9"
   - setKey: HandLeg_B
     pose: 0
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: 41be04f02e8a4e90b6da5789b8633387, type: 3}
     frameMs: 0
     note: handleg_still2
   - setKey: HandLeg_B
     pose: 1
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: 3f796bb915ff46b18aa3dd1fc0a091f8, type: 3}
+    - {fileID: 21300000, guid: e1aef35589da407f8d6a8f364bf5d9ac, type: 3}
+    - {fileID: 21300000, guid: dbb1f0593fea487e854e026b515df1c9, type: 3}
+    - {fileID: 21300000, guid: 006e4509aa154c9a894c54cc1e0d736e, type: 3}
+    - {fileID: 21300000, guid: c6376b568cda44cfbe644116d6a2b88a, type: 3}
+    - {fileID: 21300000, guid: c4cc036995544f0abac819f7476fd8c9, type: 3}
+    - {fileID: 21300000, guid: cfa00e791764440289c6450d52caceea, type: 3}
     frameMs: 170
     note: hlidle_2
   - setKey: HandLeg_B
     pose: 2
-    frames: []
+    frames:
+    - {fileID: 21300000, guid: 42dd21dbfed5426cab21bd72d7c93ae2, type: 3}
+    - {fileID: 21300000, guid: c9a77bb9ab084785b001703435cff96d, type: 3}
+    - {fileID: 21300000, guid: 8ce410732afb4227a1cbe6afad875e3e, type: 3}
+    - {fileID: 21300000, guid: c102a9844e124caebb77080f11bd253c, type: 3}
+    - {fileID: 21300000, guid: 73f9d4aa42584923bdcabbf2af6924be, type: 3}
+    - {fileID: 21300000, guid: d5aedfbaae014f85a17e4d1ec4266a5d, type: 3}
+    - {fileID: 21300000, guid: f8cffea740d74d56a53cb08c3d209920, type: 3}
+    - {fileID: 21300000, guid: e8328f30798e48478f469f209517b3a7, type: 3}
     frameMs: 120
     note: "hlwalk_2 \uAE61\uCDA9"
