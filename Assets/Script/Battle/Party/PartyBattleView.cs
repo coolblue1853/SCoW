@@ -396,13 +396,25 @@ public sealed partial class PartyBattleView : MonoBehaviour
     private void AddChip(IBattleUnit u, int slot, string tag, bool current)
     {
         bool ally = u.Side == Side.Ally;
-        Image chip = PartyBattleUi.Box(_orderRoot, "Chip" + slot, new Vector2(64f, 56f), new Vector2((slot - (OrderChips - 1) * 0.5f) * 76f, 0f),
-            ally ? new Color(0.25f, 0.4f, 0.65f, 0.95f) : new Color(0.6f, 0.25f, 0.25f, 0.95f));
+        Sprite art = TurnChipSprite(u);
+        Image chip = PartyBattleUi.Box(_orderRoot, "Chip" + slot, new Vector2(64f, art != null ? 64f : 56f), new Vector2((slot - (OrderChips - 1) * 0.5f) * 76f, current && art != null ? 8f : 0f),
+            art != null ? Color.white : (ally ? new Color(0.25f, 0.4f, 0.65f, 0.95f) : new Color(0.6f, 0.25f, 0.25f, 0.95f)));
         chip.raycastTarget = true;
+        if (art != null)
+        {
+            chip.sprite = art;
+            if (current)
+            {
+                // 현재 차례: 금테(초상 뒤 사각)로 강조하고 8px 들어 올린다
+                Image gold = PartyBattleUi.Box(_orderRoot, "Gold", new Vector2(72f, 72f), chip.rectTransform.anchoredPosition, new Color(1f, 0.82f, 0.25f, 1f));
+                gold.transform.SetSiblingIndex(chip.transform.GetSiblingIndex());
+                _chips.Add(gold.gameObject);
+            }
+        }
         string name = BattleTooltipText.UnitName(u);
         Text t = PartyBattleUi.Label((RectTransform)chip.transform, _font, "L", new Vector2(64f, 56f), Vector2.zero, 18, TextAnchor.MiddleCenter);
-        t.text = name.Length > 3 ? name.Substring(0, 3) : name;
-        if (current)
+        t.text = art != null ? string.Empty : (name.Length > 3 ? name.Substring(0, 3) : name);
+        if (current && art == null)
         {
             chip.color = new Color(0.9f, 0.75f, 0.2f, 1f);
             t.color = Color.black;
@@ -427,6 +439,13 @@ public sealed partial class PartyBattleView : MonoBehaviour
         _chips.Add(chip.gameObject);
     }
 
+    /// <summary>순서 바 초상: 파티는 이름별(fabian 0·albert 2·maeve 3), 적은 실루엣 1·4 를 번갈아. 세트가 없으면 null(색 칩 폴백).</summary>
+    private static Sprite TurnChipSprite(IBattleUnit u)
+    {
+        int idx = u.Id == CompanionDefs.LeaderId ? 0 : (u.Id == CompanionDefs.AlbertId ? 2 : (u.Id == CompanionDefs.MaeveId ? 3 : (u.Side == Side.Enemy ? (u.Rank % 2 == 0 ? 1 : 4) : -1)));
+        return idx < 0 ? null : BattleUiSpriteSet.Find("turn_chip_" + idx);
+    }
+
     // ---------- 적 의도(GP-5) ----------
 
     private static int IntentLevelNow()
@@ -449,6 +468,12 @@ public sealed partial class PartyBattleView : MonoBehaviour
         return v.HasValue ? EnemyIntentRules.Describe(v.Value, IntentLevelNow()) : string.Empty;
     }
 
+    /// <summary>의도 판 아래 대결 목표 숫자(적 공격 기능치). 공격·독만 있고 나머지는 0(숫자 없음).</summary>
+    private static int IntentTarget(EnemyUnit e, EnemyIntentView v)
+    {
+        return v.Kind == IntentKind.Attack || v.Kind == IntentKind.Poison ? EnemyPartRules.AttackSkill(e.State, e.State.MartialArts) : 0;
+    }
+
     /// <summary>적 머리 위 의도 글자를 다시 쓰고, 노려지는 아군 칸에 붉은 윤곽을 칠한다(대상 공개 수준 이상일 때).</summary>
     public void RefreshIntents()
     {
@@ -469,7 +494,16 @@ public sealed partial class PartyBattleView : MonoBehaviour
             EnemyIntentView? v = e.HasTurns ? _field.IntentOf(e) : null;
             if (p != null)
             {
-                p.SetIntent(v.HasValue ? EnemyIntentRules.Badge(v.Value, level) : string.Empty);
+                string badge = v.HasValue ? EnemyIntentRules.Badge(v.Value, level) : string.Empty;
+                if (p.HasIntentArt)
+                {
+                    bool masked = v.HasValue && badge.Length == 0; // 종류 가림(난이도·광기) = 물음표 판
+                    p.SetIntentArt(v.HasValue ? v.Value.Kind : (IntentKind?)null, masked, v.HasValue && !masked ? IntentTarget(e, v.Value) : 0);
+                }
+                else
+                {
+                    p.SetIntent(badge);
+                }
             }
             if (v.HasValue && IntentLevel.ShowsTarget(level) && v.Value.TargetRank < BattleField.Ranks)
             {
@@ -490,7 +524,7 @@ public sealed partial class PartyBattleView : MonoBehaviour
     public void SpawnPopup(PartyBattlePanel panel, string text, CueTone tone)
     {
         Color c = tone == CueTone.Damage ? new Color(1f, 0.35f, 0.3f)
-            : tone == CueTone.SanLoss ? new Color(0.45f, 0.65f, 1f)
+            : tone == CueTone.SanLoss ? new Color(0.72f, 0.45f, 0.95f)
             : tone == CueTone.Heal ? new Color(0.4f, 1f, 0.5f)
             : tone == CueTone.Miss ? new Color(0.8f, 0.8f, 0.8f) : Color.white;
         Text t = PartyBattleUi.Label(_root, _font, "Popup", new Vector2(260f, 50f), panel.Rect.anchoredPosition + new Vector2(0f, panel.IsStage ? panel.Rect.sizeDelta.y * 0.5f + 60f : 150f), 40, TextAnchor.MiddleCenter);
@@ -524,9 +558,20 @@ public sealed partial class PartyBattleView : MonoBehaviour
         _menuBgs.Clear();
         for (int i = 0; i < _menu.Count; i++)
         {
-            Image bg = PartyBattleUi.Box(_menuRoot, "Opt" + i, new Vector2(360f, 46f), new Vector2(180f, 30f + (_menu.Count - 1 - i) * 52f), Color.gray);
+            Sprite icon = groups && _menu.Count == 4 ? ActionIcon(i) : null;
+            float rowH = icon != null ? 66f : 46f;
+            float step = icon != null ? 70f : 52f;
+            Image bg = PartyBattleUi.Box(_menuRoot, "Opt" + i, new Vector2(360f, rowH), new Vector2(180f, 30f + (_menu.Count - 1 - i) * step), Color.gray);
             bg.raycastTarget = true;
-            Text t = PartyBattleUi.Label((RectTransform)bg.transform, _font, "L", new Vector2(340f, 46f), Vector2.zero, 28, TextAnchor.MiddleLeft);
+            Text t = PartyBattleUi.Label((RectTransform)bg.transform, _font, "L", new Vector2(340f, rowH), Vector2.zero, 28, TextAnchor.MiddleLeft);
+            if (icon != null)
+            {
+                Image ic = PartyBattleUi.Box((RectTransform)bg.transform, "Icon", icon.rect.size * 2f, new Vector2(-142f, 0f), _menu[i].Enabled ? Color.white : new Color(1f, 1f, 1f, 0.35f));
+                ic.sprite = icon;
+                t.rectTransform.sizeDelta = new Vector2(292f, 40f); // 낮은 칸이라 긴 항목명은 줄바꿈 대신 글자가 줄어든다
+                t.rectTransform.anchoredPosition = new Vector2(26f, 0f);
+                t.horizontalOverflow = HorizontalWrapMode.Wrap;
+            }
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
             t.resizeTextForBestFit = true; // 긴 항목명(First Aid)이 칸 밖으로 넘치지 않게
             t.resizeTextMinSize = 16;
@@ -605,6 +650,13 @@ public sealed partial class PartyBattleView : MonoBehaviour
         return _menuCancelable
             ? new[] { new Hint(HintAction.Navigate, "Choose"), new Hint(HintAction.Confirm, "Select"), new Hint(HintAction.Cancel, "Back") }
             : new[] { new Hint(HintAction.Navigate, "Choose"), new Hint(HintAction.Confirm, "Select") };
+    }
+
+    /// <summary>묶음 메뉴 4줄(공격·돕기·버티기·물러서기 = ActionGroups.MenuOrder) -> action_attack/aid/defend/special. 세트가 없으면 null(글자 줄).</summary>
+    private static Sprite ActionIcon(int row)
+    {
+        string[] names = { "action_attack", "action_aid", "action_defend", "action_special" };
+        return row >= 0 && row < names.Length ? BattleUiSpriteSet.Find(names[row]) : null;
     }
 
     private int FirstEnabled()

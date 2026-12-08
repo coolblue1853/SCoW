@@ -40,6 +40,12 @@ public sealed class PartyBattlePanel
     private readonly RectTransform _above;
     private readonly Image[] _edges;
     private readonly Image _threatMark;
+    private Image _plate;
+    private Text _plateNum;
+    private Image _plateNumBox;
+    private readonly Image[] _fxIcons = new Image[4];
+    private readonly Text[] _fxNums = new Text[4];
+    private bool _fxArt;
     private bool _focused;
     private bool _threatened;
     private int _maxHp;
@@ -136,9 +142,11 @@ public sealed class PartyBattlePanel
             Image tag = PartyBattleUi.Box(_above, "IntentTag", new Vector2(150f, 40f), new Vector2(0f, 30f), new Color(0.45f, 0.08f, 0.08f, 0.92f));
             _intent = PartyBattleUi.Label((RectTransform)tag.transform, font, "IntentText", new Vector2(150f, 40f), Vector2.zero, 26, TextAnchor.MiddleCenter);
             tag.gameObject.SetActive(false);
+            BuildIntentPlate(font);
         }
         else
         {
+            BuildStatusIcons(font);
             _tierBox = PartyBattleUi.Box(_above, "TierTag", new Vector2(96f, 26f), new Vector2(0f, 60f), new Color(0.2f, 0.2f, 0.3f, 0.9f));
             _tier = PartyBattleUi.Label((RectTransform)_tierBox.transform, font, "TierText", new Vector2(96f, 26f), Vector2.zero, 18, TextAnchor.MiddleCenter);
             _tierBox.gameObject.SetActive(false);
@@ -151,6 +159,62 @@ public sealed class PartyBattlePanel
         }
         _name.text = BattleTooltipText.UnitName(unit);
         Refresh(unit);
+    }
+
+    /// <summary>승인 아트(12-08) 머리 위 의도 판: intent_plate_* + 아래 대결 목표 숫자. 세트가 없으면 만들지 않는다(글자 칩 폴백).</summary>
+    private void BuildIntentPlate(Font font)
+    {
+        if (BattleUiSpriteSet.Find("intent_plate_claw") == null)
+        {
+            return;
+        }
+        _plate = PartyBattleUi.Box(_above, "IntentPlate", new Vector2(80f, 100f), new Vector2(0f, 76f), Color.white);
+        // 시안 판(40x50)의 아래 칸(20x11)에는 예시 숫자("62")가 구워져 있다. 같은 자리(2배 = 40x22)를 판 색(테두리·바닥)으로 덮고 실제 숫자를 쓴다.
+        Image cover = PartyBattleUi.Box((RectTransform)_plate.transform, "NumCover", new Vector2(40f, 22f), new Vector2(0f, -35f), new Color32(92, 24, 28, 255));
+        _plateNumBox = PartyBattleUi.Box((RectTransform)cover.transform, "NumBox", new Vector2(36f, 18f), Vector2.zero, new Color32(18, 13, 17, 255));
+        _plateNum = PartyBattleUi.Label((RectTransform)_plateNumBox.transform, font, "Num", new Vector2(36f, 18f), Vector2.zero, 16, TextAnchor.MiddleCenter);
+        _plate.gameObject.SetActive(false);
+    }
+
+    /// <summary>승인 아트 발밑 상태 아이콘 줄(status_*) + 턴 수. 세트가 없으면 만들지 않는다(글자 칩 폴백).</summary>
+    private void BuildStatusIcons(Font font)
+    {
+        if (BattleUiSpriteSet.Find("status_bleed") == null)
+        {
+            return;
+        }
+        _fxArt = true;
+        for (int i = 0; i < _fxIcons.Length; i++)
+        {
+            _fxIcons[i] = PartyBattleUi.Box(_below, "FxIcon" + i, new Vector2(42f, 44f), new Vector2(0f, -100f), Color.white);
+            _fxNums[i] = PartyBattleUi.Label((RectTransform)_fxIcons[i].transform, font, "Turns", new Vector2(30f, 22f), new Vector2(14f, -14f), 20, TextAnchor.MiddleRight);
+            _fxNums[i].gameObject.AddComponent<Outline>().effectColor = Color.black;
+            _fxIcons[i].gameObject.SetActive(false);
+        }
+    }
+
+    /// <summary>적 의도 판을 그린다(승인 아트). kind 없음 = 숨김, masked = 물음표 판(종류 가림), number 0 이하면 숫자 없음.</summary>
+    public bool SetIntentArt(IntentKind? kind, bool masked, int number)
+    {
+        if (_plate == null)
+        {
+            return false;
+        }
+        _plate.gameObject.SetActive(kind.HasValue);
+        if (!kind.HasValue)
+        {
+            return true;
+        }
+        string key = masked ? "unknown" : (kind.Value == IntentKind.Guard ? "guard"
+            : (kind.Value == IntentKind.Attack || kind.Value == IntentKind.Poison ? "claw" : "curse"));
+        _plate.sprite = BattleUiSpriteSet.Find("intent_plate_" + key);
+        _plateNum.text = !masked && number > 0 ? number.ToString() : string.Empty;
+        return true;
+    }
+
+    public bool HasIntentArt
+    {
+        get { return _plate != null; }
     }
 
     public bool IsStage
@@ -179,7 +243,7 @@ public sealed class PartyBattlePanel
     /// <summary>무대형: 몸 아래 이름·막대가 차지하는 캔버스 로컬 사각형.</summary>
     public Rect BelowRect()
     {
-        float h = 80f;
+        float h = _fxArt ? 128f : 80f; // 상태 아이콘 줄(-100~-122)까지 포함
         Vector2 c = Rect.anchoredPosition;
         float bottom = c.y - Rect.sizeDelta.y * 0.5f;
         return new Rect(c.x - 80f, bottom - h, 160f, h);
@@ -214,6 +278,15 @@ public sealed class PartyBattlePanel
         _tierBox.color = TierColors[(int)tier];
         _tier.text = StressRules.Label(tier).ToUpperInvariant();
         List<StatusEffect> fx = StatusRules.Of(m);
+        if (_fxArt)
+        {
+            SetEffectIcons(fx, tier);
+            for (int i = 0; i < _chipBoxes.Length; i++)
+            {
+                _chipBoxes[i].gameObject.SetActive(false);
+            }
+            return;
+        }
         for (int i = 0; i < _chipBoxes.Length; i++)
         {
             bool on = i < fx.Count;
@@ -225,6 +298,39 @@ public sealed class PartyBattlePanel
                     : (fx[i].Kind == StatusKind.Panic ? new Color(0.5f, 0.25f, 0.65f, 0.95f) : new Color(0.8f, 0.5f, 0.15f, 0.95f));
             }
         }
+    }
+
+    /// <summary>
+    /// 상태 종류 -> 아이콘 매핑(DiceUX 3A-9 메모): 중독 Poison = status_bleed, 공황 Panic = status_fear, 약화 Weakened = status_injury,
+    /// 스트레스 Crisis = status_madness(턴 수 없음). 이름 있는 아이콘이 없는 종류는 생기면 여기에 추가한다.
+    /// </summary>
+    private void SetEffectIcons(List<StatusEffect> fx, StressTier tier)
+    {
+        int n = 0;
+        for (int i = 0; i < fx.Count && n < _fxIcons.Length; i++)
+        {
+            string key = fx[i].Kind == StatusKind.Poison ? "status_bleed" : (fx[i].Kind == StatusKind.Panic ? "status_fear" : "status_injury");
+            ShowFxIcon(n++, key, fx[i].Turns.ToString());
+        }
+        if (tier == StressTier.Crisis && n < _fxIcons.Length)
+        {
+            ShowFxIcon(n++, "status_madness", string.Empty);
+        }
+        for (int i = 0; i < _fxIcons.Length; i++)
+        {
+            bool on = i < n;
+            _fxIcons[i].gameObject.SetActive(on);
+            if (on)
+            {
+                _fxIcons[i].rectTransform.anchoredPosition = new Vector2((i - (n - 1) * 0.5f) * 50f, -100f);
+            }
+        }
+    }
+
+    private void ShowFxIcon(int slot, string key, string turns)
+    {
+        _fxIcons[slot].sprite = BattleUiSpriteSet.Find(key);
+        _fxNums[slot].text = turns;
     }
 
     /// <summary>막대 길이를 바꾼다. animate 면 짧게 줄어든다.</summary>

@@ -64,6 +64,7 @@ public sealed class DiceOverhead : MonoBehaviour
         public Image Border;
         public Image Face;
         public TextMeshProUGUI Num;
+        public Image Art; // 승인 아트(Resources/Dice) 면. 슬롯이 비면 null 이고 코드 그리기(Border·Face·Num)를 쓴다
     }
 
     private Canvas _canvas;
@@ -82,6 +83,14 @@ public sealed class DiceOverhead : MonoBehaviour
     private bool _open;
     private int _tensCount = 1;
     private Tween _luckTween;
+    private float _dw = Die;
+    private float _dh = Die;
+    private Sprite[] _tensArt;
+    private Sprite[] _onesArt;
+    private Sprite _plateOk;
+    private Sprite _plateFail;
+    private Image _plate;
+    private TextMeshProUGUI _plateValue;
 
     private void Build()
     {
@@ -102,16 +111,78 @@ public sealed class DiceOverhead : MonoBehaviour
             _tens[i] = NewDie("Tens" + i);
         }
         _unit = NewDie("Unit");
-        _targetBg = NewChip("TargetChip", out _targetText, 4.4f, new Vector2(0f, Die + 3f), 0f);
-        _resultBg = NewChip("ResultChip", out _resultText, 5.6f, new Vector2(0f, -3f), 1f);
+        LoadArt();
+        float above = _dh + 3f;
+        _targetBg = NewChip("TargetChip", out _targetText, 4.4f, new Vector2(0f, above), 0f);
+        _resultBg = NewChip("ResultChip", out _resultText, 5.6f, new Vector2(0f, _plate != null ? -14f : -3f), 1f);
         _choiceHost = NewRect("ChoiceHost", _root, new Vector2(0.5f, 0f), new Vector2(0.5f, 1f), new Vector2(190f, 8f));
-        _choiceHost.anchoredPosition = new Vector2(0f, -13f);
+        _choiceHost.anchoredPosition = new Vector2(0f, _plate != null ? -24f : -13f);
         _promptText = NewText("Prompt", _root, 4.4f);
         _promptText.rectTransform.pivot = new Vector2(0.5f, 1f);
-        _promptText.rectTransform.anchoredPosition = new Vector2(0f, -14f);
+        _promptText.rectTransform.anchoredPosition = new Vector2(0f, _plate != null ? -25f : -14f);
         _promptText.rectTransform.sizeDelta = new Vector2(120f, 8f);
         _promptText.color = new Color(0.85f, 0.82f, 0.7f, 1f);
         _canvas.enabled = false;
+    }
+
+    /// <summary>
+    /// Resources/Dice 슬롯(DiceUX 5절): d10_tens_0~9(00~90)·d10_ones_0~9·d100_plate_ok/fail. 하나라도 비면 전부 코드 그리기로 폴백.
+    /// 그림이 있으면 주사위는 18x20. d100 판(48x34)은 위쪽에 예시 주사위 두 개가 그려진 합성이라, 결과 때는 아래 값 칸(36x11)만 잘라
+    /// 주사위 줄 아래에 놓고 구워진 예시 숫자("73")를 칸 색으로 덮은 뒤 실제 값을 쓴다(성공 = ok 칸, 실패 = fail 칸).
+    /// </summary>
+    private void LoadArt()
+    {
+        Sprite[] tens = new Sprite[10];
+        Sprite[] ones = new Sprite[10];
+        for (int i = 0; i < 10; i++)
+        {
+            tens[i] = Resources.Load<Sprite>("Dice/d10_tens_" + i);
+            ones[i] = Resources.Load<Sprite>("Dice/d10_ones_" + i);
+            if (tens[i] == null || ones[i] == null)
+            {
+                return;
+            }
+        }
+        _plateOk = Resources.Load<Sprite>("Dice/d100_plate_ok");
+        _plateFail = Resources.Load<Sprite>("Dice/d100_plate_fail");
+        if (_plateOk == null || _plateFail == null)
+        {
+            return;
+        }
+        _tensArt = tens;
+        _onesArt = ones;
+        _dw = 18f;
+        _dh = 20f;
+        _plateOk = Sprite.Create(_plateOk.texture, new Rect(6f, 1f, 36f, 11f), new Vector2(0.5f, 0.5f), 16f);
+        _plateFail = Sprite.Create(_plateFail.texture, new Rect(6f, 1f, 36f, 11f), new Vector2(0.5f, 0.5f), 16f);
+        RectTransform pr = NewRect("Plate", _row, new Vector2(0.5f, 0f), new Vector2(0.5f, 1f), new Vector2(36f, 11f));
+        pr.anchoredPosition = new Vector2(0f, -1f);
+        _plate = pr.gameObject.AddComponent<Image>();
+        _plate.raycastTarget = false;
+        RectTransform cr = NewRect("Cover", pr, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(34f, 9f));
+        Image cover = cr.gameObject.AddComponent<Image>();
+        cover.color = new Color32(18, 13, 17, 255);
+        cover.raycastTarget = false;
+        _plateValue = NewText("Value", pr, 6f);
+        _plateValue.rectTransform.sizeDelta = new Vector2(34f, 9f);
+        _plateValue.color = new Color(0.93f, 0.89f, 0.78f, 1f);
+        _plate.gameObject.SetActive(false);
+        for (int i = 0; i < MaxTens; i++)
+        {
+            ArtDie(_tens[i]);
+        }
+        ArtDie(_unit);
+    }
+
+    private void ArtDie(DieView d)
+    {
+        d.Rt.sizeDelta = new Vector2(_dw, _dh);
+        d.Border.enabled = false;
+        d.Face.enabled = false;
+        d.Num.enabled = false;
+        RectTransform a = NewRect("Art", d.Rt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(_dw, _dh));
+        d.Art = a.gameObject.AddComponent<Image>();
+        d.Art.raycastTarget = false;
     }
 
     private static RectTransform NewRect(string name, Transform parent, Vector2 anchor, Vector2 pivot, Vector2 size)
@@ -197,6 +268,7 @@ public sealed class DiceOverhead : MonoBehaviour
         _anchor = anchor ?? new DiceAnchor(null);
         _open = true;
         _canvas.enabled = true;
+        HidePlate();
         _targetText.text = string.IsNullOrEmpty(hintLine) ? label + " " + target : label + " " + target + "\n" + hintLine;
         FitChip(_targetBg, _targetText);
         _resultBg.gameObject.SetActive(false);
@@ -236,6 +308,7 @@ public sealed class DiceOverhead : MonoBehaviour
         _root.localScale = Vector3.one;
         SetPrompt(null);
         _resultBg.gameObject.SetActive(false);
+        HidePlate();
         _row.anchoredPosition = Vector2.zero;
         _row.localScale = Vector3.one;
         TintAll(Neutral, 1f);
@@ -278,6 +351,10 @@ public sealed class DiceOverhead : MonoBehaviour
                 d.Face.DOFade(0.35f, 0.2f).SetDelay(at).SetUpdate(true).SetLink(gameObject);
                 d.Border.DOFade(0.35f, 0.2f).SetDelay(at).SetUpdate(true).SetLink(gameObject);
                 d.Num.DOFade(0.35f, 0.2f).SetDelay(at).SetUpdate(true).SetLink(gameObject);
+                if (d.Art != null)
+                {
+                    d.Art.DOFade(0.35f, 0.2f).SetDelay(at).SetUpdate(true).SetLink(gameObject);
+                }
                 d.Rt.DOAnchorPosY(3f, 0.2f).SetDelay(at).SetUpdate(true).SetLink(gameObject);
             }
         }
@@ -298,6 +375,12 @@ public sealed class DiceOverhead : MonoBehaviour
         _resultBg.gameObject.SetActive(true);
         SetPrompt(prompt);
         TintDice(s, c);
+        if (_plate != null)
+        {
+            _plate.sprite = s.IsSuccess ? _plateOk : _plateFail;
+            _plateValue.text = s.Value.ToString();
+            _plate.gameObject.SetActive(true);
+        }
         PlayTier(s.Tier, reduceFlash);
     }
 
@@ -312,6 +395,7 @@ public sealed class DiceOverhead : MonoBehaviour
         LayoutDice(1);
         TintAll(Neutral, 1f);
         _resultBg.gameObject.SetActive(false);
+        HidePlate();
         int shown = from;
         _luckTween = DOVirtual.Float(from, after.Value, 0.4f, v =>
         {
@@ -338,6 +422,14 @@ public sealed class DiceOverhead : MonoBehaviour
         _open = false;
         _canvas.enabled = false;
         _anchor = null;
+    }
+
+    private void HidePlate()
+    {
+        if (_plate != null)
+        {
+            _plate.gameObject.SetActive(false);
+        }
     }
 
     private void KillTweens()
@@ -392,21 +484,21 @@ public sealed class DiceOverhead : MonoBehaviour
         _root.anchoredPosition = pos;
     }
 
-    private static float RowWidth(int tensCount)
+    private float RowWidth(int tensCount)
     {
-        return tensCount * Die + (tensCount - 1) * Gap + GroupGap + Die;
+        return tensCount * _dw + (tensCount - 1) * Gap + GroupGap + _dw;
     }
 
     private void LayoutDice(int tensCount)
     {
         _tensCount = Mathf.Clamp(tensCount, 1, MaxTens);
-        float x = -RowWidth(_tensCount) * 0.5f + Die * 0.5f;
+        float x = -RowWidth(_tensCount) * 0.5f + _dw * 0.5f;
         // 추가 십의 자리는 왼쪽(채택 기본 주사위가 일의 자리에 가장 가깝다).
         for (int i = _tensCount - 1; i >= 0; i--)
         {
             _tens[i].Rt.gameObject.SetActive(true);
             _tens[i].Rt.anchoredPosition = new Vector2(x, 0f);
-            x += Die + Gap;
+            x += _dw + Gap;
         }
         for (int i = _tensCount; i < MaxTens; i++)
         {
@@ -420,6 +512,11 @@ public sealed class DiceOverhead : MonoBehaviour
     {
         _tens[0].Num.text = "--";
         _unit.Num.text = "-";
+        if (_tensArt != null)
+        {
+            _tens[0].Art.sprite = _tensArt[0];
+            _unit.Art.sprite = _onesArt[0];
+        }
         TintAll(Neutral, 1f);
     }
 
@@ -428,8 +525,16 @@ public sealed class DiceOverhead : MonoBehaviour
         for (int i = 0; i < s.Tens.Length && i < MaxTens; i++)
         {
             _tens[i].Num.text = s.Tens[i] == 0 ? "00" : s.Tens[i].ToString();
+            if (_tensArt != null)
+            {
+                _tens[i].Art.sprite = _tensArt[Mathf.Clamp(s.Tens[i] / 10, 0, 9)];
+            }
         }
         _unit.Num.text = s.Unit.ToString();
+        if (_onesArt != null)
+        {
+            _unit.Art.sprite = _onesArt[Mathf.Clamp(s.Unit, 0, 9)];
+        }
     }
 
     private string DiceText()
@@ -460,6 +565,11 @@ public sealed class DiceOverhead : MonoBehaviour
         d.Border.color = new Color(Dark.r, Dark.g, Dark.b, Dark.a * alpha);
         Color n = d.Num.color;
         d.Num.color = new Color(n.r, n.g, n.b, alpha);
+        if (d.Art != null)
+        {
+            // 그림 면은 단계색을 절반만 섞어 도트가 뭉개지지 않게(중립이면 원색)
+            d.Art.color = new Color(Mathf.Lerp(1f, face.r, 0.5f), Mathf.Lerp(1f, face.g, 0.5f), Mathf.Lerp(1f, face.b, 0.5f), alpha);
+        }
     }
 
     private void TintDice(DiceShow s, Color tier)
@@ -525,6 +635,11 @@ public sealed class DiceOverhead : MonoBehaviour
         }
         _unit.Face.color = Color.white;
         _unit.Face.DOColor(gold, 0.2f).SetDelay(0.08f).SetUpdate(true).SetLink(gameObject);
+        if (_unit.Art != null)
+        {
+            _unit.Art.color = Color.white;
+            _unit.Art.DOColor(new Color(1f, 0.93f, 0.6f, 1f), 0.2f).SetDelay(0.08f).SetUpdate(true).SetLink(gameObject);
+        }
     }
 
     public static Color TierColor(RollTier t)

@@ -378,6 +378,17 @@ BattleDiceRefs 추천 조합 확정. 시안 `Docs/ArtCandidates/BattleUI/`·`Dic
 | 적 의도 | 6-A 머리 위 원형 칩 `intent_plate_*`+대결 목표 숫자, 광기 시 `unknown` | S2 의도 칩 교체 |
 | 상태 | 7-B+7-C 발밑 아이콘 줄 `status_bleed/fear/injury/madness` + 턴 수 | S2 상태 칩 교체 |
 
+**적용 1단계(12-08, 무대형 `battle.stageView` ON)** 아트는 `Assets/Sprite/BattleUI/`·`Assets/Resources/Dice/`, 이름 조회는 `Resources/BattleUI/BattleUiSpriteSet.asset`(Editor `SCoW/Battle UI/Rebuild Sprite Set` 이 임포트·채움, 비면 기존 글자·단색 폴백). 로직 불변, 표시만.
+
+| 표시 | 매핑 |
+|---|---|
+| 상태(발밑 줄, 최대 4칸, 숫자 = 남은 턴) | 중독 `Poison` = `status_bleed`, 공황 `Panic` = `status_fear`, 약화 `Weakened` = `status_injury`, 스트레스 `Crisis` = `status_madness`(턴 수 없음) |
+| 적 의도 판 | `Attack`·`Poison` = `intent_plate_claw`(+적 공격 기능치 숫자), `Guard` = `_guard`, `Gaze`·`Special` = `_curse`, 난이도·광기로 종류 가림 = `_unknown`. 시안 판에 구워진 예시 숫자("62")는 같은 자리를 판 색으로 덮고 실제 숫자를 씀 |
+| 순서 바 | `turn_chip_0` 파비안, `_2` 알버트, `_3` 메이브, `_1`·`_4` 적(칸 짝수·홀수). 현재 차례 = 금테 + 8px 들림 |
+| 행동 메뉴(묶음 4줄만, 세부 줄은 글자) | 공격 `action_attack`, 돕기 `action_aid`, 버티기 `action_defend`, 물러서기 `action_special`. 세로 줄 유지(위·아래·숫자·십자키·마우스 그대로), 가로 4칸 배치는 좌우 이동 입력 추가가 필요해 후속 |
+| 피해 숫자 색 | HP 빨강·SAN 보라(바꿈)·막힘 회색. `dmg_*` 스프라이트 접두 표시는 후속(DX-7) |
+| 머리 위 주사위 | `d10_tens_N`(N = 십의 자리/10)·`d10_ones_N` 면, 결과 때 `d100_plate_ok/fail` 의 아래 값 칸(36x11)만 잘라 주사위 줄 아래에 놓음(위쪽 예시 주사위 그림은 안 씀) |
+
 ### 3A-8. 위험
 
 ① `BattleManager`·`BattleRollet` 인코딩(8절 위험 ①). ② 미커밋 전투 파일(8절 위험 ③) 정리 후 시작. ③ 카메라 싱글턴이 `Update` 에서 `battleState` 로 줌을 자동 호출한다: 파티 전투 중에는 `BattleManager.battleState` 가 의미 없으므로 `BattleStage` 가 켜진 동안 `BattleCameraMove.Update` 를 끈다(플래그 하나). ④ 알버트·메이브 스프라이트·키 포즈 없음: 임시 틴트로 진행하고 그래픽 필요 목록에 올린다. ⑤ 파티 씬 로드 방식(`PartyBattleDirector.TryStart`)이 `BattleManager` 무대 오브젝트를 켜는지 DX-S0 에서 확인.
