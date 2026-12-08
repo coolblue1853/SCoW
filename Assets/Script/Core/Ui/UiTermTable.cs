@@ -114,6 +114,13 @@ namespace SCoW.Core.Ui
             new UiTerm("Battle_Tip_Penalty", " (penalty)", " (페널티)"),
             new UiTerm("Battle_Tip_Bonus", " (bonus)", " (보너스)"),
             new UiTerm("Battle_Tip_Damage", "Damage: {0}-{1}", "피해: {0}-{1}"),
+            new UiTerm("Battle_Dmg_Hp", "HP", "체력"),
+            new UiTerm("Battle_Dmg_San", "SAN", "정신력"),
+            new UiTerm("Battle_Dmg_Crit", "Crit", "치명"),
+            new UiTerm("Battle_Dmg_Blocked", "(Blocked)", "(막힘)"),
+            new UiTerm("Battle_Prompt_Choose", "{0}: choose", "{0}: 선택"),
+            new UiTerm("Battle_Prompt_ChooseAction", "{0}: choose an action (1-4, left/right)", "{0}: 행동 선택 (1-4, 좌우)"),
+            new UiTerm("Battle_Prompt_Target", "Choose a target", "대상을 고르세요"),
         };
     }
 }

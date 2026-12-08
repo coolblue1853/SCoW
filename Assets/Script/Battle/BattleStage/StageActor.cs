@@ -140,6 +140,20 @@ public sealed class StageActor
         return Root.DOShakePosition(duration, new Vector3(strength, 0f, 0f), 25, 90f, false, true).SetLink(Root.gameObject);
     }
 
+    /// <summary>몸을 발 기준으로 degrees 만큼 기울였다가 돌아온다(대결 승자·휘청임). 이동 트윈과 따로 돌도록 회전만 건다.</summary>
+    public Tween TiltPulse(float degrees, float seconds)
+    {
+        Sequence s = DOTween.Sequence().SetLink(Root.gameObject);
+        s.Append(Root.DORotate(new Vector3(0f, 0f, degrees), seconds * 0.4f).SetEase(Ease.OutQuad));
+        s.Append(Root.DORotate(Vector3.zero, seconds * 0.6f).SetEase(Ease.InOutQuad));
+        return s;
+    }
+
+    public void ClearTilt()
+    {
+        Root.rotation = Quaternion.identity;
+    }
+
     private static Sprite ShadowSprite()
     {
         if (_shadowSprite != null)

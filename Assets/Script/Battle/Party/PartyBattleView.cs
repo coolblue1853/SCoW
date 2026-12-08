@@ -86,6 +86,8 @@ public sealed partial class PartyBattleView : MonoBehaviour
     private RectTransform _root;
     private RectTransform _menuRoot;
     private RectTransform _orderRoot;
+    private const float PromptY = -176f; // 순서 바(-70, 칩 글자까지 약 -128)와 의도 배지 아래
+    private const float PopupMaxY = 230f; // 확대된 대결 때 팝업이 순서 바·프롬프트 위로 올라가지 않게(캔버스 위끝 540)
     private Text _prompt;
     private Text _logText;
     private Font _font;
@@ -135,7 +137,7 @@ public sealed partial class PartyBattleView : MonoBehaviour
 
         _prompt = PartyBattleUi.Label(NewAnchored("Prompt", _root, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f)), _font, "PromptText",
             new Vector2(900f, 40f), Vector2.zero, 30, TextAnchor.MiddleCenter);
-        ((RectTransform)_prompt.transform.parent).anchoredPosition = new Vector2(0f, -140f);
+        ((RectTransform)_prompt.transform.parent).anchoredPosition = new Vector2(0f, PromptY);
 
         RectTransform logRoot = NewAnchored("Log", _root, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f));
         // 대사창 안쪽 오른쪽(▼ 표시 왼쪽), 창 폭 안에서 줄바꿈한다
@@ -527,15 +529,16 @@ public sealed partial class PartyBattleView : MonoBehaviour
         }
     }
 
-    public void SpawnPopup(PartyBattlePanel panel, string text, CueTone tone)
+    public void SpawnPopup(PartyBattlePanel panel, string text, CueTone tone, bool crit = false)
     {
         Color c = tone == CueTone.Damage ? new Color(1f, 0.35f, 0.3f)
             : tone == CueTone.SanLoss ? new Color(0.72f, 0.45f, 0.95f)
             : tone == CueTone.Heal ? new Color(0.4f, 1f, 0.5f)
             : tone == CueTone.Miss ? new Color(0.8f, 0.8f, 0.8f) : Color.white;
-        Text t = PartyBattleUi.Label(_root, _font, "Popup", new Vector2(260f, 50f), panel.Rect.anchoredPosition + new Vector2(0f, panel.IsStage ? panel.Rect.sizeDelta.y * 0.5f + 60f : 150f), 40, TextAnchor.MiddleCenter);
-        // 색약 대비: 색 말고 접두 글자로도 구분한다(HP 피해·회복은 'HP ', SAN 은 이미 'SAN ' 문구).
-        t.text = (tone == CueTone.Damage || tone == CueTone.Heal) && text.Length > 0 && (text[0] == '-' || text[0] == '+') ? "HP " + text : text;
+        Vector2 at = panel.Rect.anchoredPosition + new Vector2(0f, panel.IsStage ? panel.Rect.sizeDelta.y * 0.5f + 60f : 150f);
+        at.y = Mathf.Min(at.y, PopupMaxY);
+        Text t = PartyBattleUi.Label(_root, _font, "Popup", new Vector2(320f, 50f), at, crit ? 46 : 40, TextAnchor.MiddleCenter);
+        t.text = PopupText(text, tone, crit);
         t.color = c;
         t.gameObject.AddComponent<Outline>().effectColor = Color.black;
         RectTransform r = t.rectTransform;
@@ -543,6 +546,21 @@ public sealed partial class PartyBattleView : MonoBehaviour
         s.Join(r.DOAnchorPosY(r.anchoredPosition.y + 70f, 0.8f).SetEase(Ease.OutQuad));
         s.Insert(0.45f, t.DOFade(0f, 0.35f));
         s.OnComplete(() => Destroy(t.gameObject));
+    }
+
+    /// <summary>색약 대비: 색 말고 접두 글자로도 구분한다. HP 피해·회복은 'HP', SAN 은 'SAN', 치명은 앞에 '치명', 막힘(피해 0)은 회색 괄호. 문구는 UiTerms.</summary>
+    private static string PopupText(string text, CueTone tone, bool crit)
+    {
+        bool signed = text.Length > 0 && (text[0] == '-' || text[0] == '+');
+        if ((tone == CueTone.Damage || tone == CueTone.Heal) && signed)
+        {
+            text = UiTerms.Get("Battle_Dmg_Hp", true) + " " + text;
+        }
+        else if ((tone == CueTone.SanLoss || tone == CueTone.Heal) && text.StartsWith("SAN "))
+        {
+            text = UiTerms.Get("Battle_Dmg_San", true) + text.Substring(3);
+        }
+        return crit ? UiTerms.Get("Battle_Dmg_Crit", true) + " " + text : text;
     }
 
     // ---------- 선택 ----------
@@ -596,7 +614,7 @@ public sealed partial class PartyBattleView : MonoBehaviour
         }
         _cursor = FirstEnabled();
         _menuRoot.gameObject.SetActive(true);
-        SetPrompt(BattleTooltipText.UnitName(actor) + (groups ? ": choose an action (1-4, left/right)" : ": choose"));
+        SetPrompt(UiTerms.Format(groups ? "Battle_Prompt_ChooseAction" : "Battle_Prompt_Choose", true, BattleTooltipText.UnitName(actor)));
         SetMode(Mode.Menu);
         PaintMenu();
     }
@@ -640,7 +658,7 @@ public sealed partial class PartyBattleView : MonoBehaviour
             }
         }
         _cursor = 0;
-        SetPrompt("Choose a target");
+        SetPrompt(UiTerms.Get("Battle_Prompt_Target", true));
         SetMode(Mode.Target);
         PaintTarget();
     }

@@ -54,11 +54,21 @@ namespace SCoW.Core.Ui
         public readonly int RollB;
         public readonly int LevelA;
         public readonly int LevelB;
+        /// <summary>대결을 낳은 이벤트 종류(Hit·Evade·Miss, 그 외는 Turn). 연출 기획(BattleDuelPlan)이 읽는다.</summary>
+        public readonly BattleEventKind EventKind;
+        /// <summary>대결을 낳은 이벤트의 BattleDetail 정수(반격 판별).</summary>
+        public readonly int Detail;
+        /// <summary>피해 팝업에 실린 공격 쪽 판정 단계(SuccessLevel 정수, 없으면 -1). 치명 표시용.</summary>
+        public readonly int Level;
 
         public BattleCue(BattleCueKind kind, int source, string unitId, string otherId = null, int value = 0, int rank = -1,
             int hp = -1, int san = -1, string text = null, CueTone tone = CueTone.Neutral, bool parallel = false,
-            int rollA = -1, int rollB = -1, int levelA = -1, int levelB = -1)
+            int rollA = -1, int rollB = -1, int levelA = -1, int levelB = -1,
+            BattleEventKind eventKind = BattleEventKind.Turn, int detail = 0, int level = -1)
         {
+            EventKind = eventKind;
+            Detail = detail;
+            Level = level;
             RollA = rollA;
             RollB = rollB;
             LevelA = levelA;
@@ -126,7 +136,7 @@ namespace SCoW.Core.Ui
             int rollB = actorIsDefender ? e.ActorRoll : e.TargetRoll;
             int levelA = actorIsDefender ? e.TargetLevel : e.ActorLevel;
             int levelB = actorIsDefender ? e.ActorLevel : e.TargetLevel;
-            c.Add(new BattleCue(BattleCueKind.Dice, s, atk, def, attackerWins ? 1 : 0, rollA: rollA, rollB: rollB, levelA: levelA, levelB: levelB));
+            c.Add(new BattleCue(BattleCueKind.Dice, s, atk, def, attackerWins ? 1 : 0, rollA: rollA, rollB: rollB, levelA: levelA, levelB: levelB, eventKind: e.Kind, detail: (int)e.Detail));
         }
 
         private static void AddCues(int s, BattleEvent e, List<BattleCue> c)
@@ -138,20 +148,20 @@ namespace SCoW.Core.Ui
                     break;
                 case BattleEventKind.Hit:
                     AddDice(s, e, c, false, true);
-                    c.Add(new BattleCue(BattleCueKind.Lunge, s, e.ActorId, e.TargetId));
-                    c.Add(new BattleCue(BattleCueKind.Hit, s, e.TargetId, e.ActorId));
-                    c.Add(new BattleCue(BattleCueKind.Popup, s, e.TargetId, value: e.Value, text: "-" + e.Value, tone: CueTone.Damage, parallel: true));
+                    c.Add(new BattleCue(BattleCueKind.Lunge, s, e.ActorId, e.TargetId, eventKind: e.Kind, detail: (int)e.Detail));
+                    c.Add(new BattleCue(BattleCueKind.Hit, s, e.TargetId, e.ActorId, eventKind: e.Kind, detail: (int)e.Detail, level: e.ActorLevel));
+                    c.Add(new BattleCue(BattleCueKind.Popup, s, e.TargetId, value: e.Value, text: "-" + e.Value, tone: CueTone.Damage, parallel: true, eventKind: e.Kind, level: e.ActorLevel));
                     c.Add(new BattleCue(BattleCueKind.Bars, s, e.TargetId, hp: e.Hp, san: e.San, parallel: true));
                     break;
                 case BattleEventKind.Evade:
                     // 회피: 행위자 = 피한 쪽, 대상 = 공격한 적. 돌진은 적이 한다.
                     AddDice(s, e, c, true, false);
-                    c.Add(new BattleCue(BattleCueKind.Lunge, s, e.TargetId, e.ActorId));
+                    c.Add(new BattleCue(BattleCueKind.Lunge, s, e.TargetId, e.ActorId, eventKind: e.Kind));
                     c.Add(new BattleCue(BattleCueKind.Popup, s, e.ActorId, text: "Evade", tone: CueTone.Miss, parallel: true));
                     break;
                 case BattleEventKind.Miss:
                     AddDice(s, e, c, false, false);
-                    c.Add(new BattleCue(BattleCueKind.Lunge, s, e.ActorId, e.TargetId));
+                    c.Add(new BattleCue(BattleCueKind.Lunge, s, e.ActorId, e.TargetId, eventKind: e.Kind));
                     c.Add(new BattleCue(BattleCueKind.Popup, s, e.TargetId, text: "Miss", tone: CueTone.Miss, parallel: true));
                     break;
                 case BattleEventKind.EnemyPart:

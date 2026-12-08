@@ -217,6 +217,8 @@ public sealed class PartyBattlePanel
         get { return _plate != null; }
     }
 
+    private const float AboveMaxY = 320f;
+
     public bool IsStage
     {
         get { return _stage; }
@@ -228,7 +230,8 @@ public sealed class PartyBattlePanel
         Rect.anchoredPosition = center;
         Rect.sizeDelta = size;
         _below.anchoredPosition = new Vector2(0f, -size.y * 0.5f);
-        _above.anchoredPosition = new Vector2(0f, size.y * 0.5f);
+        // 대결 클로즈업으로 머리가 화면 위로 올라가도 의도 판이 순서 바(캔버스 위끝 540 기준 약 -128 아래)를 가리지 않게 자른다.
+        _above.anchoredPosition = new Vector2(0f, Mathf.Min(size.y * 0.5f, AboveMaxY - center.y));
     }
 
     /// <summary>무대형: 몸 아래 이름·막대 영역(캔버스 로컬)이 메뉴와 겹칠 때 통째로 가린다.</summary>

@@ -14,6 +14,7 @@ public sealed class BattleStage
 {
     private const float FrameSeconds = 0.3f;
     private const float ClashSeconds = 0.25f;
+    private const string TiltId = "StageTilt";
 
     private readonly GameObject _root;
     private readonly Dictionary<string, StageActor> _actors = new Dictionary<string, StageActor>();
@@ -116,7 +117,7 @@ public sealed class BattleStage
         MoveCamera(new Vector3(Center.x + x, Center.y + y, _camPos.z), BattleStageLayout.ClashCameraSize, seconds);
     }
 
-    /// <summary>6칸이 다 보이는 기본 틀로 복귀.</summary>
+    /// <summary>6칸이 다 보이는 기본 틀로 복귀. 카메라 기울기·인물 기울기도 푼다.</summary>
     public void ResetFrame(float seconds = FrameSeconds)
     {
         if (_ended)
@@ -125,6 +126,20 @@ public sealed class BattleStage
         }
         Zoomed = false;
         MoveCamera(new Vector3(Center.x, Center.y, _camPos.z), _frameSize, seconds);
+        foreach (KeyValuePair<string, StageActor> kv in _actors)
+        {
+            kv.Value.ClearTilt();
+        }
+    }
+
+    /// <summary>대결 카메라 기울기(도, z). 줌·팬 트윈은 건드리지 않는다. ResetFrame 이 풀어 준다.</summary>
+    public void Tilt(float degrees, float seconds)
+    {
+        if (_ended || Mathf.Approximately(degrees, 0f))
+        {
+            return;
+        }
+        _cam.transform.DORotate(new Vector3(0f, 0f, degrees), seconds).SetEase(Ease.OutQuad).SetId(TiltId);
     }
 
     private void MoveCamera(Vector3 pos, float size, float seconds)
@@ -133,6 +148,7 @@ public sealed class BattleStage
         DOTween.Kill(_cam.transform);
         _cam.transform.DOMove(pos, seconds).SetEase(Ease.OutQuad).SetTarget(_cam.transform);
         _cam.DOOrthoSize(size, seconds).SetEase(Ease.OutQuad).SetTarget(_cam);
+        _cam.transform.DORotate(Vector3.zero, seconds).SetEase(Ease.OutQuad).SetTarget(_cam.transform); // 대결 기울기는 다음 이동에서 풀린다
     }
 
     /// <summary>무대를 닫고 카메라와 옛 이동 스크립트를 원래대로.</summary>

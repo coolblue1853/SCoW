@@ -195,8 +195,7 @@ public sealed class DuelDiceView : MonoBehaviour
         {
             seq.InsertCallback(rollEnd, () => _punch = _stacks[attackerWins ? 0 : 1].Root.DOPunchScale(Vector3.one * 0.25f, 0.2f, 6, 0.6f).SetLink(gameObject));
         }
-        seq.InsertCallback(seconds, Hide);
-        seq.AppendInterval(seconds);
+        seq.InsertCallback(seconds, Hide); // 시퀀스 길이 = seconds(끝 콜백이 길이를 정한다)
         return seq;
     }
 

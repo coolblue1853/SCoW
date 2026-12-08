@@ -448,6 +448,8 @@ BattleDiceRefs 추천 조합 확정. 시안 `Docs/ArtCandidates/BattleUI/`·`Dic
 | DX-6 | 파티 d100: `BattleCueKind.Dice`, 무대 액터 머리 위 | 위 DX-6 행(칸 위 띠 대신 액터 앵커) | 3v3 한 라운드 GIF, 행동당 시간 | 설정 |
 
 **완료 표시(12-08, 전투 UI 2단계)**: DX-6 완료 — `BattleEvent.ActorRoll/TargetRoll`(표시 전용, 난수 순서 불변)·`BattleCueKind.Dice`·`DuelDiceView`(두 액터 머리 위 d10 십·일+d100 판, 승자 ok·패자 fail, 0.7초, 적은 의도 판을 피해 얼굴 높이). 파비안 룰렛은 **모달 유지**(행운·밀어붙이기·성장 체크가 모달 안에 있어 대체하면 퇴행) — 모달이 끝난 값(`resultInt`)을 `BattleField.PreRolledValue` 로 넘겨 대결 판에 표시. 행동 메뉴 5-A 가로 4칸 완료(좌우=A·D·화살표·패드 십자·스틱, 숫자 1~4 직접, 세로 십자 직접 선택은 가로에서 해제, 세부 목록은 칸 위로 150 올려 열림). 피해 숫자는 `HP ` 접두(색약 대비), `dmg_*` 스프라이트·막힘·치명 접두는 미해결.
+
+**완료 표시(12-08, 전투 UI 3단계)**: S4 완료 — `BattleDuelFx`(대결 시작에 클로즈업 7.5, 타격 히트스톱 0.05/치명·반격 0.1, 카메라·승자·패자 기울기(프로필 RotateDeg 0.6배), 회피 승 뒤로 물러남, 반격 InBack 돌진, 빗나감 휘청), 순수 표 `BattleDuelPlan`(박자·세기, 테스트 7). 박자: Dice 0.6+돌진 0.3+결과 0.35 (+배너 0.2) 측정 타격 1.35~1.45초·회피/빗나감 1.25초(배너 별도), 빠른 판정 3배속 약 0.5초. `DuelDiceView` 시퀀스가 2배 길던 버그 수정. ReduceFlash 면 히트스톱·기울기 끔. 피해 숫자 접두(체력/정신력/치명/(막힘), UiTerms 새 키)·프롬프트 문구 키·프롬프트·의도 판·팝업 순서 바 겹침 해소. 미검증: 사격 전용 캡처, 실제 1280x720(1366x768 근사 미촬영, 2560x1440 확인), 키보드·패드 실입력.
 | S5 | 림버스 강화(3A-7b) 요소를 한 가지씩 켜서 눈 조정. 설정 `battle.limbusFx`(기본 ON, `ReduceFlash` 우선) | `BattleDuelFx.cs`, `DiceOverhead.cs`, 이펙트 기존 에셋 재사용 | 요소별 전후 GIF(키 포즈·속도선·히트스톱·컷인), 사용자 눈 검토(Q-DX-10) | `limbusFx` OFF |
 | S6 | 솔로도 `BattleDuelFx` 로 합류(`Play*` 가 부르게). 동치(F 단계 120프레임 트레이스) 재입증 후만 | `BattleManager.cs`, `BattleFxProfile.md` F 절 | 94조합 트레이스 동일 + 스샷 | 구 `Play*` 되돌림(커밋 단위) |
 | 마무리 | `PartyBattlePanel`·`PanelStage` 삭제, `stageView` 기본 ON | `Battle/Party/*` | 전체 전투 시나리오 회귀(프로브 7절) | 삭제 커밋 revert |

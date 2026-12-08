@@ -18,15 +18,21 @@ public sealed class BattleEventPlayer
     private const float HitSeconds = 0.25f;
     private const float MoveSeconds = 0.3f;
     private const float FadeSeconds = 0.35f;
-    private const float BannerSeconds = 0.25f;
+    private const float BannerSeconds = BattleDuelPlan.BannerSeconds;
     private const float PopupHold = 0.35f;
-    private const float StageLungeIn = 0.18f;
-    private const float StageLungeOut = 0.12f;
-    private const float StageClashGap = 2.4f;
-    private const float DuelSeconds = 0.7f;
+    private const float DuelSeconds = BattleDuelPlan.DiceSeconds;
 
     private readonly PartyBattleView _view;
     private readonly List<BattleCue> _cues = new List<BattleCue>();
+    private BattleDuelFx _fx;
+
+    /// <summary>마지막 Play 가 걸린 시간(초)과 재생 횟수. 박자 측정용(대결 1.5초·빠른 0.5초 확인).</summary>
+    public float LastSeconds { get; private set; }
+
+    public int PlayCount { get; private set; }
+
+    /// <summary>마지막 Play 의 큐 종류 요약(측정 로그용).</summary>
+    public string LastKinds { get; private set; }
 
     public BattleEventPlayer(PartyBattleView view)
     {
@@ -35,13 +41,18 @@ public sealed class BattleEventPlayer
 
     public IEnumerator Play(IReadOnlyList<BattleEvent> events)
     {
+        if (_view.Stage != null && (_fx == null || _fx.Stage != _view.Stage))
+        {
+            _fx = new BattleDuelFx(_view.Stage);
+        }
+        float started = Time.time;
         _cues.Clear();
         BattleCueBuilder.Build(events, _cues, NameOf);
         int i = 0;
         while (i < _cues.Count)
         {
             Sequence beat = DOTween.Sequence().SetLink(_view.gameObject);
-            beat.timeScale = SettingsService.Current.FastRoll ? 2.5f : 1f;
+            beat.timeScale = BattleDuelPlan.Scale(SettingsService.Current.FastRoll);
             float length = 0f;
             do
             {
@@ -59,11 +70,28 @@ public sealed class BattleEventPlayer
                 beat.Kill();
             }
         }
+        LastSeconds = Time.time - started;
+        LastKinds = KindSummary();
+        PlayCount++;
         if (_view.Stage != null)
         {
             _view.Stage.ResetFrame();
+            _fx.Forget();
         }
         _view.RefreshAll();
+    }
+
+    private string KindSummary()
+    {
+        System.Text.StringBuilder sb = new System.Text.StringBuilder();
+        for (int i = 0; i < _cues.Count; i++)
+        {
+            if (_cues[i].Kind != BattleCueKind.Text)
+            {
+                sb.Append(_cues[i].Kind).Append(_cues[i].Parallel ? '+' : ' ');
+            }
+        }
+        return sb.ToString();
     }
 
     /// <summary>플레이 확인용: 마지막 재생의 연출 목록 요약.</summary>
@@ -90,20 +118,13 @@ public sealed class BattleEventPlayer
             case BattleCueKind.Lunge:
                 if (_view.Stage != null)
                 {
-                    return StageLunge(beat, _view.Stage.ActorOf(c.UnitId), _view.Stage.ActorOf(c.OtherId));
+                    return _fx.Lunge(beat, _view.Stage.ActorOf(c.UnitId), _view.Stage.ActorOf(c.OtherId), BattleDuelPlan.OutcomeOf(c.EventKind, c.Detail));
                 }
                 return Lunge(beat, unit, _view.PanelOf(c.OtherId));
             case BattleCueKind.Hit:
                 if (_view.Stage != null)
                 {
-                    StageActor hit = _view.Stage.ActorOf(c.UnitId);
-                    if (hit == null)
-                    {
-                        return 0f;
-                    }
-                    beat.Insert(0f, hit.FlashRed(HitSeconds));
-                    beat.Insert(0f, hit.Shake(HitSeconds, 0.5f));
-                    return HitSeconds;
+                    return _fx.Strike(beat, _view.Stage.ActorOf(c.UnitId), _view.Stage.ActorOf(c.OtherId), BattleDuelPlan.OutcomeOf(c.EventKind, c.Detail), c.Level);
                 }
                 if (unit == null)
                 {
@@ -115,7 +136,7 @@ public sealed class BattleEventPlayer
             case BattleCueKind.Popup:
                 if (unit != null)
                 {
-                    _view.SpawnPopup(unit, c.Text, c.Tone);
+                    SpawnPopup(unit, c);
                 }
                 return PopupHold;
             case BattleCueKind.Bars:
@@ -170,6 +191,7 @@ public sealed class BattleEventPlayer
         {
             return 0f;
         }
+        _fx.Focus(a, d);
         beat.Insert(0f, dice.Play(a.Root, d.Root, c.RollA, c.RollB, c.Value == 1, SettingsService.Current.ReduceFlash, DuelSeconds));
         return DuelSeconds;
     }
@@ -190,26 +212,16 @@ public sealed class BattleEventPlayer
         return LungeSeconds;
     }
 
-    /// <summary>무대형 대결: 카메라가 두 사람 중점으로 붙고, 행위자가 상대 앞 충돌점까지 갔다가 제자리로 돌아온다.</summary>
-    private float StageLunge(Sequence beat, StageActor actor, StageActor target)
+    /// <summary>피해 팝업. 피해 0 은 회색 '(막힘)', 공격 쪽 대성공이면 '치명' 접두(색약 대비 글자).</summary>
+    private void SpawnPopup(PartyBattlePanel unit, BattleCue c)
     {
-        if (actor == null || target == null || actor == target)
+        bool damage = c.Tone == CueTone.Damage && c.Text != null && c.Text.StartsWith("-");
+        if (damage && c.Value <= 0 && c.EventKind == BattleEventKind.Hit)
         {
-            return 0f;
+            _view.SpawnPopup(unit, UiTerms.Get("Battle_Dmg_Blocked", true), CueTone.Miss);
+            return;
         }
-        BattleStage stage = _view.Stage;
-        Vector3 home = actor.HomeWorld(stage.Center);
-        Vector3 there = target.HomeWorld(stage.Center);
-        float dir = actor.Side == Side.Ally ? 1f : -1f;
-        Vector3 clash = new Vector3(there.x - dir * StageClashGap, home.y, home.z);
-        stage.FocusClash(actor, target);
-        actor.Root.DOKill();
-        Sequence s = DOTween.Sequence();
-        s.Append(actor.Root.DOMove(clash, StageLungeIn).SetEase(Ease.OutQuad));
-        s.AppendInterval(0.05f);
-        s.Append(actor.Root.DOMove(home, StageLungeOut).SetEase(Ease.InQuad));
-        beat.Insert(0f, s);
-        return StageLungeIn + 0.05f + StageLungeOut + 0.05f;
+        _view.SpawnPopup(unit, c.Text, c.Tone, damage && c.EventKind == BattleEventKind.Hit && BattleDuelPlan.IsCritical(c.Level));
     }
 
     private float Remove(Sequence beat, PartyBattlePanel unit)

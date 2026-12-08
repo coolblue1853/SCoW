@@ -81,3 +81,8 @@
 ## 12-08 전투 UI 2단계 (메뉴 가로 4칸·DX-6 d100 대결)
 - 행동 메뉴 하단 가로 4칸(좌우 A·D·패드·마우스 호버/클릭), 세부 목록은 위로. 대결 d100: Core 이벤트에 굴림 값(표시 전용)+Dice 큐+`DuelDiceView`(머리 위 d10·판). EditMode 924/926(신규 5, 골든 유지), 스샷·GIF `Docs/Screenshots/battleui1208b/`(untracked).
 - 남음: 파비안 룰렛 모달은 유지(행운·성장 때문, 대체 보류), 키보드·패드 좌우 실입력 미검증(비포커스 에디터 입력 불가, 마우스 호버만 확인), `dmg_*`·막힘·치명 접두, "left/right" 프롬프트 영문(I2 키 미추가).
+
+## 12-08 전투 UI 3단계 (S4 BattleDuelFx)
+- 대결 연출 `BattleDuelFx`+Core `BattleDuelPlan`, 피해 접두·프롬프트 I2 키(I2Languages 추가만), 겹침 해소, DuelDiceView 2배 길이 버그 수정. EditMode 931/933(신규 7).
+- 박자 측정: 타격 1.35~1.45초·회피 1.25초(배너 0.2 별도), 빠른 판정 약 0.5초. 스샷·GIF `Docs/Screenshots/battleui1208c/`(untracked).
+- 남음: 사격 전용·1280x720 실해상도·키보드/패드 실입력 미검증, S5 림버스 강화.

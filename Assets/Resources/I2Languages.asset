@@ -1528,6 +1528,104 @@ MonoBehaviour:
       - "\uD53C\uD574: {0}-{1}"
       Flags: 0000000000000000
       Languages_Touch: []
+    - Term: Battle_Dmg_Hp
+      TermType: 0
+      Description: 
+      Languages:
+      - HP
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uCCB4\uB825"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Dmg_San
+      TermType: 0
+      Description: 
+      Languages:
+      - SAN
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC815\uC2E0\uB825"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Dmg_Crit
+      TermType: 0
+      Description: 
+      Languages:
+      - Crit
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uCE58\uBA85"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Dmg_Blocked
+      TermType: 0
+      Description: 
+      Languages:
+      - (Blocked)
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "(\uB9C9\uD798)"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Prompt_Choose
+      TermType: 0
+      Description: 
+      Languages:
+      - '{0}: choose'
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "{0}: \uC120\uD0DD"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Prompt_ChooseAction
+      TermType: 0
+      Description: 
+      Languages:
+      - '{0}: choose an action (1-4, left/right)'
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "{0}: \uD589\uB3D9 \uC120\uD0DD (1-4, \uC88C\uC6B0)"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Prompt_Target
+      TermType: 0
+      Description: 
+      Languages:
+      - Choose a target
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uB300\uC0C1\uC744 \uACE0\uB974\uC138\uC694"
+      Flags: 0000000000000000
+      Languages_Touch: []
     CaseInsensitiveTerms: 0
     OnMissingTranslation: 1
     mTerm_AppName: 
