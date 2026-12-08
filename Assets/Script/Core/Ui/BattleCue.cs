@@ -26,7 +26,9 @@ namespace SCoW.Core.Ui
         /// <summary>상태 글자(방어·발작·독 등) 갱신.</summary>
         Status,
         /// <summary>전투 로그 한 줄.</summary>
-        Text
+        Text,
+        /// <summary>d100 대결(UnitId = 공격 쪽, OtherId = 방어 쪽, RollA/RollB = 굴림 값, LevelA/LevelB = 판정 단계, Value 1 = 공격 쪽 승).</summary>
+        Dice
     }
 
     /// <summary>팝업 색 의미. 실제 색은 View 가 정한다.</summary>
@@ -48,10 +50,19 @@ namespace SCoW.Core.Ui
         public readonly bool Parallel;
         /// <summary>이 동작을 낳은 이벤트 번호(순서 규칙 검증용).</summary>
         public readonly int Source;
+        public readonly int RollA;
+        public readonly int RollB;
+        public readonly int LevelA;
+        public readonly int LevelB;
 
         public BattleCue(BattleCueKind kind, int source, string unitId, string otherId = null, int value = 0, int rank = -1,
-            int hp = -1, int san = -1, string text = null, CueTone tone = CueTone.Neutral, bool parallel = false)
+            int hp = -1, int san = -1, string text = null, CueTone tone = CueTone.Neutral, bool parallel = false,
+            int rollA = -1, int rollB = -1, int levelA = -1, int levelB = -1)
         {
+            RollA = rollA;
+            RollB = rollB;
+            LevelA = levelA;
+            LevelB = levelB;
             Kind = kind;
             Source = source;
             UnitId = unitId;
@@ -102,6 +113,22 @@ namespace SCoW.Core.Ui
             MarkMoveGroups(cues);
         }
 
+        /// <summary>굴림 값이 실린 대결 이벤트면 d100 대결 큐를 앞에 넣는다(값이 없으면 아무것도 안 넣어 기존 큐 순서 불변).</summary>
+        private static void AddDice(int s, BattleEvent e, List<BattleCue> c, bool actorIsDefender, bool attackerWins)
+        {
+            if (e.ActorRoll < 0 || e.TargetRoll < 0)
+            {
+                return;
+            }
+            string atk = actorIsDefender ? e.TargetId : e.ActorId;
+            string def = actorIsDefender ? e.ActorId : e.TargetId;
+            int rollA = actorIsDefender ? e.TargetRoll : e.ActorRoll;
+            int rollB = actorIsDefender ? e.ActorRoll : e.TargetRoll;
+            int levelA = actorIsDefender ? e.TargetLevel : e.ActorLevel;
+            int levelB = actorIsDefender ? e.ActorLevel : e.TargetLevel;
+            c.Add(new BattleCue(BattleCueKind.Dice, s, atk, def, attackerWins ? 1 : 0, rollA: rollA, rollB: rollB, levelA: levelA, levelB: levelB));
+        }
+
         private static void AddCues(int s, BattleEvent e, List<BattleCue> c)
         {
             switch (e.Kind)
@@ -110,6 +137,7 @@ namespace SCoW.Core.Ui
                     c.Add(new BattleCue(BattleCueKind.Banner, s, e.ActorId));
                     break;
                 case BattleEventKind.Hit:
+                    AddDice(s, e, c, false, true);
                     c.Add(new BattleCue(BattleCueKind.Lunge, s, e.ActorId, e.TargetId));
                     c.Add(new BattleCue(BattleCueKind.Hit, s, e.TargetId, e.ActorId));
                     c.Add(new BattleCue(BattleCueKind.Popup, s, e.TargetId, value: e.Value, text: "-" + e.Value, tone: CueTone.Damage, parallel: true));
@@ -117,10 +145,12 @@ namespace SCoW.Core.Ui
                     break;
                 case BattleEventKind.Evade:
                     // 회피: 행위자 = 피한 쪽, 대상 = 공격한 적. 돌진은 적이 한다.
+                    AddDice(s, e, c, true, false);
                     c.Add(new BattleCue(BattleCueKind.Lunge, s, e.TargetId, e.ActorId));
                     c.Add(new BattleCue(BattleCueKind.Popup, s, e.ActorId, text: "Evade", tone: CueTone.Miss, parallel: true));
                     break;
                 case BattleEventKind.Miss:
+                    AddDice(s, e, c, false, false);
                     c.Add(new BattleCue(BattleCueKind.Lunge, s, e.ActorId, e.TargetId));
                     c.Add(new BattleCue(BattleCueKind.Popup, s, e.TargetId, text: "Miss", tone: CueTone.Miss, parallel: true));
                     break;

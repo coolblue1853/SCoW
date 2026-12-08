@@ -446,6 +446,8 @@ BattleDiceRefs 추천 조합 확정. 시안 `Docs/ArtCandidates/BattleUI/`·`Dic
 | S4 | 대결 연출 `BattleDuelFx`(충돌점·카메라 줌·회전·회피·반격, 프로필 표 재사용). 솔로 `Play*` 는 불변 | `Battle/BattleStage/BattleDuelFx.cs`, `Core/Ui/BattleCue.cs`(`Clash` 큐), `BattleEvent` 굴림 필드 | 행동별(근접·사격·회피·반격) 연속 캡처 GIF 8종, 시간 1.5초 측정 | `stageView` OFF |
 | DX-5 | 솔로 `BattleRollet` -> `DiceOverhead` | 위 DX-5 행 | 솔로 1회 스샷 | `DiceStyle=Classic` |
 | DX-6 | 파티 d100: `BattleCueKind.Dice`, 무대 액터 머리 위 | 위 DX-6 행(칸 위 띠 대신 액터 앵커) | 3v3 한 라운드 GIF, 행동당 시간 | 설정 |
+
+**완료 표시(12-08, 전투 UI 2단계)**: DX-6 완료 — `BattleEvent.ActorRoll/TargetRoll`(표시 전용, 난수 순서 불변)·`BattleCueKind.Dice`·`DuelDiceView`(두 액터 머리 위 d10 십·일+d100 판, 승자 ok·패자 fail, 0.7초, 적은 의도 판을 피해 얼굴 높이). 파비안 룰렛은 **모달 유지**(행운·밀어붙이기·성장 체크가 모달 안에 있어 대체하면 퇴행) — 모달이 끝난 값(`resultInt`)을 `BattleField.PreRolledValue` 로 넘겨 대결 판에 표시. 행동 메뉴 5-A 가로 4칸 완료(좌우=A·D·화살표·패드 십자·스틱, 숫자 1~4 직접, 세로 십자 직접 선택은 가로에서 해제, 세부 목록은 칸 위로 150 올려 열림). 피해 숫자는 `HP ` 접두(색약 대비), `dmg_*` 스프라이트·막힘·치명 접두는 미해결.
 | S5 | 림버스 강화(3A-7b) 요소를 한 가지씩 켜서 눈 조정. 설정 `battle.limbusFx`(기본 ON, `ReduceFlash` 우선) | `BattleDuelFx.cs`, `DiceOverhead.cs`, 이펙트 기존 에셋 재사용 | 요소별 전후 GIF(키 포즈·속도선·히트스톱·컷인), 사용자 눈 검토(Q-DX-10) | `limbusFx` OFF |
 | S6 | 솔로도 `BattleDuelFx` 로 합류(`Play*` 가 부르게). 동치(F 단계 120프레임 트레이스) 재입증 후만 | `BattleManager.cs`, `BattleFxProfile.md` F 절 | 94조합 트레이스 동일 + 스샷 | 구 `Play*` 되돌림(커밋 단위) |
 | 마무리 | `PartyBattlePanel`·`PanelStage` 삭제, `stageView` 기본 ON | `Battle/Party/*` | 전체 전투 시나리오 회귀(프로브 7절) | 삭제 커밋 revert |

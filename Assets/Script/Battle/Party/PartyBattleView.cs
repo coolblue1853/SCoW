@@ -89,6 +89,11 @@ public sealed partial class PartyBattleView : MonoBehaviour
     private Text _prompt;
     private Text _logText;
     private Font _font;
+
+    public Font UiFont
+    {
+        get { return _font; }
+    }
     private Mode _mode;
     private int _cursor;
     private ViewPick _pick;
@@ -101,6 +106,7 @@ public sealed partial class PartyBattleView : MonoBehaviour
     private bool _blocked;
     private int _swapMenuIndex = -1;
     private bool _menuGroups;
+    private bool _menuHorizontal;
     private bool _menuCancelable;
     private bool _hoverUnitShown;
 
@@ -528,7 +534,8 @@ public sealed partial class PartyBattleView : MonoBehaviour
             : tone == CueTone.Heal ? new Color(0.4f, 1f, 0.5f)
             : tone == CueTone.Miss ? new Color(0.8f, 0.8f, 0.8f) : Color.white;
         Text t = PartyBattleUi.Label(_root, _font, "Popup", new Vector2(260f, 50f), panel.Rect.anchoredPosition + new Vector2(0f, panel.IsStage ? panel.Rect.sizeDelta.y * 0.5f + 60f : 150f), 40, TextAnchor.MiddleCenter);
-        t.text = text;
+        // 색약 대비: 색 말고 접두 글자로도 구분한다(HP 피해·회복은 'HP ', SAN 은 이미 'SAN ' 문구).
+        t.text = (tone == CueTone.Damage || tone == CueTone.Heal) && text.Length > 0 && (text[0] == '-' || text[0] == '+') ? "HP " + text : text;
         t.color = c;
         t.gameObject.AddComponent<Outline>().effectColor = Color.black;
         RectTransform r = t.rectTransform;
@@ -546,6 +553,7 @@ public sealed partial class PartyBattleView : MonoBehaviour
         _actor = actor;
         _pick = pick;
         _menuGroups = groups;
+        _menuHorizontal = groups && options.Count == 4 && ActionIcon(0) != null && ActionIcon(1) != null && ActionIcon(2) != null && ActionIcon(3) != null;
         _menuCancelable = cancelable;
         _hoverUnitShown = false;
         _menu.Clear();
@@ -559,19 +567,16 @@ public sealed partial class PartyBattleView : MonoBehaviour
         for (int i = 0; i < _menu.Count; i++)
         {
             Sprite icon = groups && _menu.Count == 4 ? ActionIcon(i) : null;
-            float rowH = icon != null ? 66f : 46f;
-            float step = icon != null ? 70f : 52f;
-            Image bg = PartyBattleUi.Box(_menuRoot, "Opt" + i, new Vector2(360f, rowH), new Vector2(180f, 30f + (_menu.Count - 1 - i) * step), Color.gray);
+            if (icon != null && _menuHorizontal)
+            {
+                AddActionCell(i, icon);
+                continue;
+            }
+            float rowH = 46f;
+            float step = 52f;
+            Image bg = PartyBattleUi.Box(_menuRoot, "Opt" + i, new Vector2(360f, rowH), new Vector2(180f, SubMenuBaseY + (_menu.Count - 1 - i) * step), Color.gray);
             bg.raycastTarget = true;
             Text t = PartyBattleUi.Label((RectTransform)bg.transform, _font, "L", new Vector2(340f, rowH), Vector2.zero, 28, TextAnchor.MiddleLeft);
-            if (icon != null)
-            {
-                Image ic = PartyBattleUi.Box((RectTransform)bg.transform, "Icon", icon.rect.size * 2f, new Vector2(-142f, 0f), _menu[i].Enabled ? Color.white : new Color(1f, 1f, 1f, 0.35f));
-                ic.sprite = icon;
-                t.rectTransform.sizeDelta = new Vector2(292f, 40f); // 낮은 칸이라 긴 항목명은 줄바꿈 대신 글자가 줄어든다
-                t.rectTransform.anchoredPosition = new Vector2(26f, 0f);
-                t.horizontalOverflow = HorizontalWrapMode.Wrap;
-            }
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
             t.resizeTextForBestFit = true; // 긴 항목명(First Aid)이 칸 밖으로 넘치지 않게
             t.resizeTextMinSize = 16;
@@ -591,9 +596,30 @@ public sealed partial class PartyBattleView : MonoBehaviour
         }
         _cursor = FirstEnabled();
         _menuRoot.gameObject.SetActive(true);
-        SetPrompt(BattleTooltipText.UnitName(actor) + (groups ? ": choose an action (1-4)" : ": choose"));
+        SetPrompt(BattleTooltipText.UnitName(actor) + (groups ? ": choose an action (1-4, left/right)" : ": choose"));
         SetMode(Mode.Menu);
         PaintMenu();
+    }
+
+    private const float SubMenuBaseY = 150f; // 세부 목록은 하단 가로 4칸(높이 ~120) 위에 열린다
+    private const float CellW = 168f;
+    private const float CellH = 112f;
+    private const float CellGap = 8f;
+
+    /// <summary>묶음 메뉴 한 칸(12-08 확정안 5-A): 하단 가로 4칸, 위 아이콘·아래 글자. 입력은 줄 메뉴와 같은 인덱스를 쓴다.</summary>
+    private void AddActionCell(int i, Sprite icon)
+    {
+        Color tint = _menu[i].Enabled ? Color.white : new Color(1f, 1f, 1f, 0.35f);
+        Image bg = PartyBattleUi.Box(_menuRoot, "Opt" + i, new Vector2(CellW, CellH), new Vector2(CellW * 0.5f + i * (CellW + CellGap), 60f), Color.gray);
+        bg.raycastTarget = true;
+        Image ic = PartyBattleUi.Box((RectTransform)bg.transform, "Icon", icon.rect.size * 2f, new Vector2(0f, 14f), tint);
+        ic.sprite = icon;
+        Text t = PartyBattleUi.Label((RectTransform)bg.transform, _font, "L", new Vector2(CellW - 8f, 24f), new Vector2(0f, -40f), 18, TextAnchor.MiddleCenter);
+        t.horizontalOverflow = HorizontalWrapMode.Overflow; // 한 줄 고정(가장 긴 이름 Withdraw 도 칸 안)
+        t.text = (i + 1) + " " + _menu[i].Label;
+        t.color = tint;
+        _menuRects.Add((RectTransform)bg.transform);
+        _menuBgs.Add(bg);
     }
 
     /// <summary>대상 고르기. 대상은 (편, 칸). 결과는 pick.Side/Rank, 취소는 pick.Cancelled.</summary>
@@ -640,6 +666,12 @@ public sealed partial class PartyBattleView : MonoBehaviour
         if (mode == Mode.Target)
         {
             return new[] { new Hint(HintAction.Adjust, "Target"), new Hint(HintAction.Confirm, "Select"), new Hint(HintAction.Cancel, "Back") };
+        }
+        if (_menuHorizontal)
+        {
+            return _swapMenuIndex >= 0
+                ? new[] { new Hint(HintAction.Adjust, "Choose"), new Hint(HintAction.Confirm, "Select"), new Hint(HintAction.Swap, "Swap") }
+                : new[] { new Hint(HintAction.Adjust, "Choose"), new Hint(HintAction.Confirm, "Select") };
         }
         if (_swapMenuIndex >= 0)
         {
@@ -688,7 +720,7 @@ public sealed partial class PartyBattleView : MonoBehaviour
         }
         if (_cursor >= 0 && _cursor < _menu.Count)
         {
-            TooltipView.Show(this, _menu[_cursor].Label + "\n" + _menu[_cursor].Tip, _menuRects[_cursor], true);
+            TooltipView.Show(this, _menu[_cursor].Label + "\n" + _menu[_cursor].Tip, _menuRects[_cursor], !_menuHorizontal);
         }
     }
 

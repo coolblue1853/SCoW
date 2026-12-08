@@ -74,9 +74,17 @@ namespace SCoW.Core.Rules
         /// <summary>적의 단순 판정(옛 시뮬 EnemyRoll). 난수 2회, 컨디션 없음.</summary>
         public static SuccessLevel RollPlain(IRng rng, int skill)
         {
+            int value;
+            return RollPlain(rng, skill, out value);
+        }
+
+        /// <summary>RollPlain + 나온 d100 값(표시용). 난수 소비 순서는 같다.</summary>
+        public static SuccessLevel RollPlain(IRng rng, int skill, out int value)
+        {
             int u = rng.Next(0, 10);
             int t = rng.Next(0, 10) * 10;
             int v = SkillCheck.ResolveValue(Condition.Nomal, new DiceFaces(u, t, 0, 0, 0, 0));
+            value = v;
             return SkillCheck.Evaluate(v, SkillCheck.ClampTarget(skill));
         }
 

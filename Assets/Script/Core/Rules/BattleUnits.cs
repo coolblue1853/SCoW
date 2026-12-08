@@ -80,9 +80,12 @@ namespace SCoW.Core.Rules
         public readonly int Rank;
         public readonly int Hp;
         public readonly int San;
+        /// <summary>d100 대결의 굴림 값(표시용, 없으면 -1). ActorRoll 은 ActorLevel 과 같은 쪽, TargetRoll 은 TargetLevel 쪽. 규칙·난수 순서에는 쓰이지 않는다.</summary>
+        public readonly int ActorRoll;
+        public readonly int TargetRoll;
 
         public BattleEvent(BattleEventKind kind, string actorId, string targetId, int value = 0, BattleDetail detail = BattleDetail.None,
-            int actorLevel = -1, int targetLevel = -1, int rank = -1, int hp = -1, int san = -1)
+            int actorLevel = -1, int targetLevel = -1, int rank = -1, int hp = -1, int san = -1, int actorRoll = -1, int targetRoll = -1)
         {
             Kind = kind;
             ActorId = actorId;
@@ -94,6 +97,14 @@ namespace SCoW.Core.Rules
             Rank = rank;
             Hp = hp;
             San = san;
+            ActorRoll = actorRoll;
+            TargetRoll = targetRoll;
+        }
+
+        /// <summary>같은 이벤트에 굴림 값만 채운 복사본.</summary>
+        public BattleEvent WithRolls(int actorRoll, int targetRoll)
+        {
+            return new BattleEvent(Kind, ActorId, TargetId, Value, Detail, ActorLevel, TargetLevel, Rank, Hp, San, actorRoll, targetRoll);
         }
 
         /// <summary>Limb 이벤트 Value 인코딩: 부위 | 전 단계 << 8 | 후 단계 << 16.</summary>

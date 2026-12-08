@@ -1,0 +1,245 @@
+using DG.Tweening;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>
+/// 파티 전투 d100 대결 표시(DX-6, 12-08 확정안 3A-9): 공격·방어 두 액터 머리 위에 d10 십·일 면과 d100 값 판이 동시에 놓인다.
+/// 값은 Core 가 BattleEvent 에 실어 준 굴림(표시 전용). 승자 판 = ok(강조), 패자 판 = fail. 아트는 Resources/Dice, 하나라도 없으면 아무것도 안 그린다.
+/// 캔버스는 DiceOverhead 와 같은 320x180 기준이라 도트 6배 격자에 맞는다.
+/// </summary>
+public sealed class DuelDiceView : MonoBehaviour
+{
+    private const float DieW = 18f;
+    private const float DieH = 20f;
+    private const float TickSeconds = 0.05f;
+    private const float StackHeight = 36f;
+
+    private sealed class Stack
+    {
+        public RectTransform Root;
+        public Image Tens;
+        public Image Ones;
+        public Image Plate;
+        public Text Value;
+        public DiceAnchor Anchor;
+    }
+
+    private static DuelDiceView _instance;
+
+    private readonly Stack[] _stacks = new Stack[2];
+    private Canvas _canvas;
+    private RectTransform _canvasRt;
+    private Sprite[] _tensArt;
+    private Sprite[] _onesArt;
+    private Sprite _plateOk;
+    private Sprite _plateFail;
+    private bool _ready;
+    private Font _font;
+    private Sequence _seq;
+    private Tween _punch;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        _instance = null;
+    }
+
+    /// <summary>아트가 있으면 인스턴스, 없으면 null(호출 측은 연출을 건너뛴다).</summary>
+    public static DuelDiceView Get(Font font)
+    {
+        if (_instance == null)
+        {
+            GameObject go = new GameObject("DuelDice");
+            DuelDiceView v = go.AddComponent<DuelDiceView>();
+            v._font = font;
+            v.Build();
+            if (v._ready)
+            {
+                _instance = v;
+            }
+            else
+            {
+                Destroy(go);
+            }
+        }
+        return _instance;
+    }
+
+    private void Build()
+    {
+        if (!LoadArt())
+        {
+            return;
+        }
+        _canvas = gameObject.AddComponent<Canvas>();
+        _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        _canvas.sortingOrder = 6;
+        CanvasScaler cs = gameObject.AddComponent<CanvasScaler>();
+        cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        cs.referenceResolution = new Vector2(320f, 180f);
+        cs.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+        cs.matchWidthOrHeight = 0.5f;
+        _canvasRt = (RectTransform)transform;
+        for (int i = 0; i < 2; i++)
+        {
+            _stacks[i] = NewStack("Stack" + i);
+        }
+        _canvas.enabled = false;
+        _ready = true;
+    }
+
+    private bool LoadArt()
+    {
+        _tensArt = new Sprite[10];
+        _onesArt = new Sprite[10];
+        for (int i = 0; i < 10; i++)
+        {
+            _tensArt[i] = Resources.Load<Sprite>("Dice/d10_tens_" + i);
+            _onesArt[i] = Resources.Load<Sprite>("Dice/d10_ones_" + i);
+            if (_tensArt[i] == null || _onesArt[i] == null)
+            {
+                return false;
+            }
+        }
+        Sprite ok = Resources.Load<Sprite>("Dice/d100_plate_ok");
+        Sprite fail = Resources.Load<Sprite>("Dice/d100_plate_fail");
+        if (ok == null || fail == null)
+        {
+            return false;
+        }
+        // DiceOverhead 와 같은 자름: 판의 아래 값 칸(36x11)만 쓴다.
+        _plateOk = Sprite.Create(ok.texture, new Rect(6f, 1f, 36f, 11f), new Vector2(0.5f, 0.5f), 16f);
+        _plateFail = Sprite.Create(fail.texture, new Rect(6f, 1f, 36f, 11f), new Vector2(0.5f, 0.5f), 16f);
+        return true;
+    }
+
+    private Stack NewStack(string name)
+    {
+        Stack s = new Stack();
+        GameObject rg = new GameObject(name, typeof(RectTransform));
+        rg.transform.SetParent(transform, false);
+        s.Root = (RectTransform)rg.transform;
+        s.Root.anchorMin = new Vector2(0.5f, 0.5f);
+        s.Root.anchorMax = new Vector2(0.5f, 0.5f);
+        s.Root.pivot = new Vector2(0.5f, 0f);
+        s.Root.sizeDelta = Vector2.zero;
+        s.Plate = NewImage("Plate", s.Root, new Vector2(0f, 6f), new Vector2(36f, 11f));
+        Image cv = NewImage("Cover", s.Plate.rectTransform, Vector2.zero, new Vector2(34f, 9f));
+        cv.color = new Color32(18, 13, 17, 255);
+        GameObject t = new GameObject("Value", typeof(RectTransform));
+        t.transform.SetParent(s.Plate.rectTransform, false);
+        s.Value = t.AddComponent<Text>();
+        s.Value.font = _font;
+        s.Value.fontSize = 9;
+        s.Value.alignment = TextAnchor.MiddleCenter;
+        s.Value.color = new Color(0.93f, 0.89f, 0.78f, 1f);
+        s.Value.raycastTarget = false;
+        s.Value.horizontalOverflow = HorizontalWrapMode.Overflow;
+        s.Value.verticalOverflow = VerticalWrapMode.Overflow;
+        ((RectTransform)t.transform).sizeDelta = new Vector2(34f, 9f);
+        s.Tens = NewImage("Tens", s.Root, new Vector2(-10f, 24f), new Vector2(DieW, DieH));
+        s.Ones = NewImage("Ones", s.Root, new Vector2(10f, 24f), new Vector2(DieW, DieH));
+        return s;
+    }
+
+    private static Image NewImage(string name, RectTransform parent, Vector2 pos, Vector2 size)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform));
+        go.transform.SetParent(parent, false);
+        RectTransform r = (RectTransform)go.transform;
+        r.anchorMin = new Vector2(0.5f, 0.5f);
+        r.anchorMax = new Vector2(0.5f, 0.5f);
+        r.pivot = new Vector2(0.5f, 0.5f);
+        r.sizeDelta = size;
+        r.anchoredPosition = pos;
+        Image img = go.AddComponent<Image>();
+        img.raycastTarget = false;
+        return img;
+    }
+
+    /// <summary>두 액터 머리 위 d100 대결. 반환한 시퀀스는 호출 측이 박자에 넣는다(끝에 스스로 숨는다).</summary>
+    public Sequence Play(Transform attacker, Transform defender, int rollA, int rollB, bool attackerWins, bool reduceFlash, float seconds)
+    {
+        if (_seq != null)
+        {
+            _seq.Kill();
+        }
+        if (_punch != null)
+        {
+            _punch.Kill(true);
+        }
+        Camera cam = Camera.main;
+        _stacks[0].Anchor = new DiceAnchor(attacker);
+        _stacks[1].Anchor = new DiceAnchor(defender);
+        _canvas.enabled = true;
+        for (int i = 0; i < 2; i++)
+        {
+            Place(_stacks[i], cam);
+            _stacks[i].Plate.gameObject.SetActive(false);
+            _stacks[i].Root.localScale = Vector3.one;
+        }
+        Sequence seq = DOTween.Sequence().SetLink(gameObject);
+        _seq = seq;
+        float rollEnd = reduceFlash ? 0f : seconds * 0.5f;
+        if (rollEnd > 0f)
+        {
+            int ticks = Mathf.Max(1, Mathf.RoundToInt(rollEnd / TickSeconds));
+            for (int k = 0; k < ticks; k++)
+            {
+                seq.InsertCallback(k * TickSeconds, ShowRandomFaces);
+            }
+        }
+        seq.InsertCallback(rollEnd, () => Settle(_stacks[0], rollA, attackerWins));
+        seq.InsertCallback(rollEnd, () => Settle(_stacks[1], rollB, !attackerWins));
+        if (!reduceFlash)
+        {
+            seq.InsertCallback(rollEnd, () => _punch = _stacks[attackerWins ? 0 : 1].Root.DOPunchScale(Vector3.one * 0.25f, 0.2f, 6, 0.6f).SetLink(gameObject));
+        }
+        seq.InsertCallback(seconds, Hide);
+        seq.AppendInterval(seconds);
+        return seq;
+    }
+
+    private void Place(Stack s, Camera cam)
+    {
+        Vector2 screen;
+        if (cam != null && s.Anchor.TryResolve(cam, out screen))
+        {
+            Vector2 local;
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvasRt, screen, null, out local))
+            {
+                // 적 머리 위에는 의도 판이 있어 겹치지 않게 얼굴 높이로 내리고, 위쪽 순서 바 아래로 넘지 않게 자른다.
+                float dy = local.x > 0f ? -30f : 2f;
+                float maxY = _canvasRt.rect.height * 0.5f - _canvasRt.rect.height * 0.16f - StackHeight;
+                s.Root.anchoredPosition = new Vector2(local.x, Mathf.Min(local.y + dy, maxY));
+                s.Root.gameObject.SetActive(true);
+                return;
+            }
+        }
+        s.Root.gameObject.SetActive(false);
+    }
+
+    private void ShowRandomFaces()
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            _stacks[i].Tens.sprite = _tensArt[Random.Range(0, 10)];
+            _stacks[i].Ones.sprite = _onesArt[Random.Range(0, 10)];
+        }
+    }
+
+    private void Settle(Stack s, int roll, bool won)
+    {
+        int v = roll % 100; // d100 의 100 은 00·0 면
+        s.Tens.sprite = _tensArt[v / 10];
+        s.Ones.sprite = _onesArt[v % 10];
+        s.Plate.sprite = won ? _plateOk : _plateFail;
+        s.Value.text = roll.ToString();
+        s.Plate.gameObject.SetActive(true);
+    }
+
+    private void Hide()
+    {
+        _canvas.enabled = false;
+    }
+}

@@ -36,7 +36,7 @@ public sealed partial class PartyBattleView
         _prevMoveX = mx;
         if (_mode == Mode.Menu)
         {
-            UpdateMenu(confirm, cancel, click, moved, pointer);
+            UpdateMenu(confirm, cancel, click, moved, pointer, step);
         }
         else
         {
@@ -62,9 +62,13 @@ public sealed partial class PartyBattleView
         TooltipView.Hide(this);
     }
 
-    private void UpdateMenu(bool confirm, bool cancel, bool click, bool moved, Vector2 pointer)
+    private void UpdateMenu(bool confirm, bool cancel, bool click, bool moved, Vector2 pointer, int step)
     {
         int move = (GameInput.NavDownDown ? 1 : 0) - (GameInput.NavUpDown ? 1 : 0);
+        if (_menuHorizontal && step != 0)
+        {
+            move = step; // 하단 가로 4칸: 좌우(키보드 A·D·화살표, 패드 십자키·스틱) = 커서 이동
+        }
         if (_menu.Count == 0)
         {
             return;
@@ -74,9 +78,9 @@ public sealed partial class PartyBattleView
             Finish(-1, true);
             return;
         }
-        // GP-6: 숫자 1~9 = 그 줄, 묶음 메뉴에서는 십자키 위·오른쪽·아래·왼쪽 = 공격·돕기·버티기·물러서기(같은 순서의 1~4 줄)
+        // GP-6: 숫자 1~9 = 그 줄. 세로 묶음 메뉴(아이콘 없음)에서는 십자키 방향 = 공격·돕기·버티기·물러서기. 가로 4칸에서는 좌우가 커서 이동이라 직접 선택은 숫자 키만
         int direct = GameInput.BattleDigitDown - 1;
-        int dpad = _menuGroups ? GameInput.DpadDownDirection : -1;
+        int dpad = _menuGroups && !_menuHorizontal ? GameInput.DpadDownDirection : -1;
         if (dpad >= 0)
         {
             direct = dpad;

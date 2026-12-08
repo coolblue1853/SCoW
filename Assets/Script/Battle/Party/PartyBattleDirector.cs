@@ -28,6 +28,7 @@ public sealed class PartyBattleDirector : MonoBehaviour
 
     private bool _running;
     private bool _waitingRoll;
+    private int _rollValue = -1; // 룰렛이 낸 최종 d100 값(표시용, DX-6)
     private bool _rollDone;
     private SuccessLevel _rollLevel;
     private BattleField _field;
@@ -59,11 +60,12 @@ public sealed class PartyBattleDirector : MonoBehaviour
     }
 
     /// <summary>룰렛이 끝났을 때 Rollet.EndRollet 이 부른다(주제 PT_Fabian). 기다리는 전투가 없으면 무시한다.</summary>
-    public static void OnLeaderRoll(SuccessLevel level)
+    public static void OnLeaderRoll(SuccessLevel level, int value = -1)
     {
         if (Instance != null && Instance._waitingRoll)
         {
             Instance._rollLevel = level;
+            Instance._rollValue = value;
             Instance._rollDone = true;
         }
     }
@@ -284,7 +286,9 @@ public sealed class PartyBattleDirector : MonoBehaviour
             yield return RollLeader(choice == DefenseChoice.Counter ? "Fabian : Counter" : "Fabian : Dodge", key, leader.GetSkill(key),
                 Condition.Nomal, l => level = l, choice == DefenseChoice.Counter ? LeaderWeaponHands(leader, ActionKind.Melee) : 0);
             _events.Clear();
+            _field.PreRolledValue = _rollValue;
             _field.ResolveResponse(choice, level, UnityRng.Instance, _events);
+            _field.PreRolledValue = -1;
             yield return _player.Play(_events);
         }
     }
@@ -393,7 +397,9 @@ public sealed class PartyBattleDirector : MonoBehaviour
                 }
             }
             _events.Clear();
+            _field.PreRolledValue = pre.HasValue ? _rollValue : -1;
             _field.Resolve(new BattleCommand(actor, opt.Kind, rank, pre, opt.Special, aim), UnityRng.Instance, _events);
+            _field.PreRolledValue = -1;
             if (opt.Kind == ActionKind.Item)
             {
                 _field.Items.WriteBack(GameRoot.Instance.State); // 소모는 판정과 상관없이 바로 인벤토리에 반영

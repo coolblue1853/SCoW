@@ -77,3 +77,7 @@
 - 사용자 추천 조합 확정(DiceUX 3A-9). 승인 아트 → `Assets/Sprite/BattleUI/`·`Assets/Resources/Dice/`, `BattleUiSpriteSet.asset`.
 - 의도 판·발밑 상태 아이콘·순서 초상·행동 아이콘·머리 위 d10/d100 판 적용, SAN 피해 보라. EditMode 917/919, 플레이 스샷 `Docs/Screenshots/battleui1208/`.
 - 남음: 행동 메뉴 가로 4칸(지금 세로+아이콘), `dmg_*` 접두, 파티 d100 대결(DX-6)·S3/S4, 패드·키보드 실입력 미검증.
+
+## 12-08 전투 UI 2단계 (메뉴 가로 4칸·DX-6 d100 대결)
+- 행동 메뉴 하단 가로 4칸(좌우 A·D·패드·마우스 호버/클릭), 세부 목록은 위로. 대결 d100: Core 이벤트에 굴림 값(표시 전용)+Dice 큐+`DuelDiceView`(머리 위 d10·판). EditMode 924/926(신규 5, 골든 유지), 스샷·GIF `Docs/Screenshots/battleui1208b/`(untracked).
+- 남음: 파비안 룰렛 모달은 유지(행운·성장 때문, 대체 보류), 키보드·패드 좌우 실입력 미검증(비포커스 에디터 입력 불가, 마우스 호버만 확인), `dmg_*`·막힘·치명 접두, "left/right" 프롬프트 영문(I2 키 미추가).

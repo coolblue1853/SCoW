@@ -437,13 +437,16 @@ namespace SCoW.Core.Rules
         {
             int pl = -1;
             int el = -1;
+            int start = ev.Count;
+            int pv = -1;
+            int qv = -1;
             if (t.Status == UnitStatus.Ready || t.Status == UnitStatus.Broken)
             {
                 bool counter = choice == DefenseChoice.Counter;
                 int net = NeighborPenalty(t) + (!counter && t.Guarding ? 1 : 0) + StressNet(t);
                 string key = counter ? PartyBattleRules.AttackSkillKey(t, false, Disarmed(t)) : CounterKeys.evasionPoint;
-                SuccessLevel p = StressCap(t, pre ?? SkillCheck.Roll(rng, SkillCheck.ClampTarget(t.GetSkill(key)), PartyBattleRules.ConditionFromNet(net)).Level);
-                SuccessLevel q = PartyBattleRules.RollPlain(rng, EnemyPartRules.AttackSkill(e.State, e.State.MartialArts));
+                SuccessLevel p = StressCap(t, LevelShown(pre, rng, t.GetSkill(key), net, out pv));
+                SuccessLevel q = PartyBattleRules.RollPlain(rng, EnemyPartRules.AttackSkill(e.State, e.State.MartialArts), out qv);
                 pl = (int)p;
                 el = (int)q;
                 ContestKind kind = counter ? ContestKind.CounterAttack : ContestKind.Evasion;
@@ -457,12 +460,14 @@ namespace SCoW.Core.Rules
                     {
                         ev.Add(Make(BattleEventKind.Evade, t.Id, e, 0, BattleDetail.None, pl, el));
                     }
+                    StampRolls(ev, start, t.Id, pv, qv);
                     return;
                 }
             }
             int dmg = EnemyPartRules.AdjustDamage(e.State, e.State.Def.AttackDamage.Roll(rng));
             bool canRoll = Limb != null && Limb.Active && (t.IsLeader || Limb.Companions.ContainsKey(t.Id)) && (t.Status == UnitStatus.Ready || t.Status == UnitStatus.Broken);
             DealDamage(t, dmg, e.Id, rng, ev, BattleEventKind.Hit, BattleDetail.None, el, pl);
+            StampRolls(ev, start, t.Id, pv, qv);
             if (canRoll && t.Status != UnitStatus.Fallen)
             {
                 if (t.IsLeader)
@@ -533,20 +538,55 @@ namespace SCoW.Core.Rules
             return pre ?? SkillCheck.Roll(rng, SkillCheck.ClampTarget(skill), PartyBattleRules.ConditionFromNet(net)).Level;
         }
 
+        /// <summary>파비안이 View 에서 미리 굴린 d100 값(표시용). pre 와 함께 쓰고, 읽으면 -1 로 비운다.</summary>
+        public int PreRolledValue { get; set; } = -1;
+
+        private SuccessLevel LevelShown(SuccessLevel? pre, IRng rng, int skill, int net, out int value)
+        {
+            if (pre.HasValue)
+            {
+                value = PreRolledValue;
+                PreRolledValue = -1;
+                return pre.Value;
+            }
+            RollResult r = SkillCheck.Roll(rng, SkillCheck.ClampTarget(skill), PartyBattleRules.ConditionFromNet(net));
+            value = r.Value;
+            return r.Level;
+        }
+
+        /// <summary>start 이후 Hit·Miss·Evade 이벤트에 굴림 값을 붙인다. allyRoll/enemyRoll 은 그 이벤트의 행위자 쪽에 맞춰 배정한다.</summary>
+        private static void StampRolls(List<BattleEvent> ev, int start, string allyId, int allyRoll, int enemyRoll)
+        {
+            for (int i = start; i < ev.Count; i++)
+            {
+                BattleEvent e = ev[i];
+                bool contest = e.Kind == BattleEventKind.Hit || e.Kind == BattleEventKind.Miss || e.Kind == BattleEventKind.Evade;
+                if (contest && (e.ActorLevel >= 0 || e.TargetLevel >= 0))
+                {
+                    ev[i] = e.ActorId == allyId ? e.WithRolls(allyRoll, enemyRoll) : e.WithRolls(enemyRoll, allyRoll);
+                }
+            }
+        }
+
         /// <summary>아군 공격: 기능 vs 적 방어(근접 = 적 무술, 사격 = 적 회피). 앞 칸 사격은 불리 다이스. 실패는 빗나감(반격 없음).</summary>
         private void AllyAttack(PartyMember a, int rank, bool ranged, SuccessLevel? pre, EnemyPart? aim, IRng rng, List<BattleEvent> ev)
         {
             EnemyUnit t = (EnemyUnit)Enemies[rank].Unit;
             int net = NeighborPenalty(a) - (ranged && a.Rank == 0 ? 1 : 0) + StressNet(a);
             int skill = a.GetSkill(PartyBattleRules.AttackSkillKey(a, ranged, Disarmed(a)));
-            SuccessLevel pl = StressCap(a, Level(pre, rng, aim.HasValue ? EnemyPartRules.AimTarget(skill) : skill, net));
-            SuccessLevel el = PartyBattleRules.RollPlain(rng, ranged ? t.State.Evasion : t.State.MartialArts);
+            int start = ev.Count;
+            int pv;
+            int qv;
+            SuccessLevel pl = StressCap(a, LevelShown(pre, rng, aim.HasValue ? EnemyPartRules.AimTarget(skill) : skill, net, out pv));
+            SuccessLevel el = PartyBattleRules.RollPlain(rng, ranged ? t.State.Evasion : t.State.MartialArts, out qv);
             if (!BattleEngine.ResolveContest(ContestKind.MartialArts, pl, el))
             {
                 ev.Add(Make(BattleEventKind.Miss, a.Id, t, 0, BattleDetail.None, (int)pl, (int)el));
+                StampRolls(ev, start, a.Id, pv, qv);
                 return;
             }
             DamageEnemy(a, t, PartyBattleRules.AttackDamage(a, ranged, Disarmed(a)).Roll(rng), (int)pl, (int)el, BattleDetail.None, ev);
+            StampRolls(ev, start, a.Id, pv, qv);
             if (aim.HasValue && !t.State.IsDead && EnemyPartRules.Apply(t.State, aim.Value))
             {
                 ev.Add(Make(BattleEventKind.EnemyPart, a.Id, t, (int)aim.Value));

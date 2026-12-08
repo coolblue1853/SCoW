@@ -23,6 +23,7 @@ public sealed class BattleEventPlayer
     private const float StageLungeIn = 0.18f;
     private const float StageLungeOut = 0.12f;
     private const float StageClashGap = 2.4f;
+    private const float DuelSeconds = 0.7f;
 
     private readonly PartyBattleView _view;
     private readonly List<BattleCue> _cues = new List<BattleCue>();
@@ -149,8 +150,28 @@ public sealed class BattleEventPlayer
             case BattleCueKind.Text:
                 _view.AppendLog(c.Text);
                 return 0f;
+            case BattleCueKind.Dice:
+                return Duel(beat, c);
         }
         return 0f;
+    }
+
+    /// <summary>무대형 d100 대결(DX-6): 두 액터 머리 위 주사위. 패널형이거나 아트·액터가 없으면 건너뛴다(기존 연출 그대로).</summary>
+    private float Duel(Sequence beat, BattleCue c)
+    {
+        if (_view.Stage == null)
+        {
+            return 0f;
+        }
+        StageActor a = _view.Stage.ActorOf(c.UnitId);
+        StageActor d = _view.Stage.ActorOf(c.OtherId);
+        DuelDiceView dice = a == null || d == null ? null : DuelDiceView.Get(_view.UiFont);
+        if (dice == null)
+        {
+            return 0f;
+        }
+        beat.Insert(0f, dice.Play(a.Root, d.Root, c.RollA, c.RollB, c.Value == 1, SettingsService.Current.ReduceFlash, DuelSeconds));
+        return DuelSeconds;
     }
 
     private float Lunge(Sequence beat, PartyBattlePanel actor, PartyBattlePanel target)
