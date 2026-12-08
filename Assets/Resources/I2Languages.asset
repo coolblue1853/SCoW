@@ -31,6 +31,1503 @@ MonoBehaviour:
       - "\uB2E8\uCD94"
       Flags: 0000000000000000
       Languages_Touch: []
+    - Term: Limb_Part_HandR
+      TermType: 0
+      Description: 
+      Languages:
+      - R.Hand
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC624\uB978\uC190"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Part_HandL
+      TermType: 0
+      Description: 
+      Languages:
+      - L.Hand
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC67C\uC190"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Part_ArmR
+      TermType: 0
+      Description: 
+      Languages:
+      - R.Arm
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC624\uB978\uD314"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Part_ArmL
+      TermType: 0
+      Description: 
+      Languages:
+      - L.Arm
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC67C\uD314"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Part_LegR
+      TermType: 0
+      Description: 
+      Languages:
+      - R.Leg
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC624\uB978\uB2E4\uB9AC"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Part_LegL
+      TermType: 0
+      Description: 
+      Languages:
+      - L.Leg
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC67C\uB2E4\uB9AC"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Part_EyeR
+      TermType: 0
+      Description: 
+      Languages:
+      - R.Eye
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC624\uB978\uB208"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Part_EyeL
+      TermType: 0
+      Description: 
+      Languages:
+      - L.Eye
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC67C\uB208"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Part_Tongue
+      TermType: 0
+      Description: 
+      Languages:
+      - Tongue
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uD600"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_State_Sound
+      TermType: 0
+      Description: 
+      Languages:
+      - Sound
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC815\uC0C1"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_State_Hurt
+      TermType: 0
+      Description: 
+      Languages:
+      - Hurt
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uBD80\uC0C1"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_State_Crippled
+      TermType: 0
+      Description: 
+      Languages:
+      - Crippled
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uBD88\uAD6C"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_State_Lost
+      TermType: 0
+      Description: 
+      Languages:
+      - Lost
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC808\uB2E8"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Mode_Off
+      TermType: 0
+      Description: 
+      Languages:
+      - Off
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uB054"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Mode_Standard
+      TermType: 0
+      Description: 
+      Languages:
+      - Standard
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uD45C\uC900"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Mode_Mild
+      TermType: 0
+      Description: 
+      Languages:
+      - Mild
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC21C\uD654"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_ModeDesc_Standard
+      TermType: 0
+      Description: 
+      Languages:
+      - Wounds hurt body parts. Loss is possible.
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uB2E4\uCE58\uBA74 \uBD80\uC704\uAC00 \uC0C1\uD55C\uB2E4. \uC808\uB2E8\uB3C4
+        \uC788\uB2E4."
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_ModeDesc_Mild
+      TermType: 0
+      Description: 
+      Languages:
+      - Wounds hurt body parts. No loss.
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uBD80\uC704\uAC00 \uC0C1\uD574\uB3C4 \uC808\uB2E8\uC740 \uC5C6\uB2E4."
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_ModeDesc_Off
+      TermType: 0
+      Description: 
+      Languages:
+      - No body injury. Original rules.
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC2E0\uCCB4 \uC190\uC0C1 \uC5C6\uC74C. \uC6D0\uB798 \uADDC\uCE59."
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Setting_Mode
+      TermType: 0
+      Description: 
+      Languages:
+      - Body Injury
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC2E0\uCCB4 \uC190\uC0C1"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Tab_Body
+      TermType: 0
+      Description: 
+      Languages:
+      - Body
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uBAB8"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Toast_Shock
+      TermType: 0
+      Description: 
+      Languages:
+      - 'Shock: SAN -{0}'
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uCDA9\uACA9\uC73C\uB85C \uC815\uC2E0\uB825 -{0}"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Toast_ShockHeld
+      TermType: 0
+      Description: 
+      Languages:
+      - You hold steady
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uCDA9\uACA9\uC744 \uACAC\uB3A0\uB2E4"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Mode_TurnedOn
+      TermType: 0
+      Description: 
+      Languages:
+      - Body injury on, from now
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC2E0\uCCB4 \uC190\uC0C1\uC744 \uCF30\uB2E4. \uC9C0\uAE08\uBD80\uD130 \uC801\uC6A9"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Body_Title
+      TermType: 0
+      Description: 
+      Languages:
+      - Body
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uBAB8 \uC0C1\uD0DC"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Body_Off
+      TermType: 0
+      Description: 
+      Languages:
+      - Body injury is off
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC2E0\uCCB4 \uC190\uC0C1 \uB054"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Aid_Hint
+      TermType: 0
+      Description: 
+      Languages:
+      - Select a part to treat (uses a bandage)
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uBD80\uC704\uB97C \uB20C\uB7EC \uC751\uAE09\uCC98\uCE58 (\uBD95\uB300 \uC0AC\uC6A9)"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Aid_HintNoGauze
+      TermType: 0
+      Description: 
+      Languages:
+      - 'Select a part to treat (no bandage: -20)'
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uBD80\uC704\uB97C \uB20C\uB7EC \uC751\uAE09\uCC98\uCE58 (\uBD95\uB300 \uC5C6\uC74C
+        -20)"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Aid_Skill
+      TermType: 0
+      Description: 
+      Languages:
+      - 'Fabian : First aid ({0})'
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uD30C\uBE44\uC548 : \uC751\uAE09\uCC98\uCE58 ({0})"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Aid_Done
+      TermType: 0
+      Description: 
+      Languages:
+      - 'First aid: {0}'
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC751\uAE09\uCC98\uCE58 \uC131\uACF5: {0}"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Aid_Failed
+      TermType: 0
+      Description: 
+      Languages:
+      - First aid failed
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC751\uAE09\uCC98\uCE58\uC5D0 \uC2E4\uD328\uD588\uB2E4"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Clinic_Title
+      TermType: 0
+      Description: 
+      Languages:
+      - Kate's clinic
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uCF00\uC774\uD2B8\uC758 \uC9C4\uB8CC"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Clinic_Treat
+      TermType: 0
+      Description: 
+      Languages:
+      - Treat {0} (fee {1})
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "{0} \uCE58\uB8CC (\uC9C4\uB8CC\uBE44 {1})"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Clinic_Crutch
+      TermType: 0
+      Description: 
+      Languages:
+      - Receive a crutch
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uBAA9\uBC1C\uC744 \uBC1B\uB294\uB2E4"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Clinic_Wheelchair
+      TermType: 0
+      Description: 
+      Languages:
+      - Receive a wheelchair
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uD720\uCCB4\uC5B4\uB97C \uBC1B\uB294\uB2E4"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Clinic_Bandage
+      TermType: 0
+      Description: 
+      Languages:
+      - Buy a bandage ({0})
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uBD95\uB300\uB97C \uC0B0\uB2E4 ({0})"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Clinic_Leave
+      TermType: 0
+      Description: 
+      Languages:
+      - Never mind
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uADF8\uB9CC\uB454\uB2E4"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Clinic_Treated
+      TermType: 0
+      Description: 
+      Languages:
+      - '{0}: treated, now Hurt'
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "{0}: \uCE58\uB8CC\uB85C \uBD80\uC0C1 \uB2E8\uACC4\uB85C"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Clinic_GotCrutch
+      TermType: 0
+      Description: 
+      Languages:
+      - Received a crutch
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uBAA9\uBC1C\uC744 \uBC1B\uC558\uB2E4"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Clinic_GotWheelchair
+      TermType: 0
+      Description: 
+      Languages:
+      - Received a wheelchair
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uD720\uCCB4\uC5B4\uB97C \uBC1B\uC558\uB2E4"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Clinic_NoWealth
+      TermType: 0
+      Description: 
+      Languages:
+      - Not enough wealth
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uB3C8\uC774 \uBAA8\uC790\uB780\uB2E4"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Clinic_BandageBought
+      TermType: 0
+      Description: 
+      Languages:
+      - Bandage +1
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uBD95\uB300 +1"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Aim_Part_Head
+      TermType: 0
+      Description: 
+      Languages:
+      - Head
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uBA38\uB9AC"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Aim_Part_Arm
+      TermType: 0
+      Description: 
+      Languages:
+      - Arm
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uD314"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Aim_Part_Leg
+      TermType: 0
+      Description: 
+      Languages:
+      - Leg
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uB2E4\uB9AC"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Body_Kick
+      TermType: 0
+      Description: 
+      Languages:
+      - Kick
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uBC1C\uCC28\uAE30"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Body_Bite
+      TermType: 0
+      Description: 
+      Languages:
+      - Bite
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uBB3C\uC5B4\uB72F\uAE30"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Body_Headbutt
+      TermType: 0
+      Description: 
+      Languages:
+      - Headbutt
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uBC15\uCE58\uAE30"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Weapon_Locked
+      TermType: 0
+      Description: 
+      Languages:
+      - 'No usable hands: cannot hold a weapon'
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC591\uC190\uC744 \uC4F8 \uC218 \uC5C6\uC5B4 \uBB34\uAE30\uB97C \uC958
+        \uC218 \uC5C6\uB2E4"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Weapon_OneHand
+      TermType: 0
+      Description: 
+      Languages:
+      - 'One-handed grip: hit -{0}'
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uD55C \uC190\uC73C\uB85C \uC954\uB2E4: \uBA85\uC911 -{0}"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Aim_Label
+      TermType: 0
+      Description: 
+      Languages:
+      - Aimed
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC870\uC900"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Aim_LabelShot
+      TermType: 0
+      Description: 
+      Languages:
+      - Aimed Shot
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC870\uC900 \uC0AC\uACA9"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Aim_Tip
+      TermType: 0
+      Description: 
+      Languages:
+      - Target a body part at half your skill. Success cripples it for the fight.
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uAE30\uB2A5\uCE58 \uC808\uBC18\uC73C\uB85C \uBD80\uC704\uB97C \uB178\uB9B0\uB2E4.
+        \uC131\uACF5\uD558\uBA74 \uC774\uBC88 \uC2F8\uC6C0 \uB3D9\uC548 \uADF8 \uBD80\uC704\uAC00
+        \uBD88\uAD6C\uAC00 \uB41C\uB2E4."
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Aim_Tip_Head
+      TermType: 0
+      Description: 
+      Languages:
+      - Its gaze attack fails twice; its attacks are easier to dodge.
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC2DC\uC120 \uACF5\uACA9\uC774 \uB450 \uBC88 \uBE57\uB098\uAC00\uACE0,
+        \uACF5\uACA9\uC744 \uD53C\uD558\uAE30 \uC26C\uC6CC\uC9C4\uB2E4."
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Aim_Tip_Arm
+      TermType: 0
+      Description: 
+      Languages:
+      - Its attack damage is cut to 70%.
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uACF5\uACA9 \uD53C\uD574\uAC00 70%\uB85C \uC904\uC5B4\uB4E0\uB2E4."
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Aim_Tip_Leg
+      TermType: 0
+      Description: 
+      Languages:
+      - It acts slower; fleeing gets easier.
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uD589\uB3D9\uC774 \uB290\uB824\uC9C0\uACE0 \uB3C4\uB9DD\uCE58\uAE30 \uC26C\uC6CC\uC9C4\uB2E4."
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Aim_Back
+      TermType: 0
+      Description: 
+      Languages:
+      - Back
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uB4A4\uB85C"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Aim_Hit
+      TermType: 0
+      Description: 
+      Languages:
+      - The enemy's {0} is struck
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC801\uC758 {0}\uC744 \uB9DE\uD614\uB2E4"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Limb_Aim_Falter
+      TermType: 0
+      Description: 
+      Languages:
+      - The enemy's gaze falters
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC801\uC758 \uC2DC\uC120\uC774 \uD754\uB4E4\uB9B0\uB2E4"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Set_Difficulty
+      TermType: 0
+      Description: 
+      Languages:
+      - Difficulty
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uB09C\uC774\uB3C4"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Set_Diff_Story
+      TermType: 0
+      Description: 
+      Languages:
+      - Story
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC774\uC57C\uAE30"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Set_Diff_Standard
+      TermType: 0
+      Description: 
+      Languages:
+      - Standard
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uD45C\uC900"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Set_Diff_Hard
+      TermType: 0
+      Description: 
+      Languages:
+      - Hard
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uB3C4\uC804"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Set_Intent
+      TermType: 0
+      Description: 
+      Languages:
+      - Enemy Intent
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC801 \uC758\uB3C4 \uACF5\uAC1C"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Set_Intent_Off
+      TermType: 0
+      Description: 
+      Languages:
+      - Off
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uB054"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Set_Intent_Kind
+      TermType: 0
+      Description: 
+      Languages:
+      - Kind
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC885\uB958"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Set_Intent_KindTarget
+      TermType: 0
+      Description: 
+      Languages:
+      - Kind+Target
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC885\uB958+\uB300\uC0C1"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Set_Intent_Damage
+      TermType: 0
+      Description: 
+      Languages:
+      - +Damage
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "+\uD53C\uD574"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Set_ReduceFlash
+      TermType: 0
+      Description: 
+      Languages:
+      - Reduce Flashing
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uBC88\uCA4D\uC784 \uC904\uC774\uAE30"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Act_Attack
+      TermType: 0
+      Description: 
+      Languages:
+      - Attack
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uACF5\uACA9"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Act_Attack_Tip
+      TermType: 0
+      Description: 
+      Languages:
+      - Close combat. Front and middle rank only; reaches the foe's front and middle.
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uADFC\uC811 \uC804\uD22C. \uC55E\xB7\uAC00\uC6B4\uB370 \uCE78\uB9CC \uAC00\uB2A5\uD558\uBA70
+        \uC801\uC758 \uC55E\xB7\uAC00\uC6B4\uB370 \uCE78\uC5D0 \uB2FF\uB294\uB2E4."
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Act_Shoot
+      TermType: 0
+      Description: 
+      Languages:
+      - Shoot
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC0AC\uACA9"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Act_Shoot_Tip
+      TermType: 0
+      Description: 
+      Languages:
+      - Fire at any foe. A front-rank shooter has a penalty.
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC544\uBB34 \uC801\uC774\uB098 \uC3DC\uB2E4. \uC55E \uCE78\uC758 \uC0AC\uC218\uB294
+        \uAC10\uC810."
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Act_Guard
+      TermType: 0
+      Description: 
+      Languages:
+      - Guard
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uBC29\uC5B4"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Act_Guard_Tip
+      TermType: 0
+      Description: 
+      Languages:
+      - Bonus to evade until your next turn. Shakes off Weak.
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uB2E4\uC74C \uCC28\uB840\uAE4C\uC9C0 \uD68C\uD53C \uBCF4\uB108\uC2A4. \uC57D\uD654\uB97C
+        \uB5A8\uCE5C\uB2E4."
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Act_Breathe
+      TermType: 0
+      Description: 
+      Languages:
+      - Breathe
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC228 \uACE0\uB974\uAE30"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Act_Breathe_Tip
+      TermType: 0
+      Description: 
+      Languages:
+      - Recover 5 SAN, no roll. Twice per battle.
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uD310\uC815 \uC5C6\uC774 SAN 5 \uD68C\uBCF5. \uC804\uD22C\uB2F9 2\uD68C."
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Act_FirstAid
+      TermType: 0
+      Description: 
+      Languages:
+      - First Aid
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC751\uAE09\uCC98\uCE58"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Act_FirstAid_Tip
+      TermType: 0
+      Description: 
+      Languages:
+      - 'Medicine check: stabilize a downed ally or heal 5 HP.'
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC758\uD559 \uD310\uC815: \uC4F0\uB7EC\uC9C4 \uB3D9\uB8CC\uB97C \uC548\uC815\uC2DC\uD0A4\uAC70\uB098
+        HP 5 \uD68C\uBCF5."
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Act_Calm
+      TermType: 0
+      Description: 
+      Languages:
+      - Calm
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC9C4\uC815"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Act_Calm_Tip
+      TermType: 0
+      Description: 
+      Languages:
+      - Calm a panicking ally. Middle or back rank only.
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uACF5\uD669\uC5D0 \uBE60\uC9C4 \uB3D9\uB8CC\uB97C \uC9C4\uC815\uC2DC\uD0A8\uB2E4.
+        \uAC00\uC6B4\uB370\xB7\uB4A4 \uCE78\uB9CC \uAC00\uB2A5."
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Act_Item
+      TermType: 0
+      Description: 
+      Languages:
+      - Item
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC544\uC774\uD15C"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Act_Item_Tip
+      TermType: 0
+      Description: 
+      Languages:
+      - 'Use a pack item on an ally: kit, bandages, painkillers.'
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uB3D9\uB8CC\uC5D0\uAC8C \uAC00\uBC29 \uC544\uC774\uD15C \uC0AC\uC6A9: \uD0A4\uD2B8\xB7\uBD95\uB300\xB7\uC9C4\uD1B5\uC81C."
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Act_Special
+      TermType: 0
+      Description: 
+      Languages:
+      - Special
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uD2B9\uC218\uAE30"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Act_Special_Tip
+      TermType: 0
+      Description: 
+      Languages:
+      - A companion's special move.
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uB3D9\uB8CC\uC758 \uD2B9\uC218\uAE30."
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Act_Swap
+      TermType: 0
+      Description: 
+      Languages:
+      - Swap
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC790\uB9AC \uBC14\uAFC8"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Act_Swap_Tip
+      TermType: 0
+      Description: 
+      Languages:
+      - Trade places with a neighbor. Uses your turn.
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC774\uC6C3\uACFC \uC790\uB9AC\uB97C \uBC14\uAFBC\uB2E4. \uCC28\uB840\uB97C
+        \uC4F4\uB2E4."
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Act_Run
+      TermType: 0
+      Description: 
+      Languages:
+      - Run
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uB3C4\uB9DD"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Act_Run_Tip
+      TermType: 0
+      Description: 
+      Languages:
+      - Dex check to flee for the whole party.
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uBBFC\uCCA9 \uD310\uC815\uC73C\uB85C \uD30C\uD2F0 \uC804\uCCB4\uAC00 \uB3C4\uB9DD\uCE5C\uB2E4."
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Act_Retreat
+      TermType: 0
+      Description: 
+      Languages:
+      - Retreat
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uBB3C\uB7EC\uC11C\uAE30"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Act_Retreat_Tip
+      TermType: 0
+      Description: 
+      Languages:
+      - Fall back one rank (swap with the one behind). No attack this turn.
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uD55C \uCE78 \uBB3C\uB7EC\uB09C\uB2E4(\uB4A4 \uCE78\uACFC \uAD50\uB300).
+        \uC774\uBC88 \uD134 \uACF5\uACA9 \uBD88\uAC00."
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Unit_DeepOne
+      TermType: 0
+      Description: 
+      Languages:
+      - Deep One
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uB525\uC6D0"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Unit_Hybrid
+      TermType: 0
+      Description: 
+      Languages:
+      - Hybrid
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uD63C\uD608"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Status_Down
+      TermType: 0
+      Description: 
+      Languages:
+      - Down ({0})
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC4F0\uB7EC\uC9D0 ({0})"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Status_Stable
+      TermType: 0
+      Description: 
+      Languages:
+      - Stable
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC548\uC815"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Status_Fallen
+      TermType: 0
+      Description: 
+      Languages:
+      - Fallen
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC804\uC0AC"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Status_Broken
+      TermType: 0
+      Description: 
+      Languages:
+      - Broken
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uBB34\uB108\uC9D0"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Status_Recovering
+      TermType: 0
+      Description: 
+      Languages:
+      - Recovering
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uD68C\uBCF5 \uC911"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Status_Guard
+      TermType: 0
+      Description: 
+      Languages:
+      - Guard
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uBC29\uC5B4"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Tip_Stress
+      TermType: 0
+      Description: 
+      Languages:
+      - 'Stress: '
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC2A4\uD2B8\uB808\uC2A4: "
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Tip_Panic
+      TermType: 0
+      Description: 
+      Languages:
+      - Panic ({0})
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uACF5\uD669 ({0})"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Tip_Resolve
+      TermType: 0
+      Description: 
+      Languages:
+      - 'Resolve: next action has a bonus die.'
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uACB0\uC758: \uB2E4\uC74C \uD589\uB3D9\uC5D0 \uBCF4\uB108\uC2A4 \uC8FC\uC0AC\uC704."
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Tip_HitChance
+      TermType: 0
+      Description: 
+      Languages:
+      - 'Hit chance: {0}%'
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uBA85\uC911\uB960: {0}%"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Tip_Penalty
+      TermType: 0
+      Description: 
+      Languages:
+      - ' (penalty)'
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - " (\uD398\uB110\uD2F0)"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Tip_Bonus
+      TermType: 0
+      Description: 
+      Languages:
+      - ' (bonus)'
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - " (\uBCF4\uB108\uC2A4)"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Battle_Tip_Damage
+      TermType: 0
+      Description: 
+      Languages:
+      - 'Damage: {0}-{1}'
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uD53C\uD574: {0}-{1}"
+      Flags: 0000000000000000
+      Languages_Touch: []
     CaseInsensitiveTerms: 0
     OnMissingTranslation: 1
     mTerm_AppName: 

@@ -233,3 +233,6 @@
 - Q-UX3 현재 목표 힌트의 수준(스포일러) — 가정: "어디를 아직 안 갔나"만, 정답 단서는 말하지 않음.
 - Q-UX4 캐릭터 생성 재굴림 제한 — 가정: 무제한+이전 값 1개 보존.
 - Q-UX5 한글 글꼴 도입(UX-C1)과 아트 폰트 방향(도트 영문 폰트 유지 vs 한글 도트 폰트) — 가정: 영문은 기존 도트 폰트, 한글은 Fallback 별도 한글 도트 폰트, 사용자 검토 후 적용.
+
+## I2 용어 정리 (12-08)
+- 새 UI 문구 106개를 I2 새 키로 추가(기존 키 불변). 원본 표는 `Assets/Script/Core/Ui/UiTermTable.cs`(key/en/ko), 조회는 `UiTerms.Get/Format`(Core, I2 모름) → `UiTermResolver`(I2 같은 키, 없으면 표 값, 화면 언어 판정은 기존 SaveText/ObjectiveBoard 관례). 키 접두: `Limb_*`·`Set_*`·`Battle_Act_*`·`Battle_Unit/Status/Tip_*`. I2 반영은 메뉴 `SCoW/I2/Sync UiTerms`(추가만). 미반영: StressRules·StatusRules 이름·설명(영문 그대로).

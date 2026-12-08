@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using SCoW.Core.Rules;
 using SCoW.Core.State;
+using SCoW.Core.Ui;
 using UnityEngine;
 
 /// <summary>
@@ -608,20 +609,20 @@ public sealed class PartyBattleDirector : MonoBehaviour
     private List<ActionOption> BuildOptions(PartyMember a)
     {
         List<ActionOption> list = new List<ActionOption>();
-        Add(list, a, ActionKind.Melee, "Attack", "Close combat. Front and middle rank only; reaches the foe's front and middle.", false);
+        Add(list, a, ActionKind.Melee, UiTerms.Get("Battle_Act_Attack"), UiTerms.Get("Battle_Act_Attack_Tip"), false);
         if (PartyBattleRules.FindWeapon(a, true) != null)
         {
-            Add(list, a, ActionKind.Ranged, "Shoot", "Fire at any foe. A front-rank shooter has a penalty.", false);
+            Add(list, a, ActionKind.Ranged, UiTerms.Get("Battle_Act_Shoot"), UiTerms.Get("Battle_Act_Shoot_Tip"), false);
         }
-        Add(list, a, ActionKind.Guard, "Guard", "Bonus to evade until your next turn. Shakes off Weak.", true);
-        Add(list, a, ActionKind.Breathe, "Breathe", "Recover 5 SAN, no roll. Twice per battle.", true);
-        Add(list, a, ActionKind.FirstAid, "First Aid", "Medicine check: stabilize a downed ally or heal 5 HP.", false);
-        Add(list, a, ActionKind.Calm, "Calm", "Calm a panicking ally. Middle or back rank only.", false);
+        Add(list, a, ActionKind.Guard, UiTerms.Get("Battle_Act_Guard"), UiTerms.Get("Battle_Act_Guard_Tip"), true);
+        Add(list, a, ActionKind.Breathe, UiTerms.Get("Battle_Act_Breathe"), UiTerms.Get("Battle_Act_Breathe_Tip"), true);
+        Add(list, a, ActionKind.FirstAid, UiTerms.Get("Battle_Act_FirstAid"), UiTerms.Get("Battle_Act_FirstAid_Tip"), false);
+        Add(list, a, ActionKind.Calm, UiTerms.Get("Battle_Act_Calm"), UiTerms.Get("Battle_Act_Calm_Tip"), false);
         AddChoiceRows(list, a);
-        Add(list, a, ActionKind.Swap, "Swap", "Trade places with a neighbor. Uses your turn.", false);
+        Add(list, a, ActionKind.Swap, UiTerms.Get("Battle_Act_Swap"), UiTerms.Get("Battle_Act_Swap_Tip"), false);
         if (a.IsLeader)
         {
-            Add(list, a, ActionKind.Run, "Run", "Dex check to flee for the whole party.", true);
+            Add(list, a, ActionKind.Run, UiTerms.Get("Battle_Act_Run"), UiTerms.Get("Battle_Act_Run_Tip"), true);
         }
         AddRetreat(list, a);
         AddAimed(list, a);
@@ -633,13 +634,13 @@ public sealed class PartyBattleDirector : MonoBehaviour
     {
         if (_field.Items != null && _field.Items.Any())
         {
-            Add(list, a, ActionKind.Item, "Item", "Use a pack item on an ally: kit, bandages, painkillers.", false);
+            Add(list, a, ActionKind.Item, UiTerms.Get("Battle_Act_Item"), UiTerms.Get("Battle_Act_Item_Tip"), false);
         }
         for (int i = 0; i < BattleSpecials.All.Length; i++)
         {
             if (BattleSpecials.Has(a.Id, BattleSpecials.All[i]))
             {
-                Add(list, a, ActionKind.Special, "Special", "A companion's special move.", false);
+                Add(list, a, ActionKind.Special, UiTerms.Get("Battle_Act_Special"), UiTerms.Get("Battle_Act_Special_Tip"), false);
                 return;
             }
         }
@@ -650,7 +651,7 @@ public sealed class PartyBattleDirector : MonoBehaviour
     {
         int back = a.Rank + 1;
         bool ok = back < BattleField.Ranks && LeaderActionGate(a, ActionKind.Swap) && _field.ValidTargets(a, ActionKind.Swap).Contains(back);
-        list.Add(new ActionOption { Label = "Retreat", Tip = "Fall back one rank (swap with the one behind). No attack this turn.", Kind = ActionKind.Swap, NoTarget = true, Enabled = ok, FixedRankPlusOne = back + 1 });
+        list.Add(new ActionOption { Label = UiTerms.Get("Battle_Act_Retreat"), Tip = UiTerms.Get("Battle_Act_Retreat_Tip"), Kind = ActionKind.Swap, NoTarget = true, Enabled = ok, FixedRankPlusOne = back + 1 });
     }
 
     /// <summary>조준 메뉴(LIMB-1 L8). 끔 모드·부위가 없는 적뿐이면 줄 자체를 만들지 않는다(출시판 메뉴와 같다).</summary>

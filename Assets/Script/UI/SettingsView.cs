@@ -162,12 +162,12 @@ public sealed partial class SettingsView : MonoBehaviour
 
     private void BuildDifficultyTab()
     {
-        string[] levels = { SaveText.Pick("이야기", "Story"), SaveText.Pick("표준", "Standard"), SaveText.Pick("도전", "Hard") };
-        AddChoice(DifficultyTab, SaveText.Pick("난이도", "Difficulty"), levels, () => SettingsService.Current.DifficultyIndex, i => SaveSettings(d => d.DifficultyIndex = i));
-        string[] intents = { SaveText.Pick("끔", "Off"), SaveText.Pick("종류", "Kind"), SaveText.Pick("종류+대상", "Kind+Target"), SaveText.Pick("+피해", "+Damage") };
-        AddChoice(DifficultyTab, SaveText.Pick("적 의도 공개", "Enemy Intent"), intents, () => IntentLevel.Clamp(SettingsService.Current.BattleIntentLevel), i => SaveSettings(d => d.BattleIntentLevel = i));
+        string[] levels = { UiTerms.Get("Set_Diff_Story", true), UiTerms.Get("Set_Diff_Standard", true), UiTerms.Get("Set_Diff_Hard", true) };
+        AddChoice(DifficultyTab, UiTerms.Get("Set_Difficulty", true), levels, () => SettingsService.Current.DifficultyIndex, i => SaveSettings(d => d.DifficultyIndex = i));
+        string[] intents = { UiTerms.Get("Set_Intent_Off", true), UiTerms.Get("Set_Intent_Kind", true), UiTerms.Get("Set_Intent_KindTarget", true), UiTerms.Get("Set_Intent_Damage", true) };
+        AddChoice(DifficultyTab, UiTerms.Get("Set_Intent", true), intents, () => IntentLevel.Clamp(SettingsService.Current.BattleIntentLevel), i => SaveSettings(d => d.BattleIntentLevel = i));
         BuildLimbRow(DifficultyTab);
-        AddToggle(DifficultyTab, SaveText.Pick("번쩍임 줄이기", "Reduce Flashing"), () => SettingsService.Current.ReduceFlash, v => SaveSettings(d => d.ReduceFlash = v));
+        AddToggle(DifficultyTab, UiTerms.Get("Set_ReduceFlash", true), () => SettingsService.Current.ReduceFlash, v => SaveSettings(d => d.ReduceFlash = v));
     }
 
     private static void SaveSettings(Action<SettingsData> change)

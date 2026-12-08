@@ -5,7 +5,7 @@ using SCoW.Core.Rules;
 namespace SCoW.Core.Ui
 {
     /// <summary>
-    /// 전투 툴팁 글(UX-11, 임시 영문). 순수 C#. TODO(I2): 문구를 I2 키로 옮긴다.
+    /// 전투 툴팁 글(UX-11, 영문 기본). 순수 C#. 고정 문구는 UiTerms(표 UiTermTable) 조회 — 스트레스·상태이상 이름/설명(StressRules·StatusRules)은 아직 영문 그대로.
     /// 적에게 포커스하면 선택한 공격의 예상 성공률(룰렛과 같은 SkillCheck.SuccessPercent)을 한 줄 덧붙인다.
     /// </summary>
     public static class BattleTooltipText
@@ -20,7 +20,7 @@ namespace SCoW.Core.Ui
             EnemyUnit e = u as EnemyUnit;
             if (e != null)
             {
-                return e.State.Def.Kind == EnemyKind.DeepOne ? "Deep One" : "Hybrid";
+                return UiTerms.Get(e.State.Def.Kind == EnemyKind.DeepOne ? "Battle_Unit_DeepOne" : "Battle_Unit_Hybrid");
             }
             return u == null ? string.Empty : u.Id;
         }
@@ -34,14 +34,14 @@ namespace SCoW.Core.Ui
             }
             switch (m.Status)
             {
-                case UnitStatus.Downed: return "Down (" + m.DownedCountdown + ")";
-                case UnitStatus.Stable: return "Stable";
-                case UnitStatus.Fallen: return "Fallen";
-                case UnitStatus.Broken: return "Broken";
-                case UnitStatus.Recovering: return "Recovering";
+                case UnitStatus.Downed: return UiTerms.Format("Battle_Status_Down", m.DownedCountdown);
+                case UnitStatus.Stable: return UiTerms.Get("Battle_Status_Stable");
+                case UnitStatus.Fallen: return UiTerms.Get("Battle_Status_Fallen");
+                case UnitStatus.Broken: return UiTerms.Get("Battle_Status_Broken");
+                case UnitStatus.Recovering: return UiTerms.Get("Battle_Status_Recovering");
             }
             // 상태이상(중독·공황·약화)은 패널의 칩과 툴팁이 따로 보인다(GP-6). 여기는 방어 태세만.
-            return m.Guarding ? "Guard" : string.Empty;
+            return m.Guarding ? UiTerms.Get("Battle_Status_Guard") : string.Empty;
         }
 
         /// <summary>상태이상 칩 글자(3자). 지속 턴을 뒤에 붙인다.</summary>
@@ -63,7 +63,7 @@ namespace SCoW.Core.Ui
             StressTier tier = StressRules.TierOf(m.San, m.MaxSan);
             if (tier != StressTier.Stable)
             {
-                sb.Append("Stress: ").Append(StressRules.Label(tier)).Append(" - ").Append(StressRules.Tip(tier));
+                sb.Append(UiTerms.Get("Battle_Tip_Stress")).Append(StressRules.Label(tier)).Append(" - ").Append(StressRules.Tip(tier));
             }
             List<StatusEffect> list = StatusRules.Of(m);
             for (int i = 0; i < list.Count; i++)
@@ -72,12 +72,12 @@ namespace SCoW.Core.Ui
                 {
                     sb.Append('\n');
                 }
-                string name = list[i].Kind == StatusKind.Panic ? "Panic (" + m.Bout + ")" : StatusRules.Label(list[i].Kind);
+                string name = list[i].Kind == StatusKind.Panic ? UiTerms.Format("Battle_Tip_Panic", m.Bout) : StatusRules.Label(list[i].Kind);
                 sb.Append(name).Append(' ').Append(list[i].Turns).Append(": ").Append(StatusRules.Tip(list[i].Kind));
             }
             if (m.ResolveCharge)
             {
-                sb.Append(sb.Length > 0 ? "\n" : string.Empty).Append("Resolve: next action has a bonus die.");
+                sb.Append(sb.Length > 0 ? "\n" : string.Empty).Append(UiTerms.Get("Battle_Tip_Resolve"));
             }
             return sb.ToString();
         }
@@ -119,16 +119,16 @@ namespace SCoW.Core.Ui
             }
             if (preview.Valid)
             {
-                sb.Append("\nHit chance: ").Append(preview.Percent).Append('%');
+                sb.Append('\n').Append(UiTerms.Format("Battle_Tip_HitChance", preview.Percent));
                 if (preview.Condition == SCoW.Core.Rules.Condition.Worst)
                 {
-                    sb.Append(" (penalty)");
+                    sb.Append(UiTerms.Get("Battle_Tip_Penalty"));
                 }
                 else if (preview.Condition == SCoW.Core.Rules.Condition.Best)
                 {
-                    sb.Append(" (bonus)");
+                    sb.Append(UiTerms.Get("Battle_Tip_Bonus"));
                 }
-                sb.Append("\nDamage: ").Append(preview.MinDamage).Append('-').Append(preview.MaxDamage);
+                sb.Append('\n').Append(UiTerms.Format("Battle_Tip_Damage", preview.MinDamage, preview.MaxDamage));
             }
             return sb.ToString();
         }
