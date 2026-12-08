@@ -28,6 +28,11 @@ public sealed class BattleStage
 
     public Vector2 Center { get; private set; }
 
+    public Transform Root
+    {
+        get { return _root.transform; }
+    }
+
     public Camera Cam
     {
         get { return _cam; }

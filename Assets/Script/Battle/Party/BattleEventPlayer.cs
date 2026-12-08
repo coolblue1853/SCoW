@@ -192,7 +192,7 @@ public sealed class BattleEventPlayer
             return 0f;
         }
         _fx.Focus(a, d);
-        beat.Insert(0f, dice.Play(a.Root, d.Root, c.RollA, c.RollB, c.Value == 1, SettingsService.Current.ReduceFlash, DuelSeconds));
+        beat.Insert(0f, dice.Play(a.Root, d.Root, c.RollA, c.RollB, c.Value == 1, SettingsService.Current.ReduceFlash, DuelSeconds, LimbusFxPlan.PlateBreak(SettingsService.Current.LimbusFx)));
         return DuelSeconds;
     }
 

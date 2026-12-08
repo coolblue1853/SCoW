@@ -1626,6 +1626,20 @@ MonoBehaviour:
       - "\uB300\uC0C1\uC744 \uACE0\uB974\uC138\uC694"
       Flags: 0000000000000000
       Languages_Touch: []
+    - Term: Set_LimbusFx
+      TermType: 0
+      Description: 
+      Languages:
+      - Dramatic Battle FX
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC804\uD22C \uAC15\uD654 \uC5F0\uCD9C"
+      Flags: 0000000000000000
+      Languages_Touch: []
     CaseInsensitiveTerms: 0
     OnMissingTranslation: 1
     mTerm_AppName: 

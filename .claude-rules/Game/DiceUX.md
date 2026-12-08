@@ -450,7 +450,7 @@ BattleDiceRefs 추천 조합 확정. 시안 `Docs/ArtCandidates/BattleUI/`·`Dic
 **완료 표시(12-08, 전투 UI 2단계)**: DX-6 완료 — `BattleEvent.ActorRoll/TargetRoll`(표시 전용, 난수 순서 불변)·`BattleCueKind.Dice`·`DuelDiceView`(두 액터 머리 위 d10 십·일+d100 판, 승자 ok·패자 fail, 0.7초, 적은 의도 판을 피해 얼굴 높이). 파비안 룰렛은 **모달 유지**(행운·밀어붙이기·성장 체크가 모달 안에 있어 대체하면 퇴행) — 모달이 끝난 값(`resultInt`)을 `BattleField.PreRolledValue` 로 넘겨 대결 판에 표시. 행동 메뉴 5-A 가로 4칸 완료(좌우=A·D·화살표·패드 십자·스틱, 숫자 1~4 직접, 세로 십자 직접 선택은 가로에서 해제, 세부 목록은 칸 위로 150 올려 열림). 피해 숫자는 `HP ` 접두(색약 대비), `dmg_*` 스프라이트·막힘·치명 접두는 미해결.
 
 **완료 표시(12-08, 전투 UI 3단계)**: S4 완료 — `BattleDuelFx`(대결 시작에 클로즈업 7.5, 타격 히트스톱 0.05/치명·반격 0.1, 카메라·승자·패자 기울기(프로필 RotateDeg 0.6배), 회피 승 뒤로 물러남, 반격 InBack 돌진, 빗나감 휘청), 순수 표 `BattleDuelPlan`(박자·세기, 테스트 7). 박자: Dice 0.6+돌진 0.3+결과 0.35 (+배너 0.2) 측정 타격 1.35~1.45초·회피/빗나감 1.25초(배너 별도), 빠른 판정 3배속 약 0.5초. `DuelDiceView` 시퀀스가 2배 길던 버그 수정. ReduceFlash 면 히트스톱·기울기 끔. 피해 숫자 접두(체력/정신력/치명/(막힘), UiTerms 새 키)·프롬프트 문구 키·프롬프트·의도 판·팝업 순서 바 겹침 해소. 미검증: 사격 전용 캡처, 실제 1280x720(1366x768 근사 미촬영, 2560x1440 확인), 키보드·패드 실입력.
-| S5 | 림버스 강화(3A-7b) 요소를 한 가지씩 켜서 눈 조정. 설정 `battle.limbusFx`(기본 ON, `ReduceFlash` 우선) | `BattleDuelFx.cs`, `DiceOverhead.cs`, 이펙트 기존 에셋 재사용 | 요소별 전후 GIF(키 포즈·속도선·히트스톱·컷인), 사용자 눈 검토(Q-DX-10) | `limbusFx` OFF |
+| S5 **완료 12-08** | 림버스 강화(3A-7b) 요소를 한 가지씩 켜서 눈 조정. 설정 `battle.limbusFx`(기본 ON, `ReduceFlash` 우선) | `BattleDuelFx.cs`, `DiceOverhead.cs`, 이펙트 기존 에셋 재사용 | 요소별 전후 GIF(키 포즈·속도선·히트스톱·컷인), 사용자 눈 검토(Q-DX-10) | `limbusFx` OFF |
 | S6 | 솔로도 `BattleDuelFx` 로 합류(`Play*` 가 부르게). 동치(F 단계 120프레임 트레이스) 재입증 후만 | `BattleManager.cs`, `BattleFxProfile.md` F 절 | 94조합 트레이스 동일 + 스샷 | 구 `Play*` 되돌림(커밋 단위) |
 | 마무리 | `PartyBattlePanel`·`PanelStage` 삭제, `stageView` 기본 ON | `Battle/Party/*` | 전체 전투 시나리오 회귀(프로브 7절) | 삭제 커밋 revert |
 
@@ -487,3 +487,5 @@ BattleDiceRefs 추천 조합 확정. 시안 `Docs/ArtCandidates/BattleUI/`·`Dic
 | Q-DX-11 | 알버트·메이브 스프라이트 부재 | 파비안 스프라이트 틴트 실루엣 임시, `GraphicsNeeds.md` 에 필요 목록(생성 금지, 금요일 세션) |
 | Q-DX-12 | 솔로 `Play*` 를 `BattleDuelFx` 로 합칠지(S6) | 파티 쪽 안정 후 동치 입증 조건으로만 합침. 안 합쳐도 동작은 같다(값 표 공유) |
 | Q-DX-13 | `stageView` 기본값 | **ON(12-06 사용자 요구로 변경)**, 끄면 패널형 유지 |
+
+- S5 구현(12-08): 설정 `battle.limbusFx`(`SettingsData.LimbusFx` 기본 true, 난이도 탭 토글, I2 `Set_LimbusFx`)·Core `LimbusFxPlan`·View `LimbusFxLayer`. 요소: 비참가자 눌림 0.5+배경 어두움(ReduceFlash 에도 유지), 접근 속도선(크림·잉크 2색), 도착 잔상(키 포즈 흐림), 타격 방사선 8/12가닥, 히트스톱 4단계(0.05/0.07/0.09/0.10), 대성공 컷인 띠 0.3초, 진 쪽 주사위 판 깨짐. ReduceFlash 는 눌림만 남기고 전부 끔. 판정 단계는 이벤트에 Success/Critical 만 실려 어려움·극단 단계 구분은 못 함(후속). 박자 타격 1.37~1.40초·빗나감 1.27초(배너 별도). 눈 조정(Q-DX-10)은 사용자 GIF 검토 대기.

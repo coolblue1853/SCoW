@@ -168,6 +168,7 @@ public sealed partial class SettingsView : MonoBehaviour
         AddChoice(DifficultyTab, UiTerms.Get("Set_Intent", true), intents, () => IntentLevel.Clamp(SettingsService.Current.BattleIntentLevel), i => SaveSettings(d => d.BattleIntentLevel = i));
         BuildLimbRow(DifficultyTab);
         AddToggle(DifficultyTab, UiTerms.Get("Set_ReduceFlash", true), () => SettingsService.Current.ReduceFlash, v => SaveSettings(d => d.ReduceFlash = v));
+        AddToggle(DifficultyTab, UiTerms.Get("Set_LimbusFx", true), () => SettingsService.Current.LimbusFx, v => SaveSettings(d => d.LimbusFx = v));
     }
 
     private static void SaveSettings(Action<SettingsData> change)

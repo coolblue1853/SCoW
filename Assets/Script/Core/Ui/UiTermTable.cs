@@ -77,6 +77,7 @@ namespace SCoW.Core.Ui
             new UiTerm("Set_Intent_KindTarget", "Kind+Target", "종류+대상"),
             new UiTerm("Set_Intent_Damage", "+Damage", "+피해"),
             new UiTerm("Set_ReduceFlash", "Reduce Flashing", "번쩍임 줄이기"),
+            new UiTerm("Set_LimbusFx", "Dramatic Battle FX", "전투 강화 연출"),
             new UiTerm("Battle_Act_Attack", "Attack", "공격"),
             new UiTerm("Battle_Act_Attack_Tip", "Close combat. Front and middle rank only; reaches the foe's front and middle.", "근접 전투. 앞·가운데 칸만 가능하며 적의 앞·가운데 칸에 닿는다."),
             new UiTerm("Battle_Act_Shoot", "Shoot", "사격"),

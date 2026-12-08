@@ -86,3 +86,8 @@
 - 대결 연출 `BattleDuelFx`+Core `BattleDuelPlan`, 피해 접두·프롬프트 I2 키(I2Languages 추가만), 겹침 해소, DuelDiceView 2배 길이 버그 수정. EditMode 931/933(신규 7).
 - 박자 측정: 타격 1.35~1.45초·회피 1.25초(배너 0.2 별도), 빠른 판정 약 0.5초. 스샷·GIF `Docs/Screenshots/battleui1208c/`(untracked).
 - 남음: 사격 전용·1280x720 실해상도·키보드/패드 실입력 미검증, S5 림버스 강화.
+
+## 12-08 DiceUX S5 림버스 강화
+- 설정 `battle.limbusFx`(기본 ON, ReduceFlash 우선)·`LimbusFxPlan`(Core, 테스트 5)·`LimbusFxLayer`: 눌림·속도선·잔상·방사선·히트스톱 4단계·대성공 컷인·판 깨짐. EditMode 934/936(스킵 2 명시).
+- 박자 타격 1.37~1.40초·빗나감 1.27초. 스샷·GIF `Docs/Screenshots/s5_1208/`(untracked, 960폭, OFF 비교 포함).
+- 남음: 사용자 눈 조정(Q-DX-10, 컷인 초상 크롭·세기), 어려움/극단 단계 구분 없음, 1280 실해상도·빠른 판정·ReduceFlash 실플레이·reviewer 리뷰 미실시.

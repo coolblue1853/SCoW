@@ -13,6 +13,8 @@ public sealed class DuelDiceView : MonoBehaviour
     private const float DieH = 20f;
     private const float TickSeconds = 0.05f;
     private const float StackHeight = 36f;
+    private const int ShardCount = 6;
+    private static readonly Vector2[] ShardDir = { new Vector2(-14f, 9f), new Vector2(-6f, 14f), new Vector2(3f, 12f), new Vector2(12f, 10f), new Vector2(-10f, 3f), new Vector2(9f, 4f) };
 
     private sealed class Stack
     {
@@ -22,6 +24,8 @@ public sealed class DuelDiceView : MonoBehaviour
         public Image Plate;
         public Text Value;
         public DiceAnchor Anchor;
+        public Image Crack;
+        public Image[] Shards;
     }
 
     private static DuelDiceView _instance;
@@ -137,6 +141,17 @@ public sealed class DuelDiceView : MonoBehaviour
         s.Value.horizontalOverflow = HorizontalWrapMode.Overflow;
         s.Value.verticalOverflow = VerticalWrapMode.Overflow;
         ((RectTransform)t.transform).sizeDelta = new Vector2(34f, 9f);
+        s.Crack = NewImage("Crack", s.Plate.rectTransform, Vector2.zero, new Vector2(40f, 1f));
+        s.Crack.color = new Color(0.06f, 0.04f, 0.05f, 1f);
+        s.Crack.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 24f);
+        s.Crack.gameObject.SetActive(false);
+        s.Shards = new Image[ShardCount];
+        for (int i = 0; i < ShardCount; i++)
+        {
+            s.Shards[i] = NewImage("Shard" + i, s.Root, new Vector2(0f, 6f), new Vector2(3f, 2f));
+            s.Shards[i].color = i % 2 == 0 ? new Color(0.93f, 0.89f, 0.78f, 1f) : new Color(0.55f, 0.2f, 0.18f, 1f);
+            s.Shards[i].gameObject.SetActive(false);
+        }
         s.Tens = NewImage("Tens", s.Root, new Vector2(-10f, 24f), new Vector2(DieW, DieH));
         s.Ones = NewImage("Ones", s.Root, new Vector2(10f, 24f), new Vector2(DieW, DieH));
         return s;
@@ -158,7 +173,7 @@ public sealed class DuelDiceView : MonoBehaviour
     }
 
     /// <summary>두 액터 머리 위 d100 대결. 반환한 시퀀스는 호출 측이 박자에 넣는다(끝에 스스로 숨는다).</summary>
-    public Sequence Play(Transform attacker, Transform defender, int rollA, int rollB, bool attackerWins, bool reduceFlash, float seconds)
+    public Sequence Play(Transform attacker, Transform defender, int rollA, int rollB, bool attackerWins, bool reduceFlash, float seconds, bool breakLoser = false)
     {
         if (_seq != null)
         {
@@ -177,6 +192,7 @@ public sealed class DuelDiceView : MonoBehaviour
             Place(_stacks[i], cam);
             _stacks[i].Plate.gameObject.SetActive(false);
             _stacks[i].Root.localScale = Vector3.one;
+            ClearBreak(_stacks[i]);
         }
         Sequence seq = DOTween.Sequence().SetLink(gameObject);
         _seq = seq;
@@ -191,6 +207,10 @@ public sealed class DuelDiceView : MonoBehaviour
         }
         seq.InsertCallback(rollEnd, () => Settle(_stacks[0], rollA, attackerWins));
         seq.InsertCallback(rollEnd, () => Settle(_stacks[1], rollB, !attackerWins));
+        if (breakLoser)
+        {
+            seq.InsertCallback(rollEnd + 0.05f, () => BreakPlate(_stacks[attackerWins ? 1 : 0], reduceFlash));
+        }
         if (!reduceFlash)
         {
             seq.InsertCallback(rollEnd, () => _punch = _stacks[attackerWins ? 0 : 1].Root.DOPunchScale(Vector3.one * 0.25f, 0.2f, 6, 0.6f).SetLink(gameObject));
@@ -235,6 +255,40 @@ public sealed class DuelDiceView : MonoBehaviour
         s.Plate.sprite = won ? _plateOk : _plateFail;
         s.Value.text = roll.ToString();
         s.Plate.gameObject.SetActive(true);
+    }
+
+    private static void ClearBreak(Stack s)
+    {
+        s.Crack.gameObject.SetActive(false);
+        s.Plate.rectTransform.anchoredPosition = new Vector2(0f, 6f);
+        s.Plate.color = Color.white;
+        for (int i = 0; i < s.Shards.Length; i++)
+        {
+            s.Shards[i].DOKill();
+            s.Shards[i].gameObject.SetActive(false);
+        }
+    }
+
+    /// <summary>패자 판 깨짐(DX-S5): 금이 가고 판이 가라앉아 어두워지며 조각이 튄다. ReduceFlash 면 금과 어두움만(움직임 없음).</summary>
+    private void BreakPlate(Stack s, bool reduceFlash)
+    {
+        s.Crack.gameObject.SetActive(true);
+        s.Plate.color = new Color(0.62f, 0.55f, 0.55f, 1f);
+        if (reduceFlash)
+        {
+            return;
+        }
+        s.Plate.rectTransform.DOKill();
+        s.Plate.rectTransform.DOAnchorPosY(3f, 0.12f).SetEase(Ease.OutQuad).SetLink(gameObject);
+        for (int i = 0; i < s.Shards.Length; i++)
+        {
+            Image sh = s.Shards[i];
+            sh.gameObject.SetActive(true);
+            sh.color = new Color(sh.color.r, sh.color.g, sh.color.b, 1f);
+            sh.rectTransform.anchoredPosition = new Vector2(ShardDir[i].x * 0.2f, 6f);
+            sh.rectTransform.DOAnchorPos(new Vector2(ShardDir[i].x, 6f + ShardDir[i].y - 14f), 0.3f).SetEase(Ease.OutQuad).SetLink(sh.gameObject);
+            sh.DOFade(0f, 0.3f).SetLink(sh.gameObject);
+        }
     }
 
     private void Hide()

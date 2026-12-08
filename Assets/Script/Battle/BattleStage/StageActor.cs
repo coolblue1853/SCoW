@@ -31,6 +31,7 @@ public sealed class StageActor
     private readonly Color _tint;
     private StagePlacement _place;
     private bool _dimmed;
+    private float _focusDim;
 
     public StageActor(Transform parent, IBattleUnit unit, ActorLook look, Vector2 center)
     {
@@ -100,6 +101,42 @@ public sealed class StageActor
         Paint();
     }
 
+    public Sprite BodySprite
+    {
+        get { return _body.sprite; }
+    }
+
+    /// <summary>대결 중 비참가자 눌림(DX-S5). on 이면 밝기를 DimTint 까지 seconds 동안 낮추고, 끄면 되돌린다.</summary>
+    public Tween FocusDim(bool on, float seconds)
+    {
+        return DOTween.To(() => _focusDim, v =>
+        {
+            _focusDim = v;
+            if (!Gone)
+            {
+                Paint();
+            }
+        }, on ? 1f : 0f, seconds).SetLink(Root.gameObject);
+    }
+
+    /// <summary>현재 자세의 반투명 잔상 한 장(키 포즈 흐림, DX-S5). worldFoot = 발 위치. 알파를 0 으로 줄여 스스로 사라진다.</summary>
+    public GameObject SpawnGhost(Transform parent, Vector3 worldFoot, float alpha, float seconds, int order)
+    {
+        GameObject g = new GameObject("Ghost");
+        g.transform.SetParent(parent, false);
+        g.transform.position = worldFoot;
+        g.transform.localScale = Root.localScale;
+        SpriteRenderer sr = g.AddComponent<SpriteRenderer>();
+        sr.sprite = _body.sprite;
+        sr.flipX = _body.flipX;
+        sr.sortingLayerName = "Background";
+        sr.sortingOrder = order;
+        sr.color = new Color(1f, 0.93f, 0.8f, alpha);
+        g.transform.position = worldFoot + Vector3.Scale(_body.transform.localPosition, Root.localScale);
+        sr.DOFade(0f, seconds).SetEase(Ease.OutQuad).SetLink(g);
+        return g;
+    }
+
     public void SetDimmed(bool dimmed)
     {
         _dimmed = dimmed;
@@ -118,7 +155,7 @@ public sealed class StageActor
 
     private Color BaseColor()
     {
-        float k = _place.Brightness * (_dimmed ? 0.45f : 1f);
+        float k = _place.Brightness * (_dimmed ? 0.45f : 1f) * Mathf.Lerp(1f, SCoW.Core.Ui.LimbusFxPlan.DimTint, _focusDim);
         return new Color(_tint.r * k, _tint.g * k, _tint.b * k, 1f);
     }
 

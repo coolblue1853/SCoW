@@ -17,6 +17,7 @@ public sealed class BattleDuelFx
     private readonly BattleStage _stage;
     private StageActor _focusA;
     private StageActor _focusB;
+    private LimbusFxLayer _layer;
 
     public BattleDuelFx(BattleStage stage)
     {
@@ -31,6 +32,21 @@ public sealed class BattleDuelFx
     private static bool Reduce
     {
         get { return SettingsService.Current.ReduceFlash; }
+    }
+
+    private static bool Limbus
+    {
+        get { return SettingsService.Current.LimbusFx; }
+    }
+
+    private static bool Flash
+    {
+        get { return LimbusFxPlan.FlashOn(Limbus, Reduce); }
+    }
+
+    private LimbusFxLayer Layer
+    {
+        get { return _layer ?? (_layer = new LimbusFxLayer(_stage)); }
     }
 
     private static bool Fast
@@ -48,11 +64,36 @@ public sealed class BattleDuelFx
         _focusA = a;
         _focusB = b;
         _stage.FocusClash(a, b);
+        if (LimbusFxPlan.DimOn(Limbus))
+        {
+            DimOthers(a, b, true);
+            Layer.Backdrop(true);
+        }
+    }
+
+    /// <summary>비참가자 눌림(밝기 0.5). 번쩍임이 아니라 ReduceFlash 에도 유지.</summary>
+    private void DimOthers(StageActor a, StageActor b, bool on)
+    {
+        foreach (StageActor s in _stage.Actors)
+        {
+            if (s != a && s != b && !s.Gone)
+            {
+                s.FocusDim(on, LimbusFxPlan.DimSeconds);
+            }
+        }
     }
 
     /// <summary>한 번 재생이 끝나 카메라가 풀렸으면 기억도 지운다.</summary>
     public void Forget()
     {
+        if (_layer != null)
+        {
+            _layer.Clear();
+        }
+        foreach (StageActor s in _stage.Actors)
+        {
+            s.FocusDim(false, LimbusFxPlan.DimSeconds);
+        }
         _focusA = null;
         _focusB = null;
     }
@@ -77,6 +118,7 @@ public sealed class BattleDuelFx
         s.AppendInterval(BattleDuelPlan.LungeHoldSeconds);
         s.Append(actor.Root.DOMove(home, BattleDuelPlan.LungeOutSeconds).SetEase(Ease.InQuad));
         beat.Insert(0f, s);
+        AddLungeFx(beat, actor, home, clash, dir, outcome);
         if (outcome == DuelOutcome.Evade)
         {
             AddEvade(beat, target, dir, there);
@@ -88,6 +130,21 @@ public sealed class BattleDuelFx
         float length = inSec + BattleDuelPlan.LungeHoldSeconds + BattleDuelPlan.LungeOutSeconds;
         // 회피·빗나감은 결과 글자가 돌진과 같은 박자에 붙어 박자가 짧아진다. 타격의 결과 칸(0.35초)만큼 더 두어 박자 총합(약 1.5초)을 맞춘다.
         return outcome == DuelOutcome.Evade || outcome == DuelOutcome.Miss ? length + BattleDuelPlan.ResultSeconds : length;
+    }
+
+    /// <summary>접근 속도선과 도착 순간 잔상(DX-S5). 강화가 꺼지거나 ReduceFlash 면 아무것도 안 한다.</summary>
+    private void AddLungeFx(Sequence beat, StageActor actor, Vector3 home, Vector3 clash, float dir, DuelOutcome outcome)
+    {
+        bool flash = Flash;
+        int lines = LimbusFxPlan.SpeedLines(outcome, flash);
+        if (lines > 0)
+        {
+            Layer.SpeedLines(beat, actor, home, clash, dir, LimbusFxPlan.SpeedLineSeconds, lines);
+        }
+        if (LimbusFxPlan.Afterimage(outcome, flash))
+        {
+            Layer.Afterimage(beat, actor, clash, BattleDuelPlan.LungeInSeconds);
+        }
     }
 
     private static void AddEvade(Sequence beat, StageActor target, float dir, Vector3 there)
@@ -127,9 +184,25 @@ public sealed class BattleDuelFx
             StageActor enemy = allyAttacks ? victim : attacker;
             int slot = Mathf.Clamp(enemy.Rank, 0, EnemyFxProfiles.All.Length - 1);
             _stage.Tilt(BattleDuelPlan.CameraTilt(outcome, EnemyFxProfiles.All[slot].RotateDeg, allyAttacks, Reduce), 0.1f);
-            AddHitStop(beat, BattleDuelPlan.HitStop(outcome, BattleDuelPlan.IsCritical(level), Fast, Reduce));
+            AddHitStop(beat, LimbusFxPlan.HitStop(outcome, level, Fast, Limbus, Reduce));
+            AddImpactFx(beat, victim, attacker, outcome, level);
         }
         return HitSeconds;
+    }
+
+    /// <summary>타격 순간 방사선과 대성공 컷인(DX-S5). 방사선은 맞은 쪽 몸 중앙에서 퍼진다.</summary>
+    private void AddImpactFx(Sequence beat, StageActor victim, StageActor attacker, DuelOutcome outcome, int level)
+    {
+        bool flash = Flash;
+        int rays = LimbusFxPlan.BurstRays(outcome, level, flash);
+        if (rays > 0)
+        {
+            Layer.Burst(beat, victim.BodyBounds.center, rays, LimbusFxPlan.BurstSeconds);
+        }
+        if (attacker != null && LimbusFxPlan.CutIn(outcome, level, flash))
+        {
+            Layer.CutIn(beat, attacker, 0.01f);
+        }
     }
 
     /// <summary>임팩트 직후 박자를 잠깐 멈춘다(실시간 초). 지연 호출은 시간 배율을 무시한다.</summary>
