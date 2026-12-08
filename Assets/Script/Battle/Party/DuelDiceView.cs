@@ -1,4 +1,5 @@
 using DG.Tweening;
+using SCoW.Core.Ui;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -23,6 +24,7 @@ public sealed class DuelDiceView : MonoBehaviour
         public Image Ones;
         public Image Plate;
         public Text Value;
+        public Text Label;
         public DiceAnchor Anchor;
         public Image Crack;
         public Image[] Shards;
@@ -38,6 +40,7 @@ public sealed class DuelDiceView : MonoBehaviour
     private Sprite _plateOk;
     private Sprite _plateFail;
     private bool _ready;
+    private CanvasScaler _scaler;
     private Font _font;
     private Sequence _seq;
     private Tween _punch;
@@ -82,7 +85,8 @@ public sealed class DuelDiceView : MonoBehaviour
         cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         cs.referenceResolution = new Vector2(320f, 180f);
         cs.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-        cs.matchWidthOrHeight = 0.5f;
+        cs.matchWidthOrHeight = BattleStageLayout.UiMatch(AspectNow());
+        _scaler = cs;
         _canvasRt = (RectTransform)transform;
         for (int i = 0; i < 2; i++)
         {
@@ -141,6 +145,25 @@ public sealed class DuelDiceView : MonoBehaviour
         s.Value.horizontalOverflow = HorizontalWrapMode.Overflow;
         s.Value.verticalOverflow = VerticalWrapMode.Overflow;
         ((RectTransform)t.transform).sizeDelta = new Vector2(34f, 9f);
+        GameObject lb = new GameObject("TierLabel", typeof(RectTransform));
+        lb.transform.SetParent(s.Root, false);
+        s.Label = lb.AddComponent<Text>();
+        s.Label.font = _font;
+        s.Label.fontSize = 6;
+        s.Label.alignment = TextAnchor.UpperCenter;
+        s.Label.raycastTarget = false;
+        s.Label.horizontalOverflow = HorizontalWrapMode.Overflow;
+        s.Label.verticalOverflow = VerticalWrapMode.Overflow;
+        Outline lo = lb.AddComponent<Outline>();
+        lo.effectColor = new Color(0.04f, 0.03f, 0.05f, 1f);
+        lo.effectDistance = new Vector2(0.6f, -0.6f);
+        RectTransform lrt = (RectTransform)lb.transform;
+        lrt.anchorMin = new Vector2(0.5f, 0.5f);
+        lrt.anchorMax = new Vector2(0.5f, 0.5f);
+        lrt.pivot = new Vector2(0.5f, 1f);
+        lrt.anchoredPosition = new Vector2(0f, 0f);
+        lrt.sizeDelta = new Vector2(44f, 8f);
+        s.Label.gameObject.SetActive(false);
         s.Crack = NewImage("Crack", s.Plate.rectTransform, Vector2.zero, new Vector2(40f, 1f));
         s.Crack.color = new Color(0.06f, 0.04f, 0.05f, 1f);
         s.Crack.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 24f);
@@ -173,7 +196,7 @@ public sealed class DuelDiceView : MonoBehaviour
     }
 
     /// <summary>두 액터 머리 위 d100 대결. 반환한 시퀀스는 호출 측이 박자에 넣는다(끝에 스스로 숨는다).</summary>
-    public Sequence Play(Transform attacker, Transform defender, int rollA, int rollB, bool attackerWins, bool reduceFlash, float seconds, bool breakLoser = false)
+    public Sequence Play(Transform attacker, Transform defender, int rollA, int rollB, bool attackerWins, bool reduceFlash, float seconds, bool breakLoser = false, int tierA = -1, int tierB = -1)
     {
         if (_seq != null)
         {
@@ -183,6 +206,7 @@ public sealed class DuelDiceView : MonoBehaviour
         {
             _punch.Kill(true);
         }
+        _scaler.matchWidthOrHeight = BattleStageLayout.UiMatch(AspectNow());
         Camera cam = Camera.main;
         _stacks[0].Anchor = new DiceAnchor(attacker);
         _stacks[1].Anchor = new DiceAnchor(defender);
@@ -205,8 +229,8 @@ public sealed class DuelDiceView : MonoBehaviour
                 seq.InsertCallback(k * TickSeconds, ShowRandomFaces);
             }
         }
-        seq.InsertCallback(rollEnd, () => Settle(_stacks[0], rollA, attackerWins));
-        seq.InsertCallback(rollEnd, () => Settle(_stacks[1], rollB, !attackerWins));
+        seq.InsertCallback(rollEnd, () => Settle(_stacks[0], rollA, attackerWins, tierA));
+        seq.InsertCallback(rollEnd, () => Settle(_stacks[1], rollB, !attackerWins, tierB));
         if (breakLoser)
         {
             seq.InsertCallback(rollEnd + 0.05f, () => BreakPlate(_stacks[attackerWins ? 1 : 0], reduceFlash));
@@ -217,6 +241,11 @@ public sealed class DuelDiceView : MonoBehaviour
         }
         seq.InsertCallback(seconds, Hide); // 시퀀스 길이 = seconds(끝 콜백이 길이를 정한다)
         return seq;
+    }
+
+    private static float AspectNow()
+    {
+        return Screen.height > 0 ? (float)Screen.width / Screen.height : BattleStageLayout.AspectRatio;
     }
 
     private void Place(Stack s, Camera cam)
@@ -247,19 +276,36 @@ public sealed class DuelDiceView : MonoBehaviour
         }
     }
 
-    private void Settle(Stack s, int roll, bool won)
+    private void Settle(Stack s, int roll, bool won, int tier)
     {
         int v = roll % 100; // d100 의 100 은 00·0 면
         s.Tens.sprite = _tensArt[v / 10];
         s.Ones.sprite = _onesArt[v % 10];
         s.Plate.sprite = won ? _plateOk : _plateFail;
         s.Value.text = roll.ToString();
+        string label = LimbusFxPlan.TierLabel(tier);
+        s.Label.gameObject.SetActive(label.Length > 0);
+        if (label.Length > 0)
+        {
+            float r, g, b;
+            LimbusFxPlan.TierRgb(tier, out r, out g, out b);
+            Color tc = new Color(r, g, b, 1f);
+            s.Label.text = label; // 색과 함께 글자도 항상 쓴다(색약 대응)
+            s.Label.color = tc;
+            s.Value.color = tc;
+            s.Plate.color = Color.Lerp(Color.white, tc, 0.45f);
+        }
+        else
+        {
+            s.Value.color = new Color(0.93f, 0.89f, 0.78f, 1f);
+        }
         s.Plate.gameObject.SetActive(true);
     }
 
     private static void ClearBreak(Stack s)
     {
         s.Crack.gameObject.SetActive(false);
+        s.Label.gameObject.SetActive(false);
         s.Plate.rectTransform.anchoredPosition = new Vector2(0f, 6f);
         s.Plate.color = Color.white;
         for (int i = 0; i < s.Shards.Length; i++)

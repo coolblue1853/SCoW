@@ -85,7 +85,7 @@ public sealed class BattleStage
                 _actors[u.Id] = new StageActor(_root.transform, u, lookOf(u), Center);
             }
         }
-        _frameSize = BattleStageLayout.CameraSize(ranks);
+        _frameSize = BattleStageLayout.CameraSize(ranks, cam.aspect);
         _mover.enabled = false; // 옛 BattleCameraMove.Update 가 battleState 로 줌·리셋을 부르지 않게
         DOTween.Kill(_cam);
         DOTween.Kill(_cam.transform);

@@ -95,3 +95,8 @@
 ## 12-08 파비안 룰렛 모달 특수 상황 전용
 - `DiceModalPolicy`(Core)+`Rollet.BattleAnchor`: 파티 전투 파비안 판정은 평소 머리 위 d100 자동 굴림·자동 닫힘, 모달은 Classic·패널형·광기 발현(SAN 위기/완벽주의)만. 전투에 행운·밀기·성장 체크는 원래 없어 로직 분리 불필요. EditMode 938/940(신규 4, 스킵 2).
 - 스샷·GIF 프레임 `Docs/Screenshots/nomodal_1208/`(untracked). 미검증: Classic 설정 실플레이, 솔로 옛 BattleManager 경로(MS_, 불변), 패드 입력(자동이라 입력 없음), 후보 Q-DX-11.
+
+## 12-08 DX-9 해상도·성공 단계
+- 파티 전투 이벤트·큐에 성공 단계(`BattleEvent.ActorTier/TargetTier` -> `BattleCue.Tier/TierA/TierB`, 표시 전용·난수/로그 불변)를 싣고 히트스톱 4단계·방사선·컷인·d100 판 색/단계 글자에 반영. EditMode 946/948(신규 8, 골든 유지).
+- 5해상도 실제 게임 뷰 크기 정렬: 무대 카메라 비율 대응·UI match·안내 글 왼쪽 위·의도 판 상한·하단 4칸 글자·툴팁 위쪽. 스샷 `Docs/Screenshots/dx9_1208/`(untracked).
+- 미검증: 실제 사용자 눈 조정, 패드·키보드 실입력, 소리 3종(DX-U10) 미착수, ReduceFlash 실플레이.

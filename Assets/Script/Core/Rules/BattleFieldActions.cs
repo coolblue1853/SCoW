@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SCoW.Core.State;
+using SCoW.Core.Ui;
 
 namespace SCoW.Core.Rules
 {
@@ -440,13 +441,17 @@ namespace SCoW.Core.Rules
             int start = ev.Count;
             int pv = -1;
             int qv = -1;
+            int allyTarget = 0;
+            int enemyTargetValue = 0;
             if (t.Status == UnitStatus.Ready || t.Status == UnitStatus.Broken)
             {
                 bool counter = choice == DefenseChoice.Counter;
                 int net = NeighborPenalty(t) + (!counter && t.Guarding ? 1 : 0) + StressNet(t);
                 string key = counter ? PartyBattleRules.AttackSkillKey(t, false, Disarmed(t)) : CounterKeys.evasionPoint;
-                SuccessLevel p = StressCap(t, LevelShown(pre, rng, t.GetSkill(key), net, out pv));
-                SuccessLevel q = PartyBattleRules.RollPlain(rng, EnemyPartRules.AttackSkill(e.State, e.State.MartialArts), out qv);
+                allyTarget = t.GetSkill(key);
+                SuccessLevel p = StressCap(t, LevelShown(pre, rng, allyTarget, net, out pv));
+                enemyTargetValue = EnemyPartRules.AttackSkill(e.State, e.State.MartialArts);
+                SuccessLevel q = PartyBattleRules.RollPlain(rng, enemyTargetValue, out qv);
                 pl = (int)p;
                 el = (int)q;
                 ContestKind kind = counter ? ContestKind.CounterAttack : ContestKind.Evasion;
@@ -460,14 +465,14 @@ namespace SCoW.Core.Rules
                     {
                         ev.Add(Make(BattleEventKind.Evade, t.Id, e, 0, BattleDetail.None, pl, el));
                     }
-                    StampRolls(ev, start, t.Id, pv, qv);
+                    StampRolls(ev, start, t.Id, pv, qv, allyTarget, enemyTargetValue);
                     return;
                 }
             }
             int dmg = EnemyPartRules.AdjustDamage(e.State, e.State.Def.AttackDamage.Roll(rng));
             bool canRoll = Limb != null && Limb.Active && (t.IsLeader || Limb.Companions.ContainsKey(t.Id)) && (t.Status == UnitStatus.Ready || t.Status == UnitStatus.Broken);
             DealDamage(t, dmg, e.Id, rng, ev, BattleEventKind.Hit, BattleDetail.None, el, pl);
-            StampRolls(ev, start, t.Id, pv, qv);
+            StampRolls(ev, start, t.Id, pv, qv, allyTarget, enemyTargetValue);
             if (canRoll && t.Status != UnitStatus.Fallen)
             {
                 if (t.IsLeader)
@@ -554,8 +559,13 @@ namespace SCoW.Core.Rules
             return r.Level;
         }
 
+        private static int TierInt(int roll, int target, int level)
+        {
+            return level < 0 || roll < 0 ? -1 : (int)RollTierRules.TierOf(roll, SkillCheck.ClampTarget(target), (SuccessLevel)level);
+        }
+
         /// <summary>start 이후 Hit·Miss·Evade 이벤트에 굴림 값을 붙인다. allyRoll/enemyRoll 은 그 이벤트의 행위자 쪽에 맞춰 배정한다.</summary>
-        private static void StampRolls(List<BattleEvent> ev, int start, string allyId, int allyRoll, int enemyRoll)
+        private static void StampRolls(List<BattleEvent> ev, int start, string allyId, int allyRoll, int enemyRoll, int allyTarget, int enemyTarget)
         {
             for (int i = start; i < ev.Count; i++)
             {
@@ -563,7 +573,12 @@ namespace SCoW.Core.Rules
                 bool contest = e.Kind == BattleEventKind.Hit || e.Kind == BattleEventKind.Miss || e.Kind == BattleEventKind.Evade;
                 if (contest && (e.ActorLevel >= 0 || e.TargetLevel >= 0))
                 {
-                    ev[i] = e.ActorId == allyId ? e.WithRolls(allyRoll, enemyRoll) : e.WithRolls(enemyRoll, allyRoll);
+                    bool actorIsAlly = e.ActorId == allyId;
+                    int actorRoll = actorIsAlly ? allyRoll : enemyRoll;
+                    int targetRoll = actorIsAlly ? enemyRoll : allyRoll;
+                    int actorTarget = actorIsAlly ? allyTarget : enemyTarget;
+                    int targetTarget = actorIsAlly ? enemyTarget : allyTarget;
+                    ev[i] = e.WithRolls(actorRoll, targetRoll).WithTiers(TierInt(actorRoll, actorTarget, e.ActorLevel), TierInt(targetRoll, targetTarget, e.TargetLevel));
                 }
             }
         }
@@ -577,16 +592,18 @@ namespace SCoW.Core.Rules
             int start = ev.Count;
             int pv;
             int qv;
-            SuccessLevel pl = StressCap(a, LevelShown(pre, rng, aim.HasValue ? EnemyPartRules.AimTarget(skill) : skill, net, out pv));
-            SuccessLevel el = PartyBattleRules.RollPlain(rng, ranged ? t.State.Evasion : t.State.MartialArts, out qv);
+            int allyTarget = aim.HasValue ? EnemyPartRules.AimTarget(skill) : skill;
+            int enemyTargetValue = ranged ? t.State.Evasion : t.State.MartialArts;
+            SuccessLevel pl = StressCap(a, LevelShown(pre, rng, allyTarget, net, out pv));
+            SuccessLevel el = PartyBattleRules.RollPlain(rng, enemyTargetValue, out qv);
             if (!BattleEngine.ResolveContest(ContestKind.MartialArts, pl, el))
             {
                 ev.Add(Make(BattleEventKind.Miss, a.Id, t, 0, BattleDetail.None, (int)pl, (int)el));
-                StampRolls(ev, start, a.Id, pv, qv);
+                StampRolls(ev, start, a.Id, pv, qv, allyTarget, enemyTargetValue);
                 return;
             }
             DamageEnemy(a, t, PartyBattleRules.AttackDamage(a, ranged, Disarmed(a)).Roll(rng), (int)pl, (int)el, BattleDetail.None, ev);
-            StampRolls(ev, start, a.Id, pv, qv);
+            StampRolls(ev, start, a.Id, pv, qv, allyTarget, enemyTargetValue);
             if (aim.HasValue && !t.State.IsDead && EnemyPartRules.Apply(t.State, aim.Value))
             {
                 ev.Add(Make(BattleEventKind.EnemyPart, a.Id, t, (int)aim.Value));

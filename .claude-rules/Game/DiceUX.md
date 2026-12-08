@@ -438,7 +438,7 @@ BattleDiceRefs 추천 조합 확정. 시안 `Docs/ArtCandidates/BattleUI/`·`Dic
 | DX-6 | (3A 로 재배열: d100 은 칸 위 띠가 아니라 무대 액터 머리 위) 파티 전투: `BattleCueKind.Dice`, `BattleEvent` 에 굴림 필드 추가 | `Core/Rules/BattleField*.cs`(이벤트에 값 실어주기, 규칙 불변), `Core/Ui/BattleCue.cs`, `Battle/Party/BattleEventPlayer.cs:74`, `PartyBattleView.cs` | 큐 순서 테스트, 이벤트 값이 로그 문장과 일치, 기존 골든 `PartyBattlePT2.golden.txt` 유지 | 3v3 라운드 스샷(`gp5_2560_round` 대응), 한 행동 시간 측정 1.5초·0.5초 |
 | DX-7 | 도움 주사위 날아가기·대성공 카메라·피해 숫자 등급(DX-U1)·로그(DX-U4)·메뉴 위치(DX-U6) | `AssistChipsView`, `PartyBattleView*`, `BattleEventPlayer` | - | 스샷 전후 |
 | DX-8 | (선택) 굴림 난수 정지 시점 1회 소비로 변경 | `Rollet.cs`, `BattleRollet.cs`, `Core` 골든 재생성 | 시드 동치 골든 재생성(`PT2` 처럼) | Q-DX-5 승인 후에만 |
-| DX-9 | 해상도 대응·툴팁(DX-U5, U7)·소리 3종(DX-U10) | 각 View, 사용자 검토 | - | 21:9·4:3 스샷 |
+| DX-9 | **해상도·성공 단계 완료(12-08, 소리 3종 미착수)** 해상도 5종(1280x720·1920x1080·2560x1440·21:9·4:3) 실제 게임 뷰 크기 스샷: 무대 카메라 비율 대응(`CameraSize(ranks, aspect)`: 넓으면 16:9 유지, 좁으면 폭 맞춤)·UI 스케일러 match(`UiMatch`: 넓음 1/좁음 0)·안내 글 왼쪽 위 모서리(두 줄·자동 줄임)·의도 판 상한 `AboveMaxY` 296(순서 바 아래)·하단 4칸 글자 한 줄 줄임·가로 메뉴 툴팁은 위쪽·넓게(`PlaceAbove`). 성공 단계: `BattleEvent.ActorTier/TargetTier`(RollTier, 표시 전용) -> `BattleCue.Tier/TierA/TierB` -> 히트스톱 4단계(보통 .05·어려움 .065·극단 .08·대성공 .10, 반격 +.01 상한 .10)·방사선(극단 10)·컷인(대성공)·d100 판 색·단계 글자(`DuelDiceView`) | 각 View, `LimbusFxPlan`, `DuelTierTests` | 골든 불변, EditMode 946/948 | 5해상도 메뉴·대결 스샷 `Docs/Screenshots/dx9_1208/`, 단계별 `tiers/` |
 
 ### 6-1. 전투 무대 통합 단계 DX-S0~S6 와 합친 순서 (12-04, 이 순서가 실행 순서)
 

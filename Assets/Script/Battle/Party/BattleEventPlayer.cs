@@ -124,7 +124,7 @@ public sealed class BattleEventPlayer
             case BattleCueKind.Hit:
                 if (_view.Stage != null)
                 {
-                    return _fx.Strike(beat, _view.Stage.ActorOf(c.UnitId), _view.Stage.ActorOf(c.OtherId), BattleDuelPlan.OutcomeOf(c.EventKind, c.Detail), c.Level);
+                    return _fx.Strike(beat, _view.Stage.ActorOf(c.UnitId), _view.Stage.ActorOf(c.OtherId), BattleDuelPlan.OutcomeOf(c.EventKind, c.Detail), c.Level, c.Tier);
                 }
                 if (unit == null)
                 {
@@ -192,7 +192,7 @@ public sealed class BattleEventPlayer
             return 0f;
         }
         _fx.Focus(a, d);
-        beat.Insert(0f, dice.Play(a.Root, d.Root, c.RollA, c.RollB, c.Value == 1, SettingsService.Current.ReduceFlash, DuelSeconds, LimbusFxPlan.PlateBreak(SettingsService.Current.LimbusFx)));
+        beat.Insert(0f, dice.Play(a.Root, d.Root, c.RollA, c.RollB, c.Value == 1, SettingsService.Current.ReduceFlash, DuelSeconds, LimbusFxPlan.PlateBreak(SettingsService.Current.LimbusFx), c.TierA, c.TierB));
         return DuelSeconds;
     }
 

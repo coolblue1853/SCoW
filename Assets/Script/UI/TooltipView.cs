@@ -12,6 +12,8 @@ public sealed class TooltipView : MonoBehaviour
     private const float PadX = 14f;
     private const float PadY = 10f;
     private const float MaxWidth = 460f;
+    /// <summary>앵커 위·아래에 놓는 가로 툴팁은 더 넓게(DX-9: 전투 하단 메뉴 위에서 두 줄로 끝나 이웃 이름·막대를 덜 가린다).</summary>
+    private const float MaxWidthWide = 920f;
 
     private static TooltipView _instance;
 
@@ -33,14 +35,14 @@ public sealed class TooltipView : MonoBehaviour
     }
 
     /// <summary>beside 가 true 면 앵커 아래 대신 오른쪽 옆에 둔다(세로 메뉴가 가려지지 않게).</summary>
-    public static void Show(object owner, string text, RectTransform anchor, bool beside)
+    public static void Show(object owner, string text, RectTransform anchor, bool beside, bool above = false)
     {
         if (owner == null || anchor == null || string.IsNullOrEmpty(text))
         {
             Hide(owner);
             return;
         }
-        Get().Place(owner, text, anchor, beside);
+        Get().Place(owner, text, anchor, beside, above);
     }
 
     public static void Hide(object owner)
@@ -156,11 +158,11 @@ public sealed class TooltipView : MonoBehaviour
         return s > 0f ? s : 1f;
     }
 
-    private void Place(object owner, string text, RectTransform anchor, bool beside)
+    private void Place(object owner, string text, RectTransform anchor, bool beside, bool above)
     {
         _owner = owner;
         _text.text = text;
-        float w = Mathf.Min(MaxWidth, _text.preferredWidth + PadX * 2f + 2f);
+        float w = Mathf.Min(above ? MaxWidthWide : MaxWidth, _text.preferredWidth + PadX * 2f + 2f);
         TextGenerationSettings settings = _text.GetGenerationSettings(new Vector2(w - PadX * 2f, 0f));
         float h = _text.cachedTextGeneratorForLayout.GetPreferredHeight(text, settings) / _text.pixelsPerUnit + PadY * 2f;
         _panel.sizeDelta = new Vector2(w, h);
@@ -176,6 +178,10 @@ public sealed class TooltipView : MonoBehaviour
         if (beside)
         {
             BattleTooltipText.PlaceBeside(_corners[0].x / scale, _corners[2].x / scale, top, w, h, screenW, screenH, out x, out y);
+        }
+        else if (above)
+        {
+            BattleTooltipText.PlaceAbove(cx, top, bottom, w, h, screenW, screenH, out x, out y);
         }
         else
         {

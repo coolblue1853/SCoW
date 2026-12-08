@@ -160,6 +160,30 @@ namespace SCoW.Core.Ui
             }
         }
 
+        /// <summary>앵커 위쪽 우선(하단 메뉴가 화면 밑에 붙어 아래에 힌트 막대가 있을 때). 위가 넘치면 아래.</summary>
+        public static void PlaceAbove(float anchorX, float anchorTop, float anchorBottom, float width, float height, float screenW, float screenH,
+            out float x, out float y)
+        {
+            x = anchorX - width * 0.5f;
+            if (x + width > screenW)
+            {
+                x = screenW - width;
+            }
+            if (x < 0f)
+            {
+                x = 0f;
+            }
+            y = anchorTop;
+            if (y + height > screenH)
+            {
+                y = anchorBottom - height;
+                if (y < 0f)
+                {
+                    y = 0f;
+                }
+            }
+        }
+
         /// <summary>툴팁 상자를 화면 안으로 넣는다(좌하단 기준 좌표, 앵커 아래쪽 우선, 넘치면 위쪽).</summary>
         public static void Place(float anchorX, float anchorTop, float anchorBottom, float width, float height, float screenW, float screenH,
             out float x, out float y)

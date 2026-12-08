@@ -75,6 +75,27 @@ namespace SCoW.Core.Ui
             return Math.Max(MinCameraSize, half / AspectRatio);
         }
 
+        /// <summary>
+        /// 실제 화면 비율을 쓴 직교 크기(DX-9). 16:9 보다 넓은 화면(21:9)은 16:9 로 잡아 인물 크기를 일정하게 두고(좌우 여백만 늘어남),
+        /// 좁은 화면(4:3)은 가로 폭에 맞춰 키워 6칸이 모두 들어오게 한다.
+        /// </summary>
+        public static float CameraSize(int ranksUsed, float aspect)
+        {
+            int n = Math.Max(1, Math.Min(Ranks, ranksUsed));
+            float half = CenterGap + (n - 1) * RankStep + ActorHalfWidth + FrameMargin;
+            float a = aspect > 0f ? Math.Min(aspect, AspectRatio) : AspectRatio;
+            return Math.Max(MinCameraSize, half / a);
+        }
+
+        /// <summary>
+        /// 전투 UI 캔버스 스케일러 matchWidthOrHeight(DX-9). 무대는 16:9 보다 넓으면 높이에, 좁으면 폭에 맞춰 잡히므로 UI 도 같은 쪽에 맞춰
+        /// (넓음 = 1 높이 기준, 좁음 = 0 폭 기준) 무대와 UI 의 상대 크기·겹침이 16:9 와 같게 한다.
+        /// </summary>
+        public static float UiMatch(float aspect)
+        {
+            return aspect >= AspectRatio ? 1f : 0f;
+        }
+
         /// <summary>발 y 에서 서 있는 키 상한. 뒷줄은 발이 높으니 더 낮다(머리가 화면 위로 잘리지 않게).</summary>
         public static float MaxHeightAt(float footY)
         {

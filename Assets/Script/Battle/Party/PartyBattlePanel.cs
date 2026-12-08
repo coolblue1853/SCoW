@@ -217,7 +217,7 @@ public sealed class PartyBattlePanel
         get { return _plate != null; }
     }
 
-    private const float AboveMaxY = 320f;
+    private const float AboveMaxY = 296f; // 판 위끝(+126)이 순서 바 아래(캔버스 위끝 540 기준 약 -110)를 넘지 않게
 
     public bool IsStage
     {

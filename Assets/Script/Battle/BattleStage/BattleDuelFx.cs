@@ -164,7 +164,7 @@ public sealed class BattleDuelFx
     }
 
     /// <summary>타격·반격 결과 박자: 번쩍·흔들림 + 히트스톱 + 카메라·승자·패자 기울기. victim = 맞은 쪽, attacker = 친 쪽.</summary>
-    public float Strike(Sequence beat, StageActor victim, StageActor attacker, DuelOutcome outcome, int level)
+    public float Strike(Sequence beat, StageActor victim, StageActor attacker, DuelOutcome outcome, int level, int tier = -1)
     {
         if (victim == null)
         {
@@ -184,22 +184,22 @@ public sealed class BattleDuelFx
             StageActor enemy = allyAttacks ? victim : attacker;
             int slot = Mathf.Clamp(enemy.Rank, 0, EnemyFxProfiles.All.Length - 1);
             _stage.Tilt(BattleDuelPlan.CameraTilt(outcome, EnemyFxProfiles.All[slot].RotateDeg, allyAttacks, Reduce), 0.1f);
-            AddHitStop(beat, LimbusFxPlan.HitStop(outcome, level, Fast, Limbus, Reduce));
-            AddImpactFx(beat, victim, attacker, outcome, level);
+            AddHitStop(beat, LimbusFxPlan.HitStop(outcome, level, tier, Fast, Limbus, Reduce));
+            AddImpactFx(beat, victim, attacker, outcome, level, tier);
         }
         return HitSeconds;
     }
 
     /// <summary>타격 순간 방사선과 대성공 컷인(DX-S5). 방사선은 맞은 쪽 몸 중앙에서 퍼진다.</summary>
-    private void AddImpactFx(Sequence beat, StageActor victim, StageActor attacker, DuelOutcome outcome, int level)
+    private void AddImpactFx(Sequence beat, StageActor victim, StageActor attacker, DuelOutcome outcome, int level, int tier)
     {
         bool flash = Flash;
-        int rays = LimbusFxPlan.BurstRays(outcome, level, flash);
+        int rays = LimbusFxPlan.BurstRays(outcome, level, tier, flash);
         if (rays > 0)
         {
             Layer.Burst(beat, victim.BodyBounds.center, rays, LimbusFxPlan.BurstSeconds);
         }
-        if (attacker != null && LimbusFxPlan.CutIn(outcome, level, flash))
+        if (attacker != null && LimbusFxPlan.CutIn(outcome, level, tier, flash))
         {
             Layer.CutIn(beat, attacker, 0.01f);
         }

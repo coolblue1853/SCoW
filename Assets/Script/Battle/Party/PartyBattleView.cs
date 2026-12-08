@@ -87,6 +87,10 @@ public sealed partial class PartyBattleView : MonoBehaviour
     private RectTransform _menuRoot;
     private RectTransform _orderRoot;
     private const float PromptY = -176f; // 순서 바(-70, 칩 글자까지 약 -128)와 의도 배지 아래
+    private const float PromptLeftMargin = 24f;
+    private const float PromptTopMargin = 24f;
+    private const float PromptStageWidth = 470f;   // 4:3(캔버스 폭 약 1663)에서도 순서 바(반폭 304) 왼쪽에 들어간다
+    private const float PromptStageHeight = 96f;
     private const float PopupMaxY = 230f; // 확대된 대결 때 팝업이 순서 바·프롬프트 위로 올라가지 않게(캔버스 위끝 540)
     private Text _prompt;
     private Text _logText;
@@ -109,6 +113,7 @@ public sealed partial class PartyBattleView : MonoBehaviour
     private int _swapMenuIndex = -1;
     private bool _menuGroups;
     private bool _menuHorizontal;
+    private CanvasScaler _scaler;
     private bool _menuCancelable;
     private bool _hoverUnitShown;
 
@@ -121,7 +126,8 @@ public sealed partial class PartyBattleView : MonoBehaviour
         CanvasScaler scaler = gameObject.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
-        scaler.matchWidthOrHeight = 0.5f;
+        scaler.matchWidthOrHeight = BattleStageLayout.UiMatch(AspectNow());
+        _scaler = scaler;
         _font = TooltipView.SharedFont();
 
         _root = NewAnchored("Root", transform, Vector2.zero, Vector2.one);
@@ -178,6 +184,8 @@ public sealed partial class PartyBattleView : MonoBehaviour
         _field = field;
         _stage = stage;
         _dim.enabled = stage == null;
+        PlacePrompt(stage != null);
+        _scaler.matchWidthOrHeight = BattleStageLayout.UiMatch(AspectNow());
         _root.gameObject.SetActive(true);
         TimeHudView.Compact = true;
         _log.Clear();
@@ -218,6 +226,11 @@ public sealed partial class PartyBattleView : MonoBehaviour
     }
 
     /// <summary>무대형: 인물 몸(월드 스프라이트 경계)을 화면으로 옮겨 오버레이 칸에 맞춘다. 무대 카메라가 움직여도 막대·칩이 따라간다.</summary>
+    private static float AspectNow()
+    {
+        return Screen.height > 0 ? (float)Screen.width / Screen.height : BattleStageLayout.AspectRatio;
+    }
+
     private void LateUpdate()
     {
         if (_stage == null || Panels.Count == 0)
@@ -315,6 +328,50 @@ public sealed partial class PartyBattleView : MonoBehaviour
             _log.RemoveAt(0);
         }
         _logText.text = string.Join("\n", _log);
+    }
+
+    /// <summary>
+    /// 안내 글 자리(DX-9). 무대형은 적 의도 판이 순서 바 아래 줄까지 올라와 가운데 글을 가리므로, 순서 바 왼쪽 위 모서리로 옮겨 두 줄·글자 자동 줄임으로 쓴다.
+    /// 패널형(옛)은 기존 가운데 자리.
+    /// </summary>
+    private void PlacePrompt(bool stageForm)
+    {
+        RectTransform holder = (RectTransform)_prompt.transform.parent;
+        RectTransform tr = _prompt.rectTransform;
+        if (stageForm)
+        {
+            holder.anchorMin = new Vector2(0f, 1f);
+            holder.anchorMax = new Vector2(0f, 1f);
+            holder.pivot = new Vector2(0f, 1f);
+            holder.anchoredPosition = new Vector2(PromptLeftMargin, -PromptTopMargin);
+            holder.sizeDelta = new Vector2(PromptStageWidth, PromptStageHeight);
+            tr.anchorMin = Vector2.zero;
+            tr.anchorMax = Vector2.one;
+            tr.offsetMin = Vector2.zero;
+            tr.offsetMax = Vector2.zero;
+            _prompt.alignment = TextAnchor.UpperLeft;
+            _prompt.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _prompt.verticalOverflow = VerticalWrapMode.Truncate;
+            _prompt.resizeTextForBestFit = true;
+            _prompt.resizeTextMinSize = 16;
+            _prompt.resizeTextMaxSize = 30;
+        }
+        else
+        {
+            holder.anchorMin = new Vector2(0.5f, 1f);
+            holder.anchorMax = new Vector2(0.5f, 1f);
+            holder.pivot = new Vector2(0.5f, 0.5f);
+            holder.anchoredPosition = new Vector2(0f, PromptY);
+            holder.sizeDelta = Vector2.zero;
+            tr.anchorMin = new Vector2(0.5f, 0.5f);
+            tr.anchorMax = new Vector2(0.5f, 0.5f);
+            tr.sizeDelta = new Vector2(900f, 40f);
+            tr.anchoredPosition = Vector2.zero;
+            _prompt.alignment = TextAnchor.MiddleCenter;
+            _prompt.horizontalOverflow = HorizontalWrapMode.Overflow;
+            _prompt.verticalOverflow = VerticalWrapMode.Overflow;
+            _prompt.resizeTextForBestFit = false;
+        }
     }
 
     public void SetPrompt(string text)
@@ -633,8 +690,13 @@ public sealed partial class PartyBattleView : MonoBehaviour
         Image ic = PartyBattleUi.Box((RectTransform)bg.transform, "Icon", icon.rect.size * 2f, new Vector2(0f, 14f), tint);
         ic.sprite = icon;
         Text t = PartyBattleUi.Label((RectTransform)bg.transform, _font, "L", new Vector2(CellW - 8f, 24f), new Vector2(0f, -40f), 18, TextAnchor.MiddleCenter);
-        t.horizontalOverflow = HorizontalWrapMode.Overflow; // 한 줄 고정(가장 긴 이름 Withdraw 도 칸 안)
+        t.horizontalOverflow = HorizontalWrapMode.Overflow;
         t.text = (i + 1) + " " + _menu[i].Label;
+        float maxTextW = CellW - 14f; // 한 줄 고정: 가장 긴 이름(Withdraw·긴 한글)이 칸 밖으로 나가면 글자 크기를 줄인다
+        if (t.preferredWidth > maxTextW)
+        {
+            t.fontSize = Mathf.Max(10, Mathf.FloorToInt(t.fontSize * maxTextW / t.preferredWidth));
+        }
         t.color = tint;
         _menuRects.Add((RectTransform)bg.transform);
         _menuBgs.Add(bg);
@@ -738,7 +800,7 @@ public sealed partial class PartyBattleView : MonoBehaviour
         }
         if (_cursor >= 0 && _cursor < _menu.Count)
         {
-            TooltipView.Show(this, _menu[_cursor].Label + "\n" + _menu[_cursor].Tip, _menuRects[_cursor], !_menuHorizontal);
+            TooltipView.Show(this, _menu[_cursor].Label + "\n" + _menu[_cursor].Tip, _menuRects[_cursor], !_menuHorizontal, _menuHorizontal);
         }
     }
 

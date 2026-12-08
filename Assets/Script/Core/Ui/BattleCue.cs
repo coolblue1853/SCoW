@@ -60,12 +60,20 @@ namespace SCoW.Core.Ui
         public readonly int Detail;
         /// <summary>피해 팝업에 실린 공격 쪽 판정 단계(SuccessLevel 정수, 없으면 -1). 치명 표시용.</summary>
         public readonly int Level;
+        /// <summary>표시용 성공 단계(RollTier 정수, 없으면 -1). TierA/TierB 는 Dice 큐의 공격/방어 쪽, Tier 는 Hit·Popup 큐의 공격 쪽.</summary>
+        public readonly int TierA;
+        public readonly int TierB;
+        public readonly int Tier;
 
         public BattleCue(BattleCueKind kind, int source, string unitId, string otherId = null, int value = 0, int rank = -1,
             int hp = -1, int san = -1, string text = null, CueTone tone = CueTone.Neutral, bool parallel = false,
             int rollA = -1, int rollB = -1, int levelA = -1, int levelB = -1,
-            BattleEventKind eventKind = BattleEventKind.Turn, int detail = 0, int level = -1)
+            BattleEventKind eventKind = BattleEventKind.Turn, int detail = 0, int level = -1,
+            int tierA = -1, int tierB = -1, int tier = -1)
         {
+            TierA = tierA;
+            TierB = tierB;
+            Tier = tier;
             EventKind = eventKind;
             Detail = detail;
             Level = level;
@@ -136,7 +144,10 @@ namespace SCoW.Core.Ui
             int rollB = actorIsDefender ? e.ActorRoll : e.TargetRoll;
             int levelA = actorIsDefender ? e.TargetLevel : e.ActorLevel;
             int levelB = actorIsDefender ? e.ActorLevel : e.TargetLevel;
-            c.Add(new BattleCue(BattleCueKind.Dice, s, atk, def, attackerWins ? 1 : 0, rollA: rollA, rollB: rollB, levelA: levelA, levelB: levelB, eventKind: e.Kind, detail: (int)e.Detail));
+            int tierA = actorIsDefender ? e.TargetTier : e.ActorTier;
+            int tierB = actorIsDefender ? e.ActorTier : e.TargetTier;
+            c.Add(new BattleCue(BattleCueKind.Dice, s, atk, def, attackerWins ? 1 : 0, rollA: rollA, rollB: rollB, levelA: levelA, levelB: levelB, eventKind: e.Kind, detail: (int)e.Detail,
+                tierA: tierA, tierB: tierB));
         }
 
         private static void AddCues(int s, BattleEvent e, List<BattleCue> c)
@@ -149,7 +160,7 @@ namespace SCoW.Core.Ui
                 case BattleEventKind.Hit:
                     AddDice(s, e, c, false, true);
                     c.Add(new BattleCue(BattleCueKind.Lunge, s, e.ActorId, e.TargetId, eventKind: e.Kind, detail: (int)e.Detail));
-                    c.Add(new BattleCue(BattleCueKind.Hit, s, e.TargetId, e.ActorId, eventKind: e.Kind, detail: (int)e.Detail, level: e.ActorLevel));
+                    c.Add(new BattleCue(BattleCueKind.Hit, s, e.TargetId, e.ActorId, eventKind: e.Kind, detail: (int)e.Detail, level: e.ActorLevel, tier: e.ActorTier));
                     c.Add(new BattleCue(BattleCueKind.Popup, s, e.TargetId, value: e.Value, text: "-" + e.Value, tone: CueTone.Damage, parallel: true, eventKind: e.Kind, level: e.ActorLevel));
                     c.Add(new BattleCue(BattleCueKind.Bars, s, e.TargetId, hp: e.Hp, san: e.San, parallel: true));
                     break;
