@@ -72,3 +72,8 @@
 - 12-06: 주간 상한 100%(12-05 사용자). 그래픽 세션 4~14차 시안을 커밋 없이 런타임 임시 적용해 촬영(`Docs/Screenshots/art4/`·`art6/`, 도구 ArtPreview4·5 untracked), 눈 검수 결과는 `Docs/PixelLabWorklist.md` 끝 절. 적 아트는 e2_mass 만 합격, 나머지 보류. 대화창 B noline·스탠딩 허리 위 128x160 확정.
 - 12-06: DX-S0~S2 완료(6acb12d·9f2d404) — 파티 전투가 원래 림버스식 무대에 6칸 단차로 섬(설정 battle.stageView 기본 true, 끄면 패널형). EditMode 895/897(2 스킵). 미해결: 동료 틴트 실루엣, S3 이후(회전·히트스톱·머리 위 d100·IBattleStage), 다른 해상도·패드 대상 선택 미검증. 다음: 양팔 결손 무기 금지(builder 진행) → 합격 아트 정식 적용(Docs/ArtCandidates 커밋 여부 사용자 결정 대기).
 - 12-08: 플레이 확인(부분). (2) UI_Dialog inactive error 는 시험 드라이버 전용 — 게임 코드의 dialogManager.SetActive 는 DirectingManager.EndBattleInvoke 의 true 한 곳뿐(끄는 곳 없음), 실제 경로(SewerFlow 매복 -> PrintBattleDialog)로 대사가 떠도 error 0 이라 코드 수정 없음. (4) 플레이 진입 시 UiTermResolver 예외 없음(경고만, error 0). (1) 매복 -> 대사 -> SAN 판정 창까지만 도달, 이후 전투 진입·종료 미검증. (3) 마우스: 대사 클릭 진행은 확인했으나 UI 버튼 포인터 주입은 비포커스 에디터에서 입력 이벤트가 버려져 실패(포커스 강제 리플렉션은 분류기 차단), 미검증. 스샷 Docs/Screenshots/verify1208/(untracked).
+
+## 12-08 전투 UI 확정 적용 1단계 (976ffa2)
+- 사용자 추천 조합 확정(DiceUX 3A-9). 승인 아트 → `Assets/Sprite/BattleUI/`·`Assets/Resources/Dice/`, `BattleUiSpriteSet.asset`.
+- 의도 판·발밑 상태 아이콘·순서 초상·행동 아이콘·머리 위 d10/d100 판 적용, SAN 피해 보라. EditMode 917/919, 플레이 스샷 `Docs/Screenshots/battleui1208/`.
+- 남음: 행동 메뉴 가로 4칸(지금 세로+아이콘), `dmg_*` 접두, 파티 d100 대결(DX-6)·S3/S4, 패드·키보드 실입력 미검증.
