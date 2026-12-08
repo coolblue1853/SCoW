@@ -364,6 +364,20 @@ public sealed class DiceTiming { float Appear, Roll, Settle, Hold; static DiceTi
 - 우선순위: S5 에서 먼저 켜는 것은 가져올 것 4개+바꿀 것(합 -> d100, 도트 톤 선), 그 뒤 SAN 연동 시야·의도 예고 자세, 나머지(판화 컷, 발작 포즈)는 후순위.
 - 정확도: 영상을 보지 않았으므로 "느낌" 일치 여부는 사용자 확인이 필요하다(Q-DX-10).
 
+### 3A-9. 전투 UI·주사위 확정 (12-08 사용자 "추천으로 알아서 진행")
+
+BattleDiceRefs 추천 조합 확정. 시안 `Docs/ArtCandidates/BattleUI/`·`Dice/`(그래픽 세션 작, 임시 적용은 런타임 로드, 정식 커밋은 사용자 결정 뒤).
+
+| 요소 | 확정 | 구현 메모 |
+|---|---|---|
+| 주사위 | 1-A+1-D 머리 위 d10 둘(십·일) → d100 판(`d100_plate_ok/fail`) | DX-6 무대 액터 머리 위, 기존 `DiceOverhead` 재사용 |
+| 대결 | 2-A+2-B 짧게: 공격 d100 대 방어 d100 한 번, 승자 쪽 기울기·패자 판 금 | S4 `BattleDuelFx`, 1.5초/0.5초 |
+| 피해 숫자 | 3-A Damage Numbers Pro, HP 빨강·SAN 보라·막힘 회색 괄호·치명 `dmg_*` | 접두 기호 병용(색약) |
+| 순서 바 | 4-A 상단 초상 줄 `turn_chip_0~4`, 현재 차례 금테·8px 들림 | 기존 순서 바 교체 |
+| 행동 메뉴 | 5-A 하단 행동 4칸 `action_attack/defend/aid/special` | 패드 4방향·키보드·마우스 3경로, 툴팁 유지 |
+| 적 의도 | 6-A 머리 위 원형 칩 `intent_plate_*`+대결 목표 숫자, 광기 시 `unknown` | S2 의도 칩 교체 |
+| 상태 | 7-B+7-C 발밑 아이콘 줄 `status_bleed/fear/injury/madness` + 턴 수 | S2 상태 칩 교체 |
+
 ### 3A-8. 위험
 
 ① `BattleManager`·`BattleRollet` 인코딩(8절 위험 ①). ② 미커밋 전투 파일(8절 위험 ③) 정리 후 시작. ③ 카메라 싱글턴이 `Update` 에서 `battleState` 로 줌을 자동 호출한다: 파티 전투 중에는 `BattleManager.battleState` 가 의미 없으므로 `BattleStage` 가 켜진 동안 `BattleCameraMove.Update` 를 끈다(플래그 하나). ④ 알버트·메이브 스프라이트·키 포즈 없음: 임시 틴트로 진행하고 그래픽 필요 목록에 올린다. ⑤ 파티 씬 로드 방식(`PartyBattleDirector.TryStart`)이 `BattleManager` 무대 오브젝트를 켜는지 DX-S0 에서 확인.
