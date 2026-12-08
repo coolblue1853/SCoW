@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using SCoW.Core.Rules;
+using SCoW.Core.Save;
 using SCoW.Core.State;
 using SCoW.Core.Ui;
 using UnityEngine;
@@ -737,6 +738,7 @@ public sealed class PartyBattleDirector : MonoBehaviour
             DataBaseManager.condition = condition.ToString();
         }
         _view.SetInputBlocked(true);
+        Rollet.BattleAnchor = LeaderDiceAnchor();
         _waitingRoll = true;
         _rollDone = false;
         try
@@ -751,10 +753,28 @@ public sealed class PartyBattleDirector : MonoBehaviour
         finally
         {
             _waitingRoll = false;
+            Rollet.BattleAnchor = null;
             DataBaseManager.condition = keep;
             _view.SetInputBlocked(false);
         }
         result(_rollLevel);
+    }
+
+    /// <summary>
+    /// 파비안 판정을 머리 위 d100 으로 굴릴 앵커. 모달이어야 하면(Classic·패널형 전투·광기 발현 중) null(DiceUX 3A-9b).
+    /// 광기 발현 = 파비안 SAN 위기 구간 또는 완벽주의 광기가 걸린 상태.
+    /// </summary>
+    private DiceAnchor LeaderDiceAnchor()
+    {
+        PartyMember leader = _field.Leader;
+        bool madness = DataBaseManager.isDebuffPerfectionism || (leader != null && StressRules.TierOf(leader.San, leader.MaxSan) == StressTier.Crisis);
+        bool classic = SettingsService.Current.DiceStyle != SettingsData.DiceStyleOverhead;
+        if (DiceModalPolicy.WantsModal(classic, _stage != null, madness) || leader == null)
+        {
+            return null;
+        }
+        StageActor actor = _stage.ActorOf(leader.Id);
+        return actor != null ? new DiceAnchor(actor.Root) : null;
     }
 
     /// <summary>파비안을 뺀 동료 id(신체 손상 동료 LimbSet 을 붙일 대상).</summary>

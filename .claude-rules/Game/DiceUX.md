@@ -389,6 +389,13 @@ BattleDiceRefs 추천 조합 확정. 시안 `Docs/ArtCandidates/BattleUI/`·`Dic
 | 피해 숫자 색 | HP 빨강·SAN 보라(바꿈)·막힘 회색. `dmg_*` 스프라이트 접두 표시는 후속(DX-7) |
 | 머리 위 주사위 | `d10_tens_N`(N = 십의 자리/10)·`d10_ones_N` 면, 결과 때 `d100_plate_ok/fail` 의 아래 값 칸(36x11)만 잘라 주사위 줄 아래에 놓음(위쪽 예시 주사위 그림은 안 씀) |
 
+
+### 3A-9b. 파비안 룰렛 모달은 특수 상황 전용 (12-08 사용자 지시)
+
+- 평소(파티·솔로-파티 View, `battle.stageView` ON, `DiceStyle=Overhead`): 모달 없이 파비안 머리 위 d100 자동 굴림 -> 결과 0.55초(빠른 굴림 0.28) 뒤 자동 닫힘, 입력 없음. 앵커는 `StageActor.Root`(`Rollet.BattleAnchor`).
+- 모달(옛 "Fabian : Counter" 액자)이 뜨는 경우: ① `DiceStyle=Classic`(되돌리기) ② `stageView` 끔(패널형) ③ 파비안 광기 발현 중 = SAN 위기 구간(`StressTier.Crisis`) 또는 완벽주의 광기. 결정은 Core `DiceModalPolicy.WantsModal`.
+- 로직 분리는 이미 돼 있었다: 행운·밀어붙이기·성장 체크는 `RollKind.Skill`(탐색)만, 무기 손상 보정은 `SetRollet` 안(UI 무관)이라 전투에서 모달이 하던 일은 표시뿐. 난수 소비(`ChangeRollet`)·`PreRolledValue` 전달 불변. 전투에는 행운·밀어붙이기 칩이 없다(Combat 종류 불가) -> `DiceChoiceChip`(DX-4)은 탐색용으로만 남음.
+- 모달 후보(미적용, `Docs/OpenQuestions.md` Q-DX-11): 대성공/대실패 결정 굴림, 보스전.
 ### 3A-8. 위험
 
 ① `BattleManager`·`BattleRollet` 인코딩(8절 위험 ①). ② 미커밋 전투 파일(8절 위험 ③) 정리 후 시작. ③ 카메라 싱글턴이 `Update` 에서 `battleState` 로 줌을 자동 호출한다: 파티 전투 중에는 `BattleManager.battleState` 가 의미 없으므로 `BattleStage` 가 켜진 동안 `BattleCameraMove.Update` 를 끈다(플래그 하나). ④ 알버트·메이브 스프라이트·키 포즈 없음: 임시 틴트로 진행하고 그래픽 필요 목록에 올린다. ⑤ 파티 씬 로드 방식(`PartyBattleDirector.TryStart`)이 `BattleManager` 무대 오브젝트를 켜는지 DX-S0 에서 확인.

@@ -91,3 +91,7 @@
 - 설정 `battle.limbusFx`(기본 ON, ReduceFlash 우선)·`LimbusFxPlan`(Core, 테스트 5)·`LimbusFxLayer`: 눌림·속도선·잔상·방사선·히트스톱 4단계·대성공 컷인·판 깨짐. EditMode 934/936(스킵 2 명시).
 - 박자 타격 1.37~1.40초·빗나감 1.27초. 스샷·GIF `Docs/Screenshots/s5_1208/`(untracked, 960폭, OFF 비교 포함).
 - 남음: 사용자 눈 조정(Q-DX-10, 컷인 초상 크롭·세기), 어려움/극단 단계 구분 없음, 1280 실해상도·빠른 판정·ReduceFlash 실플레이·reviewer 리뷰 미실시.
+
+## 12-08 파비안 룰렛 모달 특수 상황 전용
+- `DiceModalPolicy`(Core)+`Rollet.BattleAnchor`: 파티 전투 파비안 판정은 평소 머리 위 d100 자동 굴림·자동 닫힘, 모달은 Classic·패널형·광기 발현(SAN 위기/완벽주의)만. 전투에 행운·밀기·성장 체크는 원래 없어 로직 분리 불필요. EditMode 938/940(신규 4, 스킵 2).
+- 스샷·GIF 프레임 `Docs/Screenshots/nomodal_1208/`(untracked). 미검증: Classic 설정 실플레이, 솔로 옛 BattleManager 경로(MS_, 불변), 패드 입력(자동이라 입력 없음), 후보 Q-DX-11.

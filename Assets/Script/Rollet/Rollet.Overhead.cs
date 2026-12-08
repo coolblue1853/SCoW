@@ -15,6 +15,14 @@ public partial class Rollet
     private const float OverheadFastRollSec = 0.2f;
     private const float HoldGuardSec = 0.3f;
 
+    /// <summary>
+    /// 파티 전투(PT_Fabian)의 머리 위 d100 앵커. 전투 감독이 평소(모달 아님)에만 넣는다(DiceUX 3A-9b, DiceModalPolicy).
+    /// null 이면 PT_Fabian 은 옛 큰 룰렛 창(광기 발현·Classic·패널형 전투).
+    /// </summary>
+    public static DiceAnchor BattleAnchor;
+
+    private const float BattleAutoEndSec = 0.55f;
+
     private bool _overhead;
     private bool _overheadAutoStart;
     private DiceShow _lastShow;
@@ -31,6 +39,10 @@ public partial class Rollet
 
     private bool WantsOverhead(string skillName)
     {
+        if (subject == "PT_Fabian")
+        {
+            return BattleAnchor != null && SettingsService.Current.DiceStyle == SettingsData.DiceStyleOverhead;
+        }
         return SettingsService.Current.DiceStyle == SettingsData.DiceStyleOverhead && !IsBattleSubject(subject)
             && @string != "Sanity" && !(skillName != null && skillName.StartsWith("???", System.StringComparison.Ordinal));
     }
@@ -67,7 +79,7 @@ public partial class Rollet
             return;
         }
         _overheadAutoStart = !assistOpen; // 도움 칩이 있으면 고르는 동안 기다린다(옛 흐름처럼 확인 입력으로 시작)
-        DiceOverhead.Get().Open(pointName, skillPoint, OverheadHint(), DiceAnchor.ForPlayer(), resultEnd.font, _overheadAutoStart ? string.Empty : StartPrompt());
+        DiceOverhead.Get().Open(pointName, skillPoint, OverheadHint(), subject == "PT_Fabian" ? BattleAnchor : DiceAnchor.ForPlayer(), resultEnd.font, _overheadAutoStart ? string.Empty : StartPrompt());
     }
 
     private void SetPanelAlpha(float a)
@@ -178,9 +190,23 @@ public partial class Rollet
 
     private void OverheadEndPrompt()
     {
-        if (_overhead)
+        if (_overhead && subject == "PT_Fabian")
+        {
+            // 전투는 확인 입력 없이 결과를 잠깐 보인 뒤 닫는다(대결 연출이 바로 이어진다).
+            CancelInvoke("OverheadBattleEnd");
+            Invoke("OverheadBattleEnd", SettingsService.Current.FastRoll ? BattleAutoEndSec * 0.5f : BattleAutoEndSec);
+        }
+        else if (_overhead)
         {
             DiceOverhead.Get().SetPrompt(ConfirmPrompt());
+        }
+    }
+
+    private void OverheadBattleEnd()
+    {
+        if (_overhead && endButton.activeSelf && rolletSetUi.activeSelf)
+        {
+            EndRollet();
         }
     }
 
