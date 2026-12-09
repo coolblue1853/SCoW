@@ -100,3 +100,8 @@
 - 파티 전투 이벤트·큐에 성공 단계(`BattleEvent.ActorTier/TargetTier` -> `BattleCue.Tier/TierA/TierB`, 표시 전용·난수/로그 불변)를 싣고 히트스톱 4단계·방사선·컷인·d100 판 색/단계 글자에 반영. EditMode 946/948(신규 8, 골든 유지).
 - 5해상도 실제 게임 뷰 크기 정렬: 무대 카메라 비율 대응·UI match·안내 글 왼쪽 위·의도 판 상한·하단 4칸 글자·툴팁 위쪽. 스샷 `Docs/Screenshots/dx9_1208/`(untracked).
 - 미검증: 실제 사용자 눈 조정, 패드·키보드 실입력, 소리 3종(DX-U10) 미착수, ReduceFlash 실플레이.
+
+## 12-09 무대 파비안 결손 그림
+- `LimbStageLook.PickIdle`(LimbSpriteTable+LimbSpriteSets 재사용)·`StageActor.SetLimbArt`·`StageFrameAnim`: 파티 전투 파비안이 LimbBattle.Set 의 결손 세트 대기 그림으로 표시(턴마다 갱신, 세트·그림 칸 없으면 기존 스프라이트 폴백). 동료·적 불변.
+- 대결 성공 단계 글자 I2 `Dice_Tier_*` 6키(추가만, Sync UiTerms). EditMode 946/948.
+- 스샷 `Docs/Screenshots/stagelimb_1209/`(untracked: 왼팔·양팔·오른다리 결손). 미검증: 공격 포즈(Fabian/battle/atk_* 는 Assets 에 없음, 발차기·물기·박치기 몸짓), 전투 중 새 결손 즉시 반영 실플레이, 한국어 표시.

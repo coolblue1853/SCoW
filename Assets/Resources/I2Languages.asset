@@ -1640,6 +1640,90 @@ MonoBehaviour:
       - "\uC804\uD22C \uAC15\uD654 \uC5F0\uCD9C"
       Flags: 0000000000000000
       Languages_Touch: []
+    - Term: Dice_Tier_Fumble
+      TermType: 0
+      Description: 
+      Languages:
+      - FUMBLE
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uB300\uC2E4\uD328"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Dice_Tier_Failure
+      TermType: 0
+      Description: 
+      Languages:
+      - FAIL
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC2E4\uD328"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Dice_Tier_Regular
+      TermType: 0
+      Description: 
+      Languages:
+      - SUCCESS
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC131\uACF5"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Dice_Tier_Hard
+      TermType: 0
+      Description: 
+      Languages:
+      - HARD
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC5B4\uB824\uC6B4 \uC131\uACF5"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Dice_Tier_Extreme
+      TermType: 0
+      Description: 
+      Languages:
+      - EXTREME
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uADF9\uB2E8\uC801 \uC131\uACF5"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Dice_Tier_Critical
+      TermType: 0
+      Description: 
+      Languages:
+      - CRITICAL
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uB300\uC131\uACF5"
+      Flags: 0000000000000000
+      Languages_Touch: []
     CaseInsensitiveTerms: 0
     OnMissingTranslation: 1
     mTerm_AppName: 

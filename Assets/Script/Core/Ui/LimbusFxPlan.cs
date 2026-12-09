@@ -112,12 +112,12 @@ namespace SCoW.Core.Ui
         {
             switch (tier)
             {
-                case (int)RollTier.Fumble: return "FUMBLE";
-                case (int)RollTier.Failure: return "FAIL";
-                case (int)RollTier.Regular: return "SUCCESS";
-                case (int)RollTier.Hard: return "HARD";
-                case (int)RollTier.Extreme: return "EXTREME";
-                case (int)RollTier.Critical: return "CRITICAL";
+                case (int)RollTier.Fumble: return UiTerms.Get("Dice_Tier_Fumble");
+                case (int)RollTier.Failure: return UiTerms.Get("Dice_Tier_Failure");
+                case (int)RollTier.Regular: return UiTerms.Get("Dice_Tier_Regular");
+                case (int)RollTier.Hard: return UiTerms.Get("Dice_Tier_Hard");
+                case (int)RollTier.Extreme: return UiTerms.Get("Dice_Tier_Extreme");
+                case (int)RollTier.Critical: return UiTerms.Get("Dice_Tier_Critical");
             }
             return string.Empty;
         }

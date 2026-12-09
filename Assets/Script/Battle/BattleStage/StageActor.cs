@@ -32,6 +32,9 @@ public sealed class StageActor
     private StagePlacement _place;
     private bool _dimmed;
     private float _focusDim;
+    private bool _hasOriginal;
+    private Sprite _originalSprite;
+    private bool _originalFlip;
 
     public StageActor(Transform parent, IBattleUnit unit, ActorLook look, Vector2 center)
     {
@@ -104,6 +107,32 @@ public sealed class StageActor
     public Sprite BodySprite
     {
         get { return _body.sprite; }
+    }
+
+    /// <summary>
+    /// 결손 상태 대기 그림으로 몸 스프라이트를 바꾼다(파비안 전용). frames 가 null 이면 처음 스프라이트로 되돌린다.
+    /// 그림은 오른쪽을 본 기준이라 좌우 반전을 끈다. 발 위치는 첫 프레임 기준으로 다시 맞춘다.
+    /// </summary>
+    public void SetLimbArt(Sprite[] frames, int frameMs)
+    {
+        bool art = frames != null && frames.Length > 0;
+        if (!_hasOriginal)
+        {
+            _hasOriginal = true;
+            _originalSprite = _body.sprite;
+            _originalFlip = _body.flipX;
+        }
+        StageFrameAnim anim = _body.GetComponent<StageFrameAnim>();
+        if (anim == null)
+        {
+            anim = _body.gameObject.AddComponent<StageFrameAnim>();
+        }
+        Sprite first = art ? frames[0] : _originalSprite;
+        _body.sprite = first;
+        _body.flipX = art ? false : _originalFlip;
+        float lift = first != null ? -first.bounds.min.y : 0f;
+        _body.transform.localPosition = new Vector3(0f, lift, 0f);
+        anim.Play(art ? frames : null, frameMs);
     }
 
     /// <summary>대결 중 비참가자 눌림(DX-S5). on 이면 밝기를 DimTint 까지 seconds 동안 낮추고, 끄면 되돌린다.</summary>

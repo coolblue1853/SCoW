@@ -139,6 +139,8 @@ public sealed class PartyBattleDirector : MonoBehaviour
         _player = new BattleEventPlayer(_view);
         _stage = SettingsService.Current.StageView ? BattleStage.Begin(_field, LookOf) : null; // DX-S1: 원래 전투 무대에 6칸을 세운다(카메라 못 찾으면 패널형)
         _view.Setup(_field, SpriteOf, _stage);
+        _leaderArtKey = null;
+        RefreshLeaderLimbArt();
         PartyBattleOldUi.Hide(manager); // BATTLE-UI-1: 옛 전투 스프라이트·날짜 박스·턴 게이지는 파티 화면 뒤로 비치지 않게 감춘다
         _running = true;
         StartCoroutine(Run());
@@ -225,6 +227,41 @@ public sealed class PartyBattleDirector : MonoBehaviour
         return look;
     }
 
+    private LimbSpriteSets _limbSets;
+    private string _leaderArtKey;
+
+    /// <summary>검증용: 지금 무대 파비안에 적용된 결손 세트 키(정상·그림 없음이면 "Sound").</summary>
+    public string LeaderArtKey
+    {
+        get { return _leaderArtKey ?? "Sound"; }
+    }
+
+    /// <summary>무대 파비안을 전투 중 결손 상태(LimbBattle.Set)에 맞는 대기 그림으로 바꾼다. 끔·정상·그림 칸 비면 기존 스프라이트 유지. 동료·적은 대상 아님.</summary>
+    private void RefreshLeaderLimbArt()
+    {
+        PartyMember leader = _field != null ? _field.Leader : null;
+        StageActor actor = _stage != null && leader != null ? _stage.ActorOf(leader.Id) : null;
+        if (actor == null || _limb == null || !_limb.Active)
+        {
+            return;
+        }
+        if (_limbSets == null)
+        {
+            _limbSets = Resources.Load<LimbSpriteSets>(LimbSpriteSets.ResourcePath);
+        }
+        Sprite[] frames;
+        int ms;
+        string key;
+        bool art = LimbStageLook.PickIdle(_limb.Set, _limbSets, out frames, out ms, out key);
+        string applied = art ? key : "Sound";
+        if (applied == _leaderArtKey)
+        {
+            return;
+        }
+        _leaderArtKey = applied;
+        actor.SetLimbArt(art ? frames : null, ms);
+    }
+
     // ---------- 진행 ----------
 
     private IEnumerator Run()
@@ -233,6 +270,7 @@ public sealed class PartyBattleDirector : MonoBehaviour
         int guard = 0;
         while (!_field.IsOver(out outcome) && guard++ < 500)
         {
+            RefreshLeaderLimbArt(); // 이번 전투에서 새로 다친 부위 반영
             _field.PlanIntents(UnityRng.Instance); // GP-5: 의도는 차례 전에 미리 정한다(방금 행동한 적도 곧바로 다음 의도를 갖는다)
             _view.RefreshIntents();
             IBattleUnit actor = _field.NextActor();

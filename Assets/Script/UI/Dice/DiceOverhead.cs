@@ -657,14 +657,6 @@ public sealed class DiceOverhead : MonoBehaviour
 
     public static string TierName(RollTier t)
     {
-        switch (t)
-        {
-            case RollTier.Fumble: return "FUMBLE";
-            case RollTier.Failure: return "FAIL";
-            case RollTier.Regular: return "SUCCESS";
-            case RollTier.Hard: return "HARD";
-            case RollTier.Extreme: return "EXTREME";
-            default: return "CRITICAL";
-        }
+        return LimbusFxPlan.TierLabel((int)t); // I2 Dice_Tier_* (영문 폴백)
     }
 }
