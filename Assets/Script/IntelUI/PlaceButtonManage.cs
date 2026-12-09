@@ -76,159 +76,159 @@ public class PlaceButtonManage : MonoBehaviour
         if ((DataBaseManager.intelDetectiveOffice1 == true || DataBaseManager.intelDetectiveOffice2 == true || DataBaseManager.intelDetectiveOffice3 == true || DataBaseManager.intelDetectiveOffice4 == true || DataBaseManager.intelDetectiveOffice5 == true || DataBaseManager.intelDetectiveOffice6 == true) && isButtonDetectiveOffice == false)
         {
             isButtonDetectiveOffice = true;
-            DataBaseManager.buttonCountDetectiveOffice = DataBaseManager.gainPlaceInt;
+            IntelPageState.buttonCountDetectiveOffice = DataBaseManager.gainPlaceInt;
             DataBaseManager.gainPlaceInt += 1;
         }
         if ((DataBaseManager.intelHospital1 == true || DataBaseManager.intelHospital2 == true || DataBaseManager.intelHospital3 == true || DataBaseManager.intelHospital4 == true || DataBaseManager.intelHospital5 == true || DataBaseManager.intelHospital6 == true) && isButtonHospital == false)
         {
             isButtonHospital = true;
-            DataBaseManager.buttonCountHospital = DataBaseManager.gainPlaceInt;
+            IntelPageState.buttonCountHospital = DataBaseManager.gainPlaceInt;
             DataBaseManager.gainPlaceInt += 1;
         }
         if ((DataBaseManager.intelNewspaper1 == true || DataBaseManager.intelNewspaper2 == true || DataBaseManager.intelNewspaper3 == true || DataBaseManager.intelNewspaper4 == true || DataBaseManager.intelNewspaper5 == true || DataBaseManager.intelNewspaper6 == true) && isButtonNewspaper == false)
         {
             isButtonNewspaper = true;
-            DataBaseManager.buttonCountNewspaper = DataBaseManager.gainPlaceInt;
+            IntelPageState.buttonCountNewspaper = DataBaseManager.gainPlaceInt;
             DataBaseManager.gainPlaceInt += 1;
         }
         if ((DataBaseManager.intelQuestHouse1 == true || DataBaseManager.intelQuestHouse2 == true || DataBaseManager.intelQuestHouse3 == true || DataBaseManager.intelQuestHouse4 == true || DataBaseManager.intelQuestHouse5 == true || DataBaseManager.intelQuestHouse6 == true) && isButtonQuestHouse == false)
         {
             isButtonQuestHouse = true;
-            DataBaseManager.buttonCountQuestHouse = DataBaseManager.gainPlaceInt;
+            IntelPageState.buttonCountQuestHouse = DataBaseManager.gainPlaceInt;
             DataBaseManager.gainPlaceInt += 1;
         }
         if ((DataBaseManager.intelStation1 == true || DataBaseManager.intelStation2 == true || DataBaseManager.intelStation3 == true || DataBaseManager.intelStation4 == true || DataBaseManager.intelStation5 == true || DataBaseManager.intelStation6 == true) && isButtonStation == false)
         {
             isButtonStation = true;
-            DataBaseManager.buttonCountStation = DataBaseManager.gainPlaceInt;
+            IntelPageState.buttonCountStation = DataBaseManager.gainPlaceInt;
             DataBaseManager.gainPlaceInt += 1;
         }
         if ((DataBaseManager.intelSewer1 == true || DataBaseManager.intelSewer2 == true || DataBaseManager.intelSewer3 == true || DataBaseManager.intelSewer4 == true || DataBaseManager.intelSewer5 == true || DataBaseManager.intelSewer6 == true) && isButtonRestaurant == false)
         {
             isButtonRestaurant = true;
-            DataBaseManager.buttonCountSewer = DataBaseManager.gainPlaceInt;
+            IntelPageState.buttonCountSewer = DataBaseManager.gainPlaceInt;
             DataBaseManager.gainPlaceInt += 1;
         }
         if ((DataBaseManager.intelUniversity1 == true || DataBaseManager.intelUniversity2 == true || DataBaseManager.intelUniversity3 == true || DataBaseManager.intelUniversity4 == true || DataBaseManager.intelUniversity5 == true || DataBaseManager.intelUniversity6 == true) && isButtonUniversity == false)
         {
             isButtonUniversity = true;
-            DataBaseManager.buttonCountUniversity = DataBaseManager.gainPlaceInt;
+            IntelPageState.buttonCountUniversity = DataBaseManager.gainPlaceInt;
             DataBaseManager.gainPlaceInt += 1;
         }
         if ((DataBaseManager.intelRiverside1 == true || DataBaseManager.intelRiverside2 == true || DataBaseManager.intelRiverside3 == true || DataBaseManager.intelRiverside4 == true || DataBaseManager.intelRiverside5 == true || DataBaseManager.intelRiverside6 == true) && isButtonRiverside == false)
         {
             isButtonRiverside = true;
-            DataBaseManager.buttonCountRiverside = DataBaseManager.gainPlaceInt;
+            IntelPageState.buttonCountRiverside = DataBaseManager.gainPlaceInt;
             DataBaseManager.gainPlaceInt += 1;
         }
         if ((DataBaseManager.intelBar1 == true || DataBaseManager.intelBar2 == true || DataBaseManager.intelBar3 == true || DataBaseManager.intelBar4 == true || DataBaseManager.intelBar5 == true || DataBaseManager.intelBar6 == true) && isButtonBar == false)
         {
             isButtonBar = true;
-            DataBaseManager.buttonCountBar = DataBaseManager.gainPlaceInt;
+            IntelPageState.buttonCountBar = DataBaseManager.gainPlaceInt;
             DataBaseManager.gainPlaceInt += 1;
         }
         if ((DataBaseManager.intelSlum1 == true || DataBaseManager.intelSlum2 == true || DataBaseManager.intelSlum3 == true || DataBaseManager.intelSlum4 == true || DataBaseManager.intelSlum5 == true || DataBaseManager.intelSlum6 == true) && isButtonSlum == false)
         {
             isButtonSlum = true;
-            DataBaseManager.buttonCountSlum = DataBaseManager.gainPlaceInt;
+            IntelPageState.buttonCountSlum = DataBaseManager.gainPlaceInt;
             DataBaseManager.gainPlaceInt += 1;
         }
         if ((DataBaseManager.intelPoliceOffice1 == true || DataBaseManager.intelPoliceOffice2 == true || DataBaseManager.intelPoliceOffice3 == true || DataBaseManager.intelPoliceOffice4 == true || DataBaseManager.intelPoliceOffice5 == true || DataBaseManager.intelPoliceOffice6 == true) && isButtonPoliceOffice == false)
         {
             isButtonPoliceOffice = true;
-            DataBaseManager.buttonCountPoliceOffice = DataBaseManager.gainPlaceInt;
+            IntelPageState.buttonCountPoliceOffice = DataBaseManager.gainPlaceInt;
             DataBaseManager.gainPlaceInt += 1;
         }
         if ((DataBaseManager.intelGunsmith1 == true || DataBaseManager.intelGunsmith2 == true || DataBaseManager.intelGunsmith3 == true || DataBaseManager.intelGunsmith4 == true || DataBaseManager.intelGunsmith5 == true || DataBaseManager.intelGunsmith6 == true) && isButtonGunsmith == false)
         {
             isButtonGunsmith = true;
-            DataBaseManager.buttonCountGunsmith = DataBaseManager.gainPlaceInt;
+            IntelPageState.buttonCountGunsmith = DataBaseManager.gainPlaceInt;
             DataBaseManager.gainPlaceInt += 1;
         }
         if ((DataBaseManager.intelSewageMaintenanceOffice1 == true || DataBaseManager.intelSewageMaintenanceOffice2 == true || DataBaseManager.intelSewageMaintenanceOffice3 == true || DataBaseManager.intelSewageMaintenanceOffice4 == true || DataBaseManager.intelSewageMaintenanceOffice5 == true || DataBaseManager.intelSewageMaintenanceOffice6 == true) && isButtonSewageMaintenanceOffice == false)
         {
             isButtonSewageMaintenanceOffice = true;
-            DataBaseManager.buttonCountSewageMaintenanceOffice = DataBaseManager.gainPlaceInt;
+            IntelPageState.buttonCountSewageMaintenanceOffice = DataBaseManager.gainPlaceInt;
             DataBaseManager.gainPlaceInt += 1;
         }
         if ((DataBaseManager.intelWharf1 == true || DataBaseManager.intelWharf2 == true || DataBaseManager.intelWharf3 == true || DataBaseManager.intelWharf4 == true || DataBaseManager.intelWharf5 == true || DataBaseManager.intelWharf6 == true) && isButtonWharf == false)
         {
             isButtonWharf = true;
-            DataBaseManager.buttonCountWharf = DataBaseManager.gainPlaceInt;
+            IntelPageState.buttonCountWharf = DataBaseManager.gainPlaceInt;
             DataBaseManager.gainPlaceInt += 1;
         }
     }
     void ButtonDetail()
     {
-        if (DataBaseManager.buttonCountDetectiveOffice != -1)
+        if (IntelPageState.buttonCountDetectiveOffice != -1)
         {
             buttonDetectiveOffice.SetActive(true);
-            buttonDetectiveOffice.transform.SetSiblingIndex(DataBaseManager.buttonCountDetectiveOffice);
+            buttonDetectiveOffice.transform.SetSiblingIndex(IntelPageState.buttonCountDetectiveOffice);
         }
-        if (DataBaseManager.buttonCountHospital != -1)
+        if (IntelPageState.buttonCountHospital != -1)
         {
             buttonHospital.SetActive(true);
-            buttonHospital.transform.SetSiblingIndex(DataBaseManager.buttonCountHospital);
+            buttonHospital.transform.SetSiblingIndex(IntelPageState.buttonCountHospital);
         }
-        if (DataBaseManager.buttonCountNewspaper != -1)
+        if (IntelPageState.buttonCountNewspaper != -1)
         {
             buttonNewspaper.SetActive(true);
-            buttonNewspaper.transform.SetSiblingIndex(DataBaseManager.buttonCountNewspaper);
+            buttonNewspaper.transform.SetSiblingIndex(IntelPageState.buttonCountNewspaper);
         }
-        if (DataBaseManager.buttonCountQuestHouse != -1)
+        if (IntelPageState.buttonCountQuestHouse != -1)
         {
             buttonQuestHouse.SetActive(true);
-            buttonQuestHouse.transform.SetSiblingIndex(DataBaseManager.buttonCountQuestHouse);
+            buttonQuestHouse.transform.SetSiblingIndex(IntelPageState.buttonCountQuestHouse);
         }
-        if (DataBaseManager.buttonCountStation != -1)
+        if (IntelPageState.buttonCountStation != -1)
         {
             buttonStation.SetActive(true);
-            buttonStation.transform.SetSiblingIndex(DataBaseManager.buttonCountStation);
+            buttonStation.transform.SetSiblingIndex(IntelPageState.buttonCountStation);
         }
-        if (DataBaseManager.buttonCountSewer != -1)
+        if (IntelPageState.buttonCountSewer != -1)
         {
             buttonRestaurant.SetActive(true);
-            buttonRestaurant.transform.SetSiblingIndex(DataBaseManager.buttonCountSewer);
+            buttonRestaurant.transform.SetSiblingIndex(IntelPageState.buttonCountSewer);
         }
-        if (DataBaseManager.buttonCountUniversity != -1)
+        if (IntelPageState.buttonCountUniversity != -1)
         {
             buttonUniversity.SetActive(true);
-            buttonUniversity.transform.SetSiblingIndex(DataBaseManager.buttonCountUniversity);
+            buttonUniversity.transform.SetSiblingIndex(IntelPageState.buttonCountUniversity);
         }
-        if (DataBaseManager.buttonCountRiverside != -1)
+        if (IntelPageState.buttonCountRiverside != -1)
         {
             buttonRiverside.SetActive(true);
-            buttonRiverside.transform.SetSiblingIndex(DataBaseManager.buttonCountRiverside);
+            buttonRiverside.transform.SetSiblingIndex(IntelPageState.buttonCountRiverside);
         }
-        if (DataBaseManager.buttonCountBar != -1)
+        if (IntelPageState.buttonCountBar != -1)
         {
             buttonBar.SetActive(true);
-            buttonBar.transform.SetSiblingIndex(DataBaseManager.buttonCountBar);
+            buttonBar.transform.SetSiblingIndex(IntelPageState.buttonCountBar);
         }
-        if (DataBaseManager.buttonCountSlum != -1)
+        if (IntelPageState.buttonCountSlum != -1)
         {
             buttonSlum.SetActive(true);
-            buttonSlum.transform.SetSiblingIndex(DataBaseManager.buttonCountSlum);
+            buttonSlum.transform.SetSiblingIndex(IntelPageState.buttonCountSlum);
         }
-        if (DataBaseManager.buttonCountPoliceOffice != -1)
+        if (IntelPageState.buttonCountPoliceOffice != -1)
         {
             buttonPoliceOffice.SetActive(true);
-            buttonPoliceOffice.transform.SetSiblingIndex(DataBaseManager.buttonCountPoliceOffice);
+            buttonPoliceOffice.transform.SetSiblingIndex(IntelPageState.buttonCountPoliceOffice);
         }
-        if (DataBaseManager.buttonCountGunsmith != -1)
+        if (IntelPageState.buttonCountGunsmith != -1)
         {
             buttonGunsmith.SetActive(true);
-            buttonGunsmith.transform.SetSiblingIndex(DataBaseManager.buttonCountGunsmith);
+            buttonGunsmith.transform.SetSiblingIndex(IntelPageState.buttonCountGunsmith);
         }
-        if (DataBaseManager.buttonCountSewageMaintenanceOffice != -1)
+        if (IntelPageState.buttonCountSewageMaintenanceOffice != -1)
         {
             buttonSewageMaintenanceOffice.SetActive(true);
-            buttonSewageMaintenanceOffice.transform.SetSiblingIndex(DataBaseManager.buttonCountSewageMaintenanceOffice);
+            buttonSewageMaintenanceOffice.transform.SetSiblingIndex(IntelPageState.buttonCountSewageMaintenanceOffice);
         }
-        if (DataBaseManager.buttonCountWharf != -1)
+        if (IntelPageState.buttonCountWharf != -1)
         {
             buttonWharf.SetActive(true);
-            buttonWharf.transform.SetSiblingIndex(DataBaseManager.buttonCountWharf);
+            buttonWharf.transform.SetSiblingIndex(IntelPageState.buttonCountWharf);
         }
         if (DataBaseManager.gainPlaceInt > 6)
         {

@@ -119,10 +119,7 @@ public sealed class DeathMenuView : MonoBehaviour
                 break;
             case DeathChoice.Title:
                 _busy = true;
-                if (DataBaseManager.instance != null)
-                {
-                    DataBaseManager.instance.ResetData();
-                }
+                DataBaseManager.ResetData();
                 SceneRouter.Go(SceneIds.Insert);
                 break;
             case DeathChoice.Quit:

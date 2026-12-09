@@ -14,7 +14,7 @@ public class FadingBackGround : MonoBehaviour
     public Image castOutBackground;
     public void GoToMain()
     {
-        DataBaseManager.instance.ResetData();
+        DataBaseManager.ResetData();
         SceneRouter.Go(SceneIds.Insert);
     }
     public GameObject demoEndBack;

@@ -358,7 +358,6 @@ public class DataBaseManager : MonoBehaviour
     public static string lookObject = "";
     public static string nowSelecter = "End"; // End_Look_Judge 존재
     public static bool isScene;
-    public static bool isPresentation;
     public static bool isOption;
     public static bool endDialogLine;
     public static bool skipActive;
@@ -403,23 +402,7 @@ public class DataBaseManager : MonoBehaviour
     public static int disguisePoint { get => S.GetCounter(CounterKeys.disguisePoint); set => S.SetCounter(CounterKeys.disguisePoint, value); }
 
     [SerializeField] string csvFileName;
-    Dictionary<int, Dialog> dialogDic = new Dictionary<int, Dialog>();
-    public static bool isFinish;
-    static public DataBaseManager instance;
-    private void Awake()
-    {
-        if (instance != null)
-        {
-            Destroy(this.gameObject);
-        }
-        else
-        {
-            Persist.Keep(this.gameObject);
-            instance = this;
-        }
-        isPresentation = false;
-
-    }
+    // P15b: 이 오브젝트는 Insert 씬에서 스크립트 하나만 달고 있던 DDOL 싱글턴이었다. 쓰는 곳은 ResetData 호출뿐이라 정적으로 바꾸고 영속·instance 를 없앴다.
 
     public string[] varName;
     public float[] var;
@@ -432,23 +415,9 @@ public class DataBaseManager : MonoBehaviour
     // 행성대직렬 현재 페이지
     //행성대직렬 정보
     //인물정보
-    public static int nowPageElla = 1;
-    public static int nowPageAiden = 1;
-    public static int nowPageCane = 1;
-    public static int nowPageAlbert = 1;
-    public static int nowPageMeiv = 1;
-    public static int nowPageBlackWell = 1;
-    public static int nowPageSwain = 1;
 
     public static int gainCharacterInt { get => S.GetCounter(CounterKeys.gainCharacterInt); set => S.SetCounter(CounterKeys.gainCharacterInt, value); }
 
-    public static int buttonCountElla = -1;
-    public static int buttonCountAiden = -1;
-    public static int buttonCountCane = -1;
-    public static int buttonCountAlbert = -1;
-    public static int buttonCountMeiv = -1;
-    public static int buttonCountBlackWell = -1;
-    public static int buttonCountSwain = -1;
 
     public static bool intelAiden1 { get => S.GetFlag(FlagKeys.intelAiden1); set => S.SetFlag(FlagKeys.intelAiden1, value); }
     public static bool intelAiden2 { get => S.GetFlag(FlagKeys.intelAiden2); set => S.SetFlag(FlagKeys.intelAiden2, value); }
@@ -500,35 +469,9 @@ public class DataBaseManager : MonoBehaviour
     public static bool intelBlackWell6 { get => S.GetFlag(FlagKeys.intelBlackWell6); set => S.SetFlag(FlagKeys.intelBlackWell6, value); }
 
     //사건 정보
-    public static int nowPagePlanetaryParade = 1;
-    public static int nowPageNightmare = 1;
-    public static int nowPageParanoia = 1;
-    public static int nowPageInsomnia = 1;
-    public static int nowPageSewerGhostStory = 1;
-    public static int nowPageMissingPeople = 1;
-    public static int nowPageFishySmell = 1;
-    public static int nowPageRiverWaterQuality = 1;
-    public static int nowPageCreepyEyes = 1;
-    public static int nowPageSewerWorker = 1;
-    public static int nowPageDave = 1;
-    public static int nowPageSafe = 1;
-    public static int nowPageMurderCase = 1;
 
     public static int gainEventInt { get => S.GetCounter(CounterKeys.gainEventInt); set => S.SetCounter(CounterKeys.gainEventInt, value); }
 
-    public static int buttonCountPlanetaryParade = -1;
-    public static int buttonCountNightmare = -1;
-    public static int buttonCountParanoia = -1;
-    public static int buttonCountInsomnia = -1;
-    public static int buttonCountSewerGhostStory = -1;
-    public static int buttonCountMissingPeople = -1;
-    public static int buttonCountFishySmell = -1;
-    public static int buttonCountRiverWaterQuality = -1;
-    public static int buttonCountCreepyEyes = -1;
-    public static int buttonCountSewerWorker = -1;
-    public static int buttonCountDave = -1;
-    public static int buttonCountSafe = -1;
-    public static int buttonCountMurderCase = -1;
 
     public static bool intelPlanetaryParade1 { get => S.GetFlag(FlagKeys.intelPlanetaryParade1); set => S.SetFlag(FlagKeys.intelPlanetaryParade1, value); }
     public static bool intelPlanetaryParade2 { get => S.GetFlag(FlagKeys.intelPlanetaryParade2); set => S.SetFlag(FlagKeys.intelPlanetaryParade2, value); }
@@ -622,37 +565,9 @@ public class DataBaseManager : MonoBehaviour
     public static bool intelMurderCase6 { get => S.GetFlag(FlagKeys.intelMurderCase6); set => S.SetFlag(FlagKeys.intelMurderCase6, value); }
 
     //장소정보
-    public static int buttonCountDetectiveOffice = -1;
-    public static int buttonCountHospital = -1;
-    public static int buttonCountNewspaper = -1;
-    public static int buttonCountQuestHouse = -1;
-    public static int buttonCountStation = -1;
-    public static int buttonCountSewer = -1;
-    public static int buttonCountUniversity = -1;
-    public static int buttonCountRiverside = -1;
-    public static int buttonCountBar = -1;
-    public static int buttonCountSlum = -1;
-    public static int buttonCountPoliceOffice = -1;
-    public static int buttonCountGunsmith = -1;
-    public static int buttonCountSewageMaintenanceOffice = -1;
-    public static int buttonCountWharf = -1;
 
     public static int gainPlaceInt { get => S.GetCounter(CounterKeys.gainPlaceInt); set => S.SetCounter(CounterKeys.gainPlaceInt, value); }
 
-    public static int nowPageDetectiveOffice = 1;
-    public static int nowPageHospital = 1;
-    public static int nowPageNewspaper = 1;
-    public static int nowPageQuestHouse = 1;
-    public static int nowPageStation = 1;
-    public static int nowPageSewer = 1;
-    public static int nowPageUniversity = 1;
-    public static int nowPageRiverside = 1;
-    public static int nowPageBar = 1;
-    public static int nowPageSlum = 1;
-    public static int nowPagePoliceOffice = 1;
-    public static int nowPageGunsmith = 1;
-    public static int nowPageSewageMaintenanceOffice = 1;
-    public static int nowPageWharf = 1;
 
     public static bool intelDetectiveOffice1 { get => S.GetFlag(FlagKeys.intelDetectiveOffice1); set => S.SetFlag(FlagKeys.intelDetectiveOffice1, value); }
     public static bool intelDetectiveOffice2 { get => S.GetFlag(FlagKeys.intelDetectiveOffice2); set => S.SetFlag(FlagKeys.intelDetectiveOffice2, value); }
@@ -751,7 +666,7 @@ public class DataBaseManager : MonoBehaviour
     public static bool intelWharf4 { get => S.GetFlag(FlagKeys.intelWharf4); set => S.SetFlag(FlagKeys.intelWharf4, value); }
     public static bool intelWharf5 { get => S.GetFlag(FlagKeys.intelWharf5); set => S.SetFlag(FlagKeys.intelWharf5, value); }
     public static bool intelWharf6 { get => S.GetFlag(FlagKeys.intelWharf6); set => S.SetFlag(FlagKeys.intelWharf6, value); }
-    public void ResetData()
+    public static void ResetData()
     {
         GameRoot.Instance.NewGame();
         ResetTransientStatics();
@@ -781,7 +696,6 @@ public class DataBaseManager : MonoBehaviour
         isKeyword = false;
         isJudge = false;
         isScene = false;
-        isPresentation = false;
         isOption = false;
         endDialogLine = false;
         skipActive = false;
@@ -792,74 +706,7 @@ public class DataBaseManager : MonoBehaviour
         selectObject = "";
         lookObject = "";
         nowSelecter = "End";
-        nowPageElla = 1;
-        nowPageAiden = 1;
-        nowPageCane = 1;
-        nowPageAlbert = 1;
-        nowPageMeiv = 1;
-        nowPageBlackWell = 1;
-        nowPageSwain = 1;
-        buttonCountElla = -1;
-        buttonCountAiden = -1;
-        buttonCountCane = -1;
-        buttonCountAlbert = -1;
-        buttonCountMeiv = -1;
-        buttonCountBlackWell = -1;
-        buttonCountSwain = -1;
-        nowPagePlanetaryParade = 1;
-        nowPageNightmare = 1;
-        nowPageParanoia = 1;
-        nowPageInsomnia = 1;
-        nowPageSewerGhostStory = 1;
-        nowPageMissingPeople = 1;
-        nowPageFishySmell = 1;
-        nowPageRiverWaterQuality = 1;
-        nowPageCreepyEyes = 1;
-        nowPageSewerWorker = 1;
-        nowPageDave = 1;
-        nowPageSafe = 1;
-        nowPageMurderCase = 1;
-        buttonCountPlanetaryParade = -1;
-        buttonCountNightmare = -1;
-        buttonCountParanoia = -1;
-        buttonCountInsomnia = -1;
-        buttonCountSewerGhostStory = -1;
-        buttonCountMissingPeople = -1;
-        buttonCountFishySmell = -1;
-        buttonCountRiverWaterQuality = -1;
-        buttonCountCreepyEyes = -1;
-        buttonCountSewerWorker = -1;
-        buttonCountDave = -1;
-        buttonCountSafe = -1;
-        buttonCountMurderCase = -1;
-        buttonCountDetectiveOffice = -1;
-        buttonCountHospital = -1;
-        buttonCountNewspaper = -1;
-        buttonCountQuestHouse = -1;
-        buttonCountStation = -1;
-        buttonCountSewer = -1;
-        buttonCountUniversity = -1;
-        buttonCountRiverside = -1;
-        buttonCountBar = -1;
-        buttonCountSlum = -1;
-        buttonCountPoliceOffice = -1;
-        buttonCountGunsmith = -1;
-        buttonCountSewageMaintenanceOffice = -1;
-        buttonCountWharf = -1;
-        nowPageDetectiveOffice = 1;
-        nowPageHospital = 1;
-        nowPageNewspaper = 1;
-        nowPageQuestHouse = 1;
-        nowPageStation = 1;
-        nowPageSewer = 1;
-        nowPageUniversity = 1;
-        nowPageRiverside = 1;
-        nowPageBar = 1;
-        nowPageSlum = 1;
-        nowPagePoliceOffice = 1;
-        nowPageGunsmith = 1;
-        nowPageSewageMaintenanceOffice = 1;
-        nowPageWharf = 1;
+        IntelPageState.Reset(); // 수첩 화면 쪽수·버튼 수(P15b 에서 DataBaseManager 정적 필드에서 이동)
         textDelay = SettingsService.Current.TextDelay; // 설정은 새 게임·타이틀 복귀로 되돌리지 않는다
     }
 }

@@ -110,3 +110,6 @@
 - `BattleStageLayout` 직교 13(기존 10.0125)·클로즈업 9.75·슬롯 간격 6.5/5로 인물 화면 비율 약 23% 감소. 배경은 `BattleStageBackdrop`(신규, View)이 활성 맵을 발 기준선 고정점으로 확대(하수도 약 1.58, 배경 도트 화면 정수 픽셀), 대결 카메라는 확대 배경 바닥 기준. 상세 DiceUX 3A-4.
 - EditMode 952/954(신규 6, 골든 유지). 5해상도(1280x720·1920x1080·2560x1440·2560x1080·1440x1080) 메뉴 상태 스샷 + 대결 이동 순간 스샷, 전후 1920 비교 `Docs/Screenshots/wide_1209/`(untracked).
 - 미검증: 길(Road) 배경 실플레이, 거대 적 별도 조우 실측(심해인 FitScale 은 월드 단위 불변), 패드 실입력, 솔로 옛 경로(불변).
+
+- 12-09 P15b: `DataBaseManager` 모노 DDOL·instance 제거(ResetData 정적), `nowPage*`·`buttonCount*` 68개를 `App/IntelPageState` 로 분리, 죽은 정적 3개 삭제. EditMode 952/954, 플레이(Main)에서 ResetData·IntelPageState 리셋 확인 + 파티 전투 진행 콘솔 error 0. 리뷰 [필수] 없음(EOL 지적은 저장소 text=auto 정상). 남은 묶음·실측표는 Architecture.md 5-1절.
+- 미검증: 타이틀→새 게임→1일차 대화·판정·장소 이동 전 구간(Insert 시작 흐름은 안 돌림), 실 수첩 UI 열기, 사망 메뉴 타이틀 경로 실클릭.

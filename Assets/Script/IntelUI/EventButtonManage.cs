@@ -54,132 +54,132 @@ public class EventButtonManage : MonoBehaviour
         if ((DataBaseManager.intelPlanetaryParade1 == true || DataBaseManager.intelPlanetaryParade2 == true || DataBaseManager.intelPlanetaryParade3 == true || DataBaseManager.intelPlanetaryParade4 == true || DataBaseManager.intelPlanetaryParade5 == true || DataBaseManager.intelPlanetaryParade6 == true) && isButtonPlanetarySequence == false)
         {
             isButtonPlanetarySequence = true;
-            DataBaseManager.buttonCountPlanetaryParade = DataBaseManager.gainEventInt;
+            IntelPageState.buttonCountPlanetaryParade = DataBaseManager.gainEventInt;
             DataBaseManager.gainEventInt += 1;
         }
         if ((DataBaseManager.intelNightmare1 == true || DataBaseManager.intelNightmare2 == true || DataBaseManager.intelNightmare3 == true || DataBaseManager.intelNightmare4 == true || DataBaseManager.intelNightmare5 == true || DataBaseManager.intelNightmare6 == true) && isButtonNightmare == false)
         {
             isButtonNightmare = true;
-            DataBaseManager.buttonCountNightmare = DataBaseManager.gainEventInt;
+            IntelPageState.buttonCountNightmare = DataBaseManager.gainEventInt;
             DataBaseManager.gainEventInt += 1;
         }
         if ((DataBaseManager.intelParanoia1 == true || DataBaseManager.intelParanoia2 == true || DataBaseManager.intelParanoia3 == true || DataBaseManager.intelParanoia4 == true || DataBaseManager.intelParanoia5 == true || DataBaseManager.intelParanoia6 == true) && isButtonParanoia == false)
         {
             isButtonParanoia = true;
-            DataBaseManager.buttonCountParanoia = DataBaseManager.gainEventInt;
+            IntelPageState.buttonCountParanoia = DataBaseManager.gainEventInt;
             DataBaseManager.gainEventInt += 1;
         }
         if ((DataBaseManager.intelInsomnia1 == true || DataBaseManager.intelInsomnia2 == true || DataBaseManager.intelInsomnia3 == true || DataBaseManager.intelInsomnia4 == true || DataBaseManager.intelInsomnia5 == true || DataBaseManager.intelInsomnia6 == true) && isButtonInsomnia == false)
         {
             isButtonInsomnia = true;
-            DataBaseManager.buttonCountInsomnia = DataBaseManager.gainEventInt;
+            IntelPageState.buttonCountInsomnia = DataBaseManager.gainEventInt;
             DataBaseManager.gainEventInt += 1;
         }
         if ((DataBaseManager.intelSewerGhostStory1 == true || DataBaseManager.intelSewerGhostStory2 == true || DataBaseManager.intelSewerGhostStory3 == true || DataBaseManager.intelSewerGhostStory4 == true || DataBaseManager.intelSewerGhostStory5 == true || DataBaseManager.intelSewerGhostStory6 == true) && isButtonSewerGhostStory == false)
         {
             isButtonSewerGhostStory = true;
-            DataBaseManager.buttonCountSewerGhostStory = DataBaseManager.gainEventInt;
+            IntelPageState.buttonCountSewerGhostStory = DataBaseManager.gainEventInt;
             DataBaseManager.gainEventInt += 1;
         }
         if ((DataBaseManager.intelMissingPeople1 == true || DataBaseManager.intelMissingPeople2 == true || DataBaseManager.intelMissingPeople3 == true || DataBaseManager.intelMissingPeople4 == true || DataBaseManager.intelMissingPeople5 == true || DataBaseManager.intelMissingPeople6 == true) && isButtonMissingPeople == false)
         {
             isButtonMissingPeople = true;
-            DataBaseManager.buttonCountMissingPeople = DataBaseManager.gainEventInt;
+            IntelPageState.buttonCountMissingPeople = DataBaseManager.gainEventInt;
             DataBaseManager.gainEventInt += 1;
         }
         if ((DataBaseManager.intelFishySmell1 == true || DataBaseManager.intelFishySmell2 == true || DataBaseManager.intelFishySmell3 == true || DataBaseManager.intelFishySmell4 == true || DataBaseManager.intelFishySmell5 == true || DataBaseManager.intelFishySmell6 == true) && isButtonFishySmell == false)
         {
             isButtonFishySmell = true;
-            DataBaseManager.buttonCountFishySmell = DataBaseManager.gainEventInt;
+            IntelPageState.buttonCountFishySmell = DataBaseManager.gainEventInt;
             DataBaseManager.gainEventInt += 1;
         }
         if ((DataBaseManager.intelRiverWaterQuality1 == true || DataBaseManager.intelRiverWaterQuality2 == true || DataBaseManager.intelRiverWaterQuality3 == true || DataBaseManager.intelRiverWaterQuality4 == true || DataBaseManager.intelRiverWaterQuality5 == true || DataBaseManager.intelRiverWaterQuality6 == true) && isButtonRiverWaterQuality == false)
         {
             isButtonRiverWaterQuality = true;
-            DataBaseManager.buttonCountRiverWaterQuality = DataBaseManager.gainEventInt;
+            IntelPageState.buttonCountRiverWaterQuality = DataBaseManager.gainEventInt;
             DataBaseManager.gainEventInt += 1;
         }
         if ((DataBaseManager.intelCreepyEyes1 == true || DataBaseManager.intelCreepyEyes2 == true || DataBaseManager.intelCreepyEyes3 == true || DataBaseManager.intelCreepyEyes4 == true || DataBaseManager.intelCreepyEyes5 == true || DataBaseManager.intelCreepyEyes6 == true) && isButtonCreepyEyes == false)
         {
             isButtonCreepyEyes = true;
-            DataBaseManager.buttonCountCreepyEyes = DataBaseManager.gainEventInt;
+            IntelPageState.buttonCountCreepyEyes = DataBaseManager.gainEventInt;
             DataBaseManager.gainEventInt += 1;
         }
 
         if ((DataBaseManager.intelSafe1 == true || DataBaseManager.intelSafe2 == true || DataBaseManager.intelSafe3 == true || DataBaseManager.intelSafe4 == true || DataBaseManager.intelSafe5 == true || DataBaseManager.intelSafe6 == true) && isButtonSafe == false)
         {
             isButtonSafe = true;
-            DataBaseManager.buttonCountSafe = DataBaseManager.gainEventInt;
+            IntelPageState.buttonCountSafe = DataBaseManager.gainEventInt;
             DataBaseManager.gainEventInt += 1;
         }
 
         if ((DataBaseManager.intelMurderCase1 == true || DataBaseManager.intelMurderCase2 == true || DataBaseManager.intelMurderCase3 == true || DataBaseManager.intelMurderCase4 == true || DataBaseManager.intelMurderCase5 == true || DataBaseManager.intelMurderCase6 == true) && isButtonMurderCase == false)
         {
             isButtonMurderCase = true;
-            DataBaseManager.buttonCountMurderCase = DataBaseManager.gainEventInt;
+            IntelPageState.buttonCountMurderCase = DataBaseManager.gainEventInt;
             DataBaseManager.gainEventInt += 1;
         }
     }
     void DetailUpdate()
     {
 
-        if (DataBaseManager.buttonCountPlanetaryParade != -1)
+        if (IntelPageState.buttonCountPlanetaryParade != -1)
         {
             buttonPlanetarySequence.SetActive(true);
-            buttonPlanetarySequence.transform.SetSiblingIndex(DataBaseManager.buttonCountPlanetaryParade);
+            buttonPlanetarySequence.transform.SetSiblingIndex(IntelPageState.buttonCountPlanetaryParade);
         }
-        if (DataBaseManager.buttonCountNightmare != -1)
+        if (IntelPageState.buttonCountNightmare != -1)
         {
             buttonNightmare.SetActive(true);
-            buttonNightmare.transform.SetSiblingIndex(DataBaseManager.buttonCountNightmare);
+            buttonNightmare.transform.SetSiblingIndex(IntelPageState.buttonCountNightmare);
         }
-        if (DataBaseManager.buttonCountParanoia != -1)
+        if (IntelPageState.buttonCountParanoia != -1)
         {
             buttonParanoia.SetActive(true);
-            buttonParanoia.transform.SetSiblingIndex(DataBaseManager.buttonCountParanoia);
+            buttonParanoia.transform.SetSiblingIndex(IntelPageState.buttonCountParanoia);
         }
-        if (DataBaseManager.buttonCountInsomnia != -1)
+        if (IntelPageState.buttonCountInsomnia != -1)
         {
             buttonInsomnia.SetActive(true);
-            buttonInsomnia.transform.SetSiblingIndex(DataBaseManager.buttonCountInsomnia);
+            buttonInsomnia.transform.SetSiblingIndex(IntelPageState.buttonCountInsomnia);
         }
-        if (DataBaseManager.buttonCountSewerGhostStory != -1)
+        if (IntelPageState.buttonCountSewerGhostStory != -1)
         {
             buttonSewerGhostStory.SetActive(true);
-            buttonSewerGhostStory.transform.SetSiblingIndex(DataBaseManager.buttonCountSewerGhostStory);
+            buttonSewerGhostStory.transform.SetSiblingIndex(IntelPageState.buttonCountSewerGhostStory);
         }
-        if (DataBaseManager.buttonCountFishySmell != -1)
+        if (IntelPageState.buttonCountFishySmell != -1)
         {
             buttonFishySmell.SetActive(true);
-            buttonFishySmell.transform.SetSiblingIndex(DataBaseManager.buttonCountFishySmell);
+            buttonFishySmell.transform.SetSiblingIndex(IntelPageState.buttonCountFishySmell);
         }
-        if (DataBaseManager.buttonCountMissingPeople != -1)
+        if (IntelPageState.buttonCountMissingPeople != -1)
         {
             buttonMissingPeople.SetActive(true);
-            buttonMissingPeople.transform.SetSiblingIndex(DataBaseManager.buttonCountMissingPeople);
+            buttonMissingPeople.transform.SetSiblingIndex(IntelPageState.buttonCountMissingPeople);
         }
 
 
-        if (DataBaseManager.buttonCountRiverWaterQuality != -1)
+        if (IntelPageState.buttonCountRiverWaterQuality != -1)
         {
             buttonRiverWaterQuality.SetActive(true);
-            buttonRiverWaterQuality.transform.SetSiblingIndex(DataBaseManager.buttonCountRiverWaterQuality);
+            buttonRiverWaterQuality.transform.SetSiblingIndex(IntelPageState.buttonCountRiverWaterQuality);
         }
-        if (DataBaseManager.buttonCountCreepyEyes != -1)
+        if (IntelPageState.buttonCountCreepyEyes != -1)
         {
             buttonCreepyEyes.SetActive(true);
-            buttonCreepyEyes.transform.SetSiblingIndex(DataBaseManager.buttonCountCreepyEyes);
+            buttonCreepyEyes.transform.SetSiblingIndex(IntelPageState.buttonCountCreepyEyes);
         }
  
-        if (DataBaseManager.buttonCountMurderCase != -1)
+        if (IntelPageState.buttonCountMurderCase != -1)
         {
             buttonMurderCase.SetActive(true);
-            buttonMurderCase.transform.SetSiblingIndex(DataBaseManager.buttonCountMurderCase);
+            buttonMurderCase.transform.SetSiblingIndex(IntelPageState.buttonCountMurderCase);
         }
-        if (DataBaseManager.buttonCountSafe != -1)
+        if (IntelPageState.buttonCountSafe != -1)
         {
             buttonSafe.SetActive(true);
-            buttonSafe.transform.SetSiblingIndex(DataBaseManager.buttonCountSafe);
+            buttonSafe.transform.SetSiblingIndex(IntelPageState.buttonCountSafe);
 
         }
         if (DataBaseManager.gainEventInt > 6)

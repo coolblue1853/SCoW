@@ -408,11 +408,11 @@ public class IntelEventDetail : MonoBehaviour
             countPlanetarySequence += 1;
         }
 
-        if (countPlanetarySequence > 2 && DataBaseManager.nowPagePlanetaryParade == 1)
+        if (countPlanetarySequence > 2 && IntelPageState.nowPagePlanetaryParade == 1)
         {
             nextButtonPlanetarySequence.SetActive(true);
         }
-        else if (countPlanetarySequence > 4 && DataBaseManager.nowPagePlanetaryParade == 2)
+        else if (countPlanetarySequence > 4 && IntelPageState.nowPagePlanetaryParade == 2)
         {
             nextButtonPlanetarySequence.SetActive(true);
         }
@@ -421,11 +421,11 @@ public class IntelEventDetail : MonoBehaviour
             nextButtonPlanetarySequence.SetActive(false);
         }
 
-        if (DataBaseManager.nowPagePlanetaryParade == 2)
+        if (IntelPageState.nowPagePlanetaryParade == 2)
         {
             prevButtonPlanetarySequence.SetActive(true);
         }
-        else if (DataBaseManager.nowPagePlanetaryParade == 3)
+        else if (IntelPageState.nowPagePlanetaryParade == 3)
         {
             prevButtonPlanetarySequence.SetActive(true);
         }
@@ -479,11 +479,11 @@ public class IntelEventDetail : MonoBehaviour
             countNightmare += 1;
         }
 
-        if (countNightmare > 2 && DataBaseManager.nowPageNightmare == 1)
+        if (countNightmare > 2 && IntelPageState.nowPageNightmare == 1)
         {
             nextButtonNightmare.SetActive(true);
         }
-        else if (countNightmare > 4 && DataBaseManager.nowPageNightmare == 2)
+        else if (countNightmare > 4 && IntelPageState.nowPageNightmare == 2)
         {
             nextButtonNightmare.SetActive(true);
         }
@@ -492,11 +492,11 @@ public class IntelEventDetail : MonoBehaviour
             nextButtonNightmare.SetActive(false);
         }
 
-        if (DataBaseManager.nowPageNightmare == 2)
+        if (IntelPageState.nowPageNightmare == 2)
         {
             prevButtonNightmare.SetActive(true);
         }
-        else if (DataBaseManager.nowPageNightmare == 3)
+        else if (IntelPageState.nowPageNightmare == 3)
         {
             prevButtonNightmare.SetActive(true);
         }
@@ -550,11 +550,11 @@ public class IntelEventDetail : MonoBehaviour
             countParanoia += 1;
         }
 
-        if (countParanoia > 2 && DataBaseManager.nowPageParanoia == 1)
+        if (countParanoia > 2 && IntelPageState.nowPageParanoia == 1)
         {
             nextButtonParanoia.SetActive(true);
         }
-        else if (countParanoia > 4 && DataBaseManager.nowPageParanoia == 2)
+        else if (countParanoia > 4 && IntelPageState.nowPageParanoia == 2)
         {
             nextButtonParanoia.SetActive(true);
         }
@@ -562,11 +562,11 @@ public class IntelEventDetail : MonoBehaviour
         {
             nextButtonParanoia.SetActive(false);
         }
-        if (DataBaseManager.nowPageParanoia == 2)
+        if (IntelPageState.nowPageParanoia == 2)
         {
             prevButtonParanoia.SetActive(true);
         }
-        else if (DataBaseManager.nowPageParanoia == 3)
+        else if (IntelPageState.nowPageParanoia == 3)
         {
             prevButtonParanoia.SetActive(true);
         }
@@ -620,11 +620,11 @@ public class IntelEventDetail : MonoBehaviour
             countInsomnia += 1;
         }
 
-        if (countInsomnia > 2 && DataBaseManager.nowPageInsomnia == 1)
+        if (countInsomnia > 2 && IntelPageState.nowPageInsomnia == 1)
         {
             nextButtonInsomnia.SetActive(true);
         }
-        else if (countInsomnia > 4 && DataBaseManager.nowPageInsomnia == 2)
+        else if (countInsomnia > 4 && IntelPageState.nowPageInsomnia == 2)
         {
             nextButtonInsomnia.SetActive(true);
         }
@@ -633,11 +633,11 @@ public class IntelEventDetail : MonoBehaviour
             nextButtonInsomnia.SetActive(false);
         }
 
-        if (DataBaseManager.nowPageInsomnia == 2)
+        if (IntelPageState.nowPageInsomnia == 2)
         {
             prevButtonInsomnia.SetActive(true);
         }
-        else if (DataBaseManager.nowPageInsomnia == 3)
+        else if (IntelPageState.nowPageInsomnia == 3)
         {
             prevButtonInsomnia.SetActive(true);
         }
@@ -691,11 +691,11 @@ public class IntelEventDetail : MonoBehaviour
             countSewerGhostStory += 1;
         }
 
-        if (countSewerGhostStory > 2 && DataBaseManager.nowPageSewerGhostStory == 1)
+        if (countSewerGhostStory > 2 && IntelPageState.nowPageSewerGhostStory == 1)
         {
             nextButtonSewerGhostStory.SetActive(true);
         }
-        else if (countSewerGhostStory > 4 && DataBaseManager.nowPageSewerGhostStory == 2)
+        else if (countSewerGhostStory > 4 && IntelPageState.nowPageSewerGhostStory == 2)
         {
             nextButtonSewerGhostStory.SetActive(true);
         }
@@ -704,11 +704,11 @@ public class IntelEventDetail : MonoBehaviour
             nextButtonSewerGhostStory.SetActive(false);
         }
 
-        if (DataBaseManager.nowPageSewerGhostStory == 2)
+        if (IntelPageState.nowPageSewerGhostStory == 2)
         {
             prevButtonSewerGhostStory.SetActive(true);
         }
-        else if (DataBaseManager.nowPageSewerGhostStory == 3)
+        else if (IntelPageState.nowPageSewerGhostStory == 3)
         {
             prevButtonSewerGhostStory.SetActive(true);
         }
@@ -762,11 +762,11 @@ public class IntelEventDetail : MonoBehaviour
             countMissingPeople += 1;
         }
 
-        if (countMissingPeople > 2 && DataBaseManager.nowPageMissingPeople == 1)
+        if (countMissingPeople > 2 && IntelPageState.nowPageMissingPeople == 1)
         {
             nextButtonMissingPeople.SetActive(true);
         }
-        else if (countMissingPeople > 4 && DataBaseManager.nowPageMissingPeople == 2)
+        else if (countMissingPeople > 4 && IntelPageState.nowPageMissingPeople == 2)
         {
             nextButtonMissingPeople.SetActive(true);
         }
@@ -775,11 +775,11 @@ public class IntelEventDetail : MonoBehaviour
             nextButtonMissingPeople.SetActive(false);
         }
 
-        if (DataBaseManager.nowPageMissingPeople == 2)
+        if (IntelPageState.nowPageMissingPeople == 2)
         {
             prevButtonMissingPeople.SetActive(true);
         }
-        else if (DataBaseManager.nowPageMissingPeople
+        else if (IntelPageState.nowPageMissingPeople
             == 3)
         {
             prevButtonMissingPeople.SetActive(true);
@@ -834,11 +834,11 @@ public class IntelEventDetail : MonoBehaviour
             countFishySmell += 1;
         }
 
-        if (countFishySmell > 2 && DataBaseManager.nowPageFishySmell == 1)
+        if (countFishySmell > 2 && IntelPageState.nowPageFishySmell == 1)
         {
             nextButtonFishySmell.SetActive(true);
         }
-        else if (countFishySmell > 4 && DataBaseManager.nowPageFishySmell == 2)
+        else if (countFishySmell > 4 && IntelPageState.nowPageFishySmell == 2)
         {
             nextButtonFishySmell.SetActive(true);
         }
@@ -847,11 +847,11 @@ public class IntelEventDetail : MonoBehaviour
             nextButtonFishySmell.SetActive(false);
         }
 
-        if (DataBaseManager.nowPageFishySmell == 2)
+        if (IntelPageState.nowPageFishySmell == 2)
         {
             prevButtonFishySmell.SetActive(true);
         }
-        else if (DataBaseManager.nowPageFishySmell
+        else if (IntelPageState.nowPageFishySmell
             == 3)
         {
             prevButtonFishySmell.SetActive(true);
@@ -906,11 +906,11 @@ public class IntelEventDetail : MonoBehaviour
             countRiverWaterQuality += 1;
         }
 
-        if (countRiverWaterQuality > 2 && DataBaseManager.nowPageRiverWaterQuality == 1)
+        if (countRiverWaterQuality > 2 && IntelPageState.nowPageRiverWaterQuality == 1)
         {
             nextButtonRiverWaterQuality.SetActive(true);
         }
-        else if (countRiverWaterQuality > 4 && DataBaseManager.nowPageRiverWaterQuality == 2)
+        else if (countRiverWaterQuality > 4 && IntelPageState.nowPageRiverWaterQuality == 2)
         {
             nextButtonRiverWaterQuality.SetActive(true);
         }
@@ -919,11 +919,11 @@ public class IntelEventDetail : MonoBehaviour
             nextButtonRiverWaterQuality.SetActive(false);
         }
 
-        if (DataBaseManager.nowPageRiverWaterQuality == 2)
+        if (IntelPageState.nowPageRiverWaterQuality == 2)
         {
             prevButtonRiverWaterQuality.SetActive(true);
         }
-        else if (DataBaseManager.nowPageRiverWaterQuality
+        else if (IntelPageState.nowPageRiverWaterQuality
             == 3)
         {
             prevButtonRiverWaterQuality.SetActive(true);
@@ -978,11 +978,11 @@ public class IntelEventDetail : MonoBehaviour
             countCreepyEyes += 1;
         }
 
-        if (countCreepyEyes > 2 && DataBaseManager.nowPageCreepyEyes == 1)
+        if (countCreepyEyes > 2 && IntelPageState.nowPageCreepyEyes == 1)
         {
             nextButtonCreepyEyes.SetActive(true);
         }
-        else if (countCreepyEyes > 4 && DataBaseManager.nowPageCreepyEyes == 2)
+        else if (countCreepyEyes > 4 && IntelPageState.nowPageCreepyEyes == 2)
         {
             nextButtonCreepyEyes.SetActive(true);
         }
@@ -991,11 +991,11 @@ public class IntelEventDetail : MonoBehaviour
             nextButtonCreepyEyes.SetActive(false);
         }
 
-        if (DataBaseManager.nowPageCreepyEyes == 2)
+        if (IntelPageState.nowPageCreepyEyes == 2)
         {
             prevButtonCreepyEyes.SetActive(true);
         }
-        else if (DataBaseManager.nowPageCreepyEyes == 3)
+        else if (IntelPageState.nowPageCreepyEyes == 3)
         {
             prevButtonCreepyEyes.SetActive(true);
         }
@@ -1050,11 +1050,11 @@ public class IntelEventDetail : MonoBehaviour
             countSafe += 1;
         }
 
-        if (countSafe > 2 && DataBaseManager.nowPageSafe == 1)
+        if (countSafe > 2 && IntelPageState.nowPageSafe == 1)
         {
             nextButtonSafe.SetActive(true);
         }
-        else if (countSafe > 4 && DataBaseManager.nowPageSafe == 2)
+        else if (countSafe > 4 && IntelPageState.nowPageSafe == 2)
         {
             nextButtonSafe.SetActive(true);
         }
@@ -1063,11 +1063,11 @@ public class IntelEventDetail : MonoBehaviour
             nextButtonSafe.SetActive(false);
         }
 
-        if (DataBaseManager.nowPageSafe == 2)
+        if (IntelPageState.nowPageSafe == 2)
         {
             prevButtonSafe.SetActive(true);
         }
-        else if (DataBaseManager.nowPageSafe == 3)
+        else if (IntelPageState.nowPageSafe == 3)
         {
             prevButtonSafe.SetActive(true);
         }
@@ -1121,11 +1121,11 @@ public class IntelEventDetail : MonoBehaviour
             countMurderCase += 1;
         }
 
-        if (countMurderCase > 2 && DataBaseManager.nowPageMurderCase == 1)
+        if (countMurderCase > 2 && IntelPageState.nowPageMurderCase == 1)
         {
             nextButtonMurderCase.SetActive(true);
         }
-        else if (countMurderCase > 4 && DataBaseManager.nowPageMurderCase == 2)
+        else if (countMurderCase > 4 && IntelPageState.nowPageMurderCase == 2)
         {
             nextButtonMurderCase.SetActive(true);
         }
@@ -1134,11 +1134,11 @@ public class IntelEventDetail : MonoBehaviour
             nextButtonMurderCase.SetActive(false);
         }
 
-        if (DataBaseManager.nowPageMurderCase == 2)
+        if (IntelPageState.nowPageMurderCase == 2)
         {
             prevButtonMurderCase.SetActive(true);
         }
-        else if (DataBaseManager.nowPageMurderCase == 3)
+        else if (IntelPageState.nowPageMurderCase == 3)
         {
             prevButtonMurderCase.SetActive(true);
         }
@@ -1151,7 +1151,7 @@ public class IntelEventDetail : MonoBehaviour
     {
         if (nowPage == "PlanetarySequence")
         {
-            if (DataBaseManager.nowPagePlanetaryParade == 1)
+            if (IntelPageState.nowPagePlanetaryParade == 1)
             {
                 if (countPlanetarySequence >= 6)
                 {
@@ -1176,9 +1176,9 @@ public class IntelEventDetail : MonoBehaviour
                     ResetPlanetarySequence();
                     planetarySequenceContents.transform.GetChild(5).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPagePlanetaryParade = 2;
+                IntelPageState.nowPagePlanetaryParade = 2;
             }
-            else if (DataBaseManager.nowPagePlanetaryParade == 2)
+            else if (IntelPageState.nowPagePlanetaryParade == 2)
             {
                 if (countPlanetarySequence >= 6)
                 {
@@ -1191,12 +1191,12 @@ public class IntelEventDetail : MonoBehaviour
                     ResetPlanetarySequence();
                     planetarySequenceContents.transform.GetChild(5).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPagePlanetaryParade = 3;
+                IntelPageState.nowPagePlanetaryParade = 3;
             }
         }
         if (nowPage == "Nightmare")
         {
-            if (DataBaseManager.nowPageNightmare == 1)
+            if (IntelPageState.nowPageNightmare == 1)
             {
                 if (countNightmare >= 6)
                 {
@@ -1221,9 +1221,9 @@ public class IntelEventDetail : MonoBehaviour
                     ResetNightmare();
                     nightmareContents.transform.GetChild(5).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageNightmare = 2;
+                IntelPageState.nowPageNightmare = 2;
             }
-            else if (DataBaseManager.nowPageNightmare == 2)
+            else if (IntelPageState.nowPageNightmare == 2)
             {
                 if (countNightmare >= 6)
                 {
@@ -1236,12 +1236,12 @@ public class IntelEventDetail : MonoBehaviour
                     ResetNightmare();
                     nightmareContents.transform.GetChild(5).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageNightmare = 3;
+                IntelPageState.nowPageNightmare = 3;
             }
         }
         if (nowPage == "Paranoia")
         {
-            if (DataBaseManager.nowPageParanoia == 1)
+            if (IntelPageState.nowPageParanoia == 1)
             {
                 if (countParanoia >= 6)
                 {
@@ -1266,9 +1266,9 @@ public class IntelEventDetail : MonoBehaviour
                     ResetParanoia();
                     paranoiaContents.transform.GetChild(5).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageParanoia = 2;
+                IntelPageState.nowPageParanoia = 2;
             }
-            else if (DataBaseManager.nowPageParanoia == 2)
+            else if (IntelPageState.nowPageParanoia == 2)
             {
                 if (countParanoia >= 6)
                 {
@@ -1281,12 +1281,12 @@ public class IntelEventDetail : MonoBehaviour
                     ResetParanoia();
                     paranoiaContents.transform.GetChild(5).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageParanoia = 3;
+                IntelPageState.nowPageParanoia = 3;
             }
         }
         if (nowPage == "Insomnia")
         {
-            if (DataBaseManager.nowPageInsomnia == 1)
+            if (IntelPageState.nowPageInsomnia == 1)
             {
                 if (countInsomnia >= 6)
                 {
@@ -1311,9 +1311,9 @@ public class IntelEventDetail : MonoBehaviour
                     ResetInsomnia();
                     insomniaContents.transform.GetChild(5).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageInsomnia = 2;
+                IntelPageState.nowPageInsomnia = 2;
             }
-            else if (DataBaseManager.nowPageInsomnia == 2)
+            else if (IntelPageState.nowPageInsomnia == 2)
             {
                 if (countInsomnia >= 6)
                 {
@@ -1326,12 +1326,12 @@ public class IntelEventDetail : MonoBehaviour
                     ResetInsomnia();
                     insomniaContents.transform.GetChild(5).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageInsomnia = 3;
+                IntelPageState.nowPageInsomnia = 3;
             }
         }
         if (nowPage == "SewerGhostStory")
         {
-            if (DataBaseManager.nowPageSewerGhostStory == 1)
+            if (IntelPageState.nowPageSewerGhostStory == 1)
             {
                 if (countSewerGhostStory >= 6)
                 {
@@ -1356,9 +1356,9 @@ public class IntelEventDetail : MonoBehaviour
                     ResetSewerGhostStory();
                     sewerGhostStoryContents.transform.GetChild(5).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageSewerGhostStory = 2;
+                IntelPageState.nowPageSewerGhostStory = 2;
             }
-            else if (DataBaseManager.nowPageSewerGhostStory == 2)
+            else if (IntelPageState.nowPageSewerGhostStory == 2)
             {
                 if (countSewerGhostStory >= 6)
                 {
@@ -1371,12 +1371,12 @@ public class IntelEventDetail : MonoBehaviour
                     ResetSewerGhostStory();
                     sewerGhostStoryContents.transform.GetChild(5).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageSewerGhostStory = 3;
+                IntelPageState.nowPageSewerGhostStory = 3;
             }
         }
         if (nowPage == "MissingPeople")
         {
-            if (DataBaseManager.nowPageMissingPeople == 1)
+            if (IntelPageState.nowPageMissingPeople == 1)
             {
                 if (countMissingPeople >= 6)
                 {
@@ -1401,9 +1401,9 @@ public class IntelEventDetail : MonoBehaviour
                     ResetMissingPeople();
                     missingPeopleContents.transform.GetChild(5).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageMissingPeople = 2;
+                IntelPageState.nowPageMissingPeople = 2;
             }
-            else if (DataBaseManager.nowPageMissingPeople == 2)
+            else if (IntelPageState.nowPageMissingPeople == 2)
             {
                 if (countMissingPeople >= 6)
                 {
@@ -1416,12 +1416,12 @@ public class IntelEventDetail : MonoBehaviour
                     ResetMissingPeople();
                     missingPeopleContents.transform.GetChild(5).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageMissingPeople = 3;
+                IntelPageState.nowPageMissingPeople = 3;
             }
         }
         if (nowPage == "FishySmell")
         {
-            if (DataBaseManager.nowPageFishySmell == 1)
+            if (IntelPageState.nowPageFishySmell == 1)
             {
                 if (countFishySmell >= 6)
                 {
@@ -1446,9 +1446,9 @@ public class IntelEventDetail : MonoBehaviour
                     ResetFishySmell();
                     fishySmellContents.transform.GetChild(5).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageFishySmell = 2;
+                IntelPageState.nowPageFishySmell = 2;
             }
-            else if (DataBaseManager.nowPageFishySmell == 2)
+            else if (IntelPageState.nowPageFishySmell == 2)
             {
                 if (countFishySmell >= 6)
                 {
@@ -1461,12 +1461,12 @@ public class IntelEventDetail : MonoBehaviour
                     ResetFishySmell();
                     fishySmellContents.transform.GetChild(5).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageFishySmell = 3;
+                IntelPageState.nowPageFishySmell = 3;
             }
         }
         if (nowPage == "RiverWaterQuality")
         {
-            if (DataBaseManager.nowPageRiverWaterQuality == 1)
+            if (IntelPageState.nowPageRiverWaterQuality == 1)
             {
                 if (countRiverWaterQuality >= 6)
                 {
@@ -1491,9 +1491,9 @@ public class IntelEventDetail : MonoBehaviour
                     ResetRiverWaterQuality();
                     riverWaterQualityContents.transform.GetChild(5).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageRiverWaterQuality = 2;
+                IntelPageState.nowPageRiverWaterQuality = 2;
             }
-            else if (DataBaseManager.nowPageRiverWaterQuality == 2)
+            else if (IntelPageState.nowPageRiverWaterQuality == 2)
             {
                 if (countRiverWaterQuality >= 6)
                 {
@@ -1506,12 +1506,12 @@ public class IntelEventDetail : MonoBehaviour
                     ResetRiverWaterQuality();
                     riverWaterQualityContents.transform.GetChild(5).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageRiverWaterQuality = 3;
+                IntelPageState.nowPageRiverWaterQuality = 3;
             }
         }
         if (nowPage == "CreepyEyes")
         {
-            if (DataBaseManager.nowPageCreepyEyes == 1)
+            if (IntelPageState.nowPageCreepyEyes == 1)
             {
                 if (countCreepyEyes >= 6)
                 {
@@ -1536,9 +1536,9 @@ public class IntelEventDetail : MonoBehaviour
                     ResetCreepyEyes();
                     creepyEyesContents.transform.GetChild(5).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageCreepyEyes = 2;
+                IntelPageState.nowPageCreepyEyes = 2;
             }
-            else if (DataBaseManager.nowPageCreepyEyes == 2)
+            else if (IntelPageState.nowPageCreepyEyes == 2)
             {
                 if (countCreepyEyes >= 6)
                 {
@@ -1551,13 +1551,13 @@ public class IntelEventDetail : MonoBehaviour
                     ResetCreepyEyes();
                     creepyEyesContents.transform.GetChild(5).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageCreepyEyes = 3;
+                IntelPageState.nowPageCreepyEyes = 3;
             }
         }
 
         if (nowPage == "Safe")
         {
-            if (DataBaseManager.nowPageSafe == 1)
+            if (IntelPageState.nowPageSafe == 1)
             {
                 if (countSafe >= 6)
                 {
@@ -1582,9 +1582,9 @@ public class IntelEventDetail : MonoBehaviour
                     ResetSafe();
                     safeContents.transform.GetChild(5).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageSafe = 2;
+                IntelPageState.nowPageSafe = 2;
             }
-            else if (DataBaseManager.nowPageSafe == 2)
+            else if (IntelPageState.nowPageSafe == 2)
             {
                 if (countSafe >= 6)
                 {
@@ -1597,12 +1597,12 @@ public class IntelEventDetail : MonoBehaviour
                     ResetSafe();
                     safeContents.transform.GetChild(5).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageSafe = 3;
+                IntelPageState.nowPageSafe = 3;
             }
         }
         if (nowPage == "MurderCase")
         {
-            if (DataBaseManager.nowPageMurderCase == 1)
+            if (IntelPageState.nowPageMurderCase == 1)
             {
                 if (countMurderCase >= 6)
                 {
@@ -1627,9 +1627,9 @@ public class IntelEventDetail : MonoBehaviour
                     ResetMurderCase();
                     murderCaseContents.transform.GetChild(5).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageMurderCase = 2;
+                IntelPageState.nowPageMurderCase = 2;
             }
-            else if (DataBaseManager.nowPageMurderCase == 2)
+            else if (IntelPageState.nowPageMurderCase == 2)
             {
                 if (countMurderCase >= 6)
                 {
@@ -1642,7 +1642,7 @@ public class IntelEventDetail : MonoBehaviour
                     ResetMurderCase();
                     murderCaseContents.transform.GetChild(5).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageMurderCase = 3;
+                IntelPageState.nowPageMurderCase = 3;
             }
         }
     }
@@ -1650,7 +1650,7 @@ public class IntelEventDetail : MonoBehaviour
     {
         if (nowPage == "PlanetarySequence")
         {
-            if (DataBaseManager.nowPagePlanetaryParade == 2)
+            if (IntelPageState.nowPagePlanetaryParade == 2)
             {
                 if (countPlanetarySequence >= 6)
                 {
@@ -1677,9 +1677,9 @@ public class IntelEventDetail : MonoBehaviour
                     planetarySequenceContents.transform.GetChild(4).gameObject.SetActive(true);
                 }
 
-                DataBaseManager.nowPagePlanetaryParade = 1;
+                IntelPageState.nowPagePlanetaryParade = 1;
             }
-            else if (DataBaseManager.nowPagePlanetaryParade == 3)
+            else if (IntelPageState.nowPagePlanetaryParade == 3)
             {
                 if (countPlanetarySequence >= 6)
                 {
@@ -1693,12 +1693,12 @@ public class IntelEventDetail : MonoBehaviour
                     planetarySequenceContents.transform.GetChild(3).gameObject.SetActive(true);
                     planetarySequenceContents.transform.GetChild(4).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPagePlanetaryParade = 2;
+                IntelPageState.nowPagePlanetaryParade = 2;
             }
         }
         if (nowPage == "Nightmare")
         {
-            if (DataBaseManager.nowPageNightmare == 2)
+            if (IntelPageState.nowPageNightmare == 2)
             {
                 if (countNightmare >= 6)
                 {
@@ -1725,9 +1725,9 @@ public class IntelEventDetail : MonoBehaviour
                     nightmareContents.transform.GetChild(4).gameObject.SetActive(true);
                 }
 
-                DataBaseManager.nowPageNightmare = 1;
+                IntelPageState.nowPageNightmare = 1;
             }
-            else if (DataBaseManager.nowPageNightmare == 3)
+            else if (IntelPageState.nowPageNightmare == 3)
             {
                 if (countNightmare >= 6)
                 {
@@ -1741,12 +1741,12 @@ public class IntelEventDetail : MonoBehaviour
                     nightmareContents.transform.GetChild(3).gameObject.SetActive(true);
                     nightmareContents.transform.GetChild(4).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageNightmare = 2;
+                IntelPageState.nowPageNightmare = 2;
             }
         }
         if (nowPage == "Paranoia")
         {
-            if (DataBaseManager.nowPageParanoia == 2)
+            if (IntelPageState.nowPageParanoia == 2)
             {
                 if (countParanoia >= 6)
                 {
@@ -1773,9 +1773,9 @@ public class IntelEventDetail : MonoBehaviour
                     paranoiaContents.transform.GetChild(4).gameObject.SetActive(true);
                 }
 
-                DataBaseManager.nowPageParanoia = 1;
+                IntelPageState.nowPageParanoia = 1;
             }
-            else if (DataBaseManager.nowPageParanoia == 3)
+            else if (IntelPageState.nowPageParanoia == 3)
             {
                 if (countParanoia >= 6)
                 {
@@ -1789,12 +1789,12 @@ public class IntelEventDetail : MonoBehaviour
                     paranoiaContents.transform.GetChild(3).gameObject.SetActive(true);
                     paranoiaContents.transform.GetChild(4).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageParanoia = 2;
+                IntelPageState.nowPageParanoia = 2;
             }
         }
         if (nowPage == "Insomnia")
         {
-            if (DataBaseManager.nowPageInsomnia == 2)
+            if (IntelPageState.nowPageInsomnia == 2)
             {
                 if (countInsomnia >= 6)
                 {
@@ -1821,9 +1821,9 @@ public class IntelEventDetail : MonoBehaviour
                     insomniaContents.transform.GetChild(4).gameObject.SetActive(true);
                 }
 
-                DataBaseManager.nowPageInsomnia = 1;
+                IntelPageState.nowPageInsomnia = 1;
             }
-            else if (DataBaseManager.nowPageInsomnia == 3)
+            else if (IntelPageState.nowPageInsomnia == 3)
             {
                 if (countInsomnia >= 6)
                 {
@@ -1837,12 +1837,12 @@ public class IntelEventDetail : MonoBehaviour
                     insomniaContents.transform.GetChild(3).gameObject.SetActive(true);
                     insomniaContents.transform.GetChild(4).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageInsomnia = 2;
+                IntelPageState.nowPageInsomnia = 2;
             }
         }
         if (nowPage == "SewerGhostStory")
         {
-            if (DataBaseManager.nowPageSewerGhostStory == 2)
+            if (IntelPageState.nowPageSewerGhostStory == 2)
             {
                 if (countSewerGhostStory >= 6)
                 {
@@ -1869,9 +1869,9 @@ public class IntelEventDetail : MonoBehaviour
                     sewerGhostStoryContents.transform.GetChild(4).gameObject.SetActive(true);
                 }
 
-                DataBaseManager.nowPageSewerGhostStory = 1;
+                IntelPageState.nowPageSewerGhostStory = 1;
             }
-            else if (DataBaseManager.nowPageSewerGhostStory == 3)
+            else if (IntelPageState.nowPageSewerGhostStory == 3)
             {
                 if (countSewerGhostStory >= 6)
                 {
@@ -1885,12 +1885,12 @@ public class IntelEventDetail : MonoBehaviour
                     sewerGhostStoryContents.transform.GetChild(3).gameObject.SetActive(true);
                     sewerGhostStoryContents.transform.GetChild(4).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageSewerGhostStory = 2;
+                IntelPageState.nowPageSewerGhostStory = 2;
             }
         }
         if (nowPage == "MissingPeople")
         {
-            if (DataBaseManager.nowPageMissingPeople == 2)
+            if (IntelPageState.nowPageMissingPeople == 2)
             {
                 if (countMissingPeople >= 6)
                 {
@@ -1917,9 +1917,9 @@ public class IntelEventDetail : MonoBehaviour
                     missingPeopleContents.transform.GetChild(4).gameObject.SetActive(true);
                 }
 
-                DataBaseManager.nowPageMissingPeople = 1;
+                IntelPageState.nowPageMissingPeople = 1;
             }
-            else if (DataBaseManager.nowPageMissingPeople == 3)
+            else if (IntelPageState.nowPageMissingPeople == 3)
             {
                 if (countMissingPeople >= 6)
                 {
@@ -1933,12 +1933,12 @@ public class IntelEventDetail : MonoBehaviour
                     missingPeopleContents.transform.GetChild(3).gameObject.SetActive(true);
                     missingPeopleContents.transform.GetChild(4).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageMissingPeople = 2;
+                IntelPageState.nowPageMissingPeople = 2;
             }
         }
         if (nowPage == "FishySmell")
         {
-            if (DataBaseManager.nowPageFishySmell == 2)
+            if (IntelPageState.nowPageFishySmell == 2)
             {
                 if (countFishySmell >= 6)
                 {
@@ -1965,9 +1965,9 @@ public class IntelEventDetail : MonoBehaviour
                     fishySmellContents.transform.GetChild(4).gameObject.SetActive(true);
                 }
 
-                DataBaseManager.nowPageFishySmell = 1;
+                IntelPageState.nowPageFishySmell = 1;
             }
-            else if (DataBaseManager.nowPageFishySmell == 3)
+            else if (IntelPageState.nowPageFishySmell == 3)
             {
                 if (countFishySmell >= 6)
                 {
@@ -1981,12 +1981,12 @@ public class IntelEventDetail : MonoBehaviour
                     fishySmellContents.transform.GetChild(3).gameObject.SetActive(true);
                     fishySmellContents.transform.GetChild(4).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageFishySmell = 2;
+                IntelPageState.nowPageFishySmell = 2;
             }
         }
         if (nowPage == "RiverWaterQuality")
         {
-            if (DataBaseManager.nowPageRiverWaterQuality == 2)
+            if (IntelPageState.nowPageRiverWaterQuality == 2)
             {
                 if (countRiverWaterQuality >= 6)
                 {
@@ -2013,9 +2013,9 @@ public class IntelEventDetail : MonoBehaviour
                     riverWaterQualityContents.transform.GetChild(4).gameObject.SetActive(true);
                 }
 
-                DataBaseManager.nowPageRiverWaterQuality = 1;
+                IntelPageState.nowPageRiverWaterQuality = 1;
             }
-            else if (DataBaseManager.nowPageRiverWaterQuality == 3)
+            else if (IntelPageState.nowPageRiverWaterQuality == 3)
             {
                 if (countRiverWaterQuality >= 6)
                 {
@@ -2029,12 +2029,12 @@ public class IntelEventDetail : MonoBehaviour
                     riverWaterQualityContents.transform.GetChild(3).gameObject.SetActive(true);
                     riverWaterQualityContents.transform.GetChild(4).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageRiverWaterQuality = 2;
+                IntelPageState.nowPageRiverWaterQuality = 2;
             }
         }
         if (nowPage == "CreepyEyes")
         {
-            if (DataBaseManager.nowPageCreepyEyes == 2)
+            if (IntelPageState.nowPageCreepyEyes == 2)
             {
                 if (countCreepyEyes >= 6)
                 {
@@ -2061,9 +2061,9 @@ public class IntelEventDetail : MonoBehaviour
                     creepyEyesContents.transform.GetChild(4).gameObject.SetActive(true);
                 }
 
-                DataBaseManager.nowPageCreepyEyes = 1;
+                IntelPageState.nowPageCreepyEyes = 1;
             }
-            else if (DataBaseManager.nowPageCreepyEyes == 3)
+            else if (IntelPageState.nowPageCreepyEyes == 3)
             {
                 if (countCreepyEyes >= 6)
                 {
@@ -2077,13 +2077,13 @@ public class IntelEventDetail : MonoBehaviour
                     creepyEyesContents.transform.GetChild(3).gameObject.SetActive(true);
                     creepyEyesContents.transform.GetChild(4).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageCreepyEyes = 2;
+                IntelPageState.nowPageCreepyEyes = 2;
             }
         }
 
         if (nowPage == "Safe")
         {
-            if (DataBaseManager.nowPageSafe == 2)
+            if (IntelPageState.nowPageSafe == 2)
             {
                 if (countSafe >= 6)
                 {
@@ -2110,9 +2110,9 @@ public class IntelEventDetail : MonoBehaviour
                     safeContents.transform.GetChild(4).gameObject.SetActive(true);
                 }
 
-                DataBaseManager.nowPageSafe = 1;
+                IntelPageState.nowPageSafe = 1;
             }
-            else if (DataBaseManager.nowPageSafe == 3)
+            else if (IntelPageState.nowPageSafe == 3)
             {
                 if (countSafe >= 6)
                 {
@@ -2126,12 +2126,12 @@ public class IntelEventDetail : MonoBehaviour
                     safeContents.transform.GetChild(3).gameObject.SetActive(true);
                     safeContents.transform.GetChild(4).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageSafe = 2;
+                IntelPageState.nowPageSafe = 2;
             }
         }
         if (nowPage == "MurderCase")
         {
-            if (DataBaseManager.nowPageMurderCase == 2)
+            if (IntelPageState.nowPageMurderCase == 2)
             {
                 if (countMurderCase >= 6)
                 {
@@ -2158,9 +2158,9 @@ public class IntelEventDetail : MonoBehaviour
                     murderCaseContents.transform.GetChild(4).gameObject.SetActive(true);
                 }
 
-                DataBaseManager.nowPageMurderCase = 1;
+                IntelPageState.nowPageMurderCase = 1;
             }
-            else if (DataBaseManager.nowPageMurderCase == 3)
+            else if (IntelPageState.nowPageMurderCase == 3)
             {
                 if (countMurderCase >= 6)
                 {
@@ -2174,7 +2174,7 @@ public class IntelEventDetail : MonoBehaviour
                     murderCaseContents.transform.GetChild(3).gameObject.SetActive(true);
                     murderCaseContents.transform.GetChild(4).gameObject.SetActive(true);
                 }
-                DataBaseManager.nowPageMurderCase = 2;
+                IntelPageState.nowPageMurderCase = 2;
             }
         }
     }
