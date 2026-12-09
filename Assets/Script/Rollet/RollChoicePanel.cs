@@ -1,4 +1,5 @@
 using System;
+using SCoW.Core.Ui;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -31,6 +32,7 @@ public sealed class RollChoicePanel : MonoBehaviour
     private int _focus;
     private int _shownFrame;
     private Action<Choice> _onPick;
+    private InputDeviceKind _shownDevice;
 
     public bool IsOpen { get { return gameObject.activeSelf; } }
 
@@ -118,6 +120,7 @@ public sealed class RollChoicePanel : MonoBehaviour
             _rows[i].gameObject.SetActive(i < _count);
         }
         _shownFrame = Time.frameCount;
+        _shownDevice = GameInput.LastDevice;
         gameObject.SetActive(true);
         Refresh();
     }
@@ -133,8 +136,23 @@ public sealed class RollChoicePanel : MonoBehaviour
         for (int i = 0; i < _count; i++)
         {
             bool f = i == _focus;
-            _rows[i].text = (f ? "> " : "  ") + _labels[i];
+            _rows[i].text = (f ? "> " : "  ") + KeyLabel(i) + " " + _labels[i];
             _rows[i].color = !_enabled[i] ? Disabled : (f ? Focused : Normal);
+        }
+    }
+
+    /// <summary>선택지 앞 글쇠. 패드는 실제 버튼(행운 X · 밀어붙이기 Y · 받아들이기 B), 그 외는 숫자(1~3).</summary>
+    private string KeyLabel(int i)
+    {
+        if (GameInput.LastDevice != InputDeviceKind.Gamepad)
+        {
+            return (i + 1).ToString();
+        }
+        switch (_choices[i])
+        {
+            case Choice.Luck: return "X";
+            case Choice.Push: return "Y";
+            default: return "B";
         }
     }
 
@@ -186,6 +204,12 @@ public sealed class RollChoicePanel : MonoBehaviour
             return;
         }
         int move = (GameInput.NavDownDown ? 1 : 0) - (GameInput.NavUpDown ? 1 : 0);
+        InputDeviceKind device = GameInput.LastDevice;
+        if (device != _shownDevice)
+        {
+            _shownDevice = device;
+            Refresh(); // 키보드 ↔ 패드로 바꾸면 글쇠 표기를 바꾼다
+        }
         if (move != 0 && _count > 0)
         {
             _focus = ((_focus + move) % _count + _count) % _count;

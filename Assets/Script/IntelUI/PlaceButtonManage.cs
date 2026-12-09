@@ -10,7 +10,7 @@ public class PlaceButtonManage : MonoBehaviour
         {
             ButtonDetail();
         }
-        int step = NotebookScroll.Step();
+        int step = NotebookScroll.Step(buttonRect != null ? buttonRect.transform : null);
         if (step < 0)
         {
             if (upButton2.activeInHierarchy)

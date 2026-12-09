@@ -12,7 +12,7 @@ public class EventButtonManage : MonoBehaviour
             DetailUpdate();
         }
 
-        int step = NotebookScroll.Step();
+        int step = NotebookScroll.Step(buttonRect != null ? buttonRect.transform : null);
         if (step < 0 && upButton.activeInHierarchy)
         {
             ClickUpButton();

@@ -12,7 +12,7 @@ public class CharacterButtonManage : MonoBehaviour
         {
             ButtonManage();
         }
-        int step = NotebookScroll.Step();
+        int step = NotebookScroll.Step(buttonRect != null ? buttonRect.transform : null);
         if (step < 0 && upButton.activeInHierarchy)
         {
             ClickUPButton();

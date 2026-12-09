@@ -11,7 +11,8 @@ public sealed partial class PartyBattleView
 
     private void Update()
     {
-        if (_blocked)
+        // 설정창·수첩 같은 패널이 열려 있으면 입력을 받지 않는다(열린 패널에서 누른 키가 전투 메뉴까지 가던 것, 솔로 전투와 같은 규칙).
+        if (_blocked || UiGate.Stack.Any)
         {
             return;
         }

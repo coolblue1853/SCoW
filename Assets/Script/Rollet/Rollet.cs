@@ -582,19 +582,19 @@ public partial class Rollet : MonoBehaviour
         int n = 0;
         choices[n] = RollChoicePanel.Choice.Luck;
         enabled[n] = need > 0;
-        labels[n] = need > 0 ? "1 Luck -" + need + " : Success  (Luck " + luck + ")"
-            : "1 Luck : need " + (resultInt - skillPoint) + ", limit " + DifficultyProfile.Active.LuckCap + ", have " + luck;
+        labels[n] = need > 0 ? "Luck -" + need + " : Success  (Luck " + luck + ")"
+            : "Luck : need " + (resultInt - skillPoint) + ", limit " + DifficultyProfile.Active.LuckCap + ", have " + luck;
         n++;
         if (canPush)
         {
             choices[n] = RollChoicePanel.Choice.Push;
             enabled[n] = true;
-            labels[n] = (n + 1) + " Push : reroll, if fail " + pushCost.Preview;
+            labels[n] = "Push : reroll, if fail " + pushCost.Preview;
             n++;
         }
         choices[n] = RollChoicePanel.Choice.Accept;
         enabled[n] = true;
-        labels[n] = (n + 1) + " Accept";
+        labels[n] = "Accept";
         n++;
         panel.Show(n, choices, labels, enabled, OnChoice);
     }

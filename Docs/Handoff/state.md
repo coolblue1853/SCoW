@@ -140,3 +140,8 @@
 - EditMode 959/961, 콘솔 error 0, 격리 Disable·씬 dirty=False. 스샷 `Docs/Screenshots/mouse_1209/`(untracked). 미검증: 패드, 칩(행운·밀어붙이기) 마우스, 키워드 실사용 대사, To-Do 수정 실플레이 재확인.
 
 - 12-09 persistent 이벤트 감사: `PersistentEventAudit`(SCoW/Audit/Persistent Events)로 씬 3개·프리팹 호출 693개 전수 판정. 새로 깨진 것은 `UseItemBox.CloseUseUI` 1건(메서드 추가), 나머지 145건은 의도적 방치(구 RightSide 프리팹·사운드 슬라이더 폴링·스킬 minus 코드 배선). 표는 Architecture.md 해당 절. EditMode 시험은 Explicit.
+
+- 12-09 패드·키보드 실입력 점검(격리·가상 장치 주입): 타이틀→생성→대사→선택행→판정(행운 X)→지도→수첩→KeywordPicker→설정→저장/불러오기(LB+십자)→파티 전투→사망→타이틀 슬롯 불러오기 패드 통과. 표는 UxImprove 마지막 절.
+- 수정 3건: 수첩 북마크를 키·패드로 열 수 없던 것(`BookmarkCursor`·`NotebookScroll.Step(list)`), 판정 칩 글쇠 패드 표기(X/Y/B), 설정창 연 채 키가 파티 전투 메뉴로 새던 것. EditMode 963/966(3 skip), 콘솔 error 0, 격리 Disable·세이브 불변.
+- 미검증: 밀어붙이기(Y)·칩 마우스 클릭, 키보드 판정 칩·사망 메뉴, 스킵 토글. 미수정 관찰: 생성 화면 설명 겹침, 월드 카드 "(Interaction - E)" 고정 문구, 대사 중 설정창 가림.
+

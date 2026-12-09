@@ -10,7 +10,7 @@ using UnityEngine.InputSystem.LowLevel;
 /// 누름→뗌을 서로 다른 프레임에 보낸다(WasPressedThisFrame 이 잡도록). 에디터 비포커스에서도 입력이 게임에 닿게 설정을 올리고 Teardown 에서 되돌린다.
 /// 사용(execute_code): VirtualInput.Setup(); VirtualInput.Seq("kb:Enter kb:Down pad:South"); VirtualInput.Teardown();
 /// 토큰: kb:<Key 이름>, pad:<GamepadButton 이름>(South·East·West·North·DpadUp·DpadDown·DpadLeft·DpadRight·LeftShoulder·RightShoulder·Start·Select·LeftStickButton·RightStickButton),
-/// pad:LTrigger·RTrigger(아날로그 1), pad:StickLeft/StickRight/StickUp/StickDown(왼쪽 스틱), wait:N(N*0.02초 대기). 토큰 사이 간격은 기본 hold+gap 시간(각 0.12초).
+/// 토큰@N(N*0.02초 누름 유지), shot:이름(그 시점 스샷, ShotDir), pad:A+B(동시 누름), pad:LTrigger·RTrigger(아날로그 1), pad:StickLeft/StickRight/StickUp/StickDown(왼쪽 스틱), wait:N(N*0.02초 대기). 토큰 사이 간격은 기본 hold+gap 시간(각 0.12초).
 /// </summary>
 public static class VirtualInput
 {
@@ -221,6 +221,9 @@ public static class VirtualInput
 
     public static bool Trace;
 
+    /// <summary>shot: 토큰이 저장할 Docs/Screenshots 하위 폴더.</summary>
+    public static string ShotDir = "pad_1209";
+
     /// <summary>
     /// 에디터가 비포커스(최소화)면 Input System 이 앱 포커스 없음으로 보고 동적 업데이트로 이벤트를 처리하지 않는다(액션이 안 움직임).
     /// 내부 InputManager 에 포커스를 알려 준다(reflection). 매 프레임 재확인(실제 포커스 이벤트가 되돌릴 수 있다).
@@ -316,6 +319,16 @@ public static class VirtualInput
             return;
         }
 
+        int at = _current.Token.IndexOf('@');
+        if (at > 0)
+        {
+            // 토큰@N: N*0.02초 동안 누르고 있는다(스킵 길게 누르기·스틱 이동 등)
+            int n2;
+            int.TryParse(_current.Token.Substring(at + 1), out n2);
+            _current.Hold = n2 * 0.02f;
+            _current.Token = _current.Token.Substring(0, at);
+        }
+
         Apply(_current.Token, true);
     }
 
@@ -329,6 +342,17 @@ public static class VirtualInput
         int c = token.IndexOf(':');
         string dev = token.Substring(0, c);
         string name = token.Substring(c + 1);
+        if (dev == "shot")
+        {
+            // shot:이름 -> Docs/Screenshots/pad_1209/이름.png (순서대로 찍히므로 입력 뒤 화면 확인용)
+            if (down)
+            {
+                ScreenCapture.CaptureScreenshot("Docs/Screenshots/" + ShotDir + "/" + name + ".png");
+            }
+
+            return;
+        }
+
         if (dev == "kb")
         {
             Key key;
@@ -372,14 +396,19 @@ public static class VirtualInput
                     case "StickUp": st.leftStick = new Vector2(0f, 1f); break;
                     case "StickDown": st.leftStick = new Vector2(0f, -1f); break;
                     default:
-                        GamepadButton b;
-                        if (!System.Enum.TryParse(name, true, out b))
+                        // 칩 조합: pad:LeftShoulder+DpadDown 처럼 + 로 여러 버튼 동시 누름
+                        foreach (string part in name.Split('+'))
                         {
-                            LogBuf.AppendLine("bad button " + name);
-                            return;
+                            GamepadButton b;
+                            if (!System.Enum.TryParse(part, true, out b))
+                            {
+                                LogBuf.AppendLine("bad button " + part);
+                                return;
+                            }
+
+                            st.buttons |= 1u << (int)b;
                         }
 
-                        st.buttons = 1u << (int)b;
                         break;
                 }
             }
