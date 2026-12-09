@@ -160,7 +160,7 @@ public class BattleRollet : MonoBehaviour
         rolletSetUi.SetActive(true);
         //플레이어
         this.skill.text = skill;
-        point.text = point_sting + " : " + point_int;
+        point.text = SCoW.Core.Ui.SkillLabel.Of(point_sting, false) + " : " + point_int;
         //적
         enemySubject = EnemyName;
         enemySkill.text = E_skill;

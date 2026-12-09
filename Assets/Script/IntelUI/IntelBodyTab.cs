@@ -214,6 +214,7 @@ public static class IntelBodyTab
         _panel.transform.SetAsLastSibling(); // 할 일 창 위에 겹친다
         _open = true;
         _tabImage.color = TabOn;
+        IntelTodoTab.RefreshTabColor();
         HintBar.Push(HintOwner, BodyHints);
         Refresh();
         _panel.SetActive(true);
@@ -236,6 +237,7 @@ public static class IntelBodyTab
         {
             _tabImage.color = TabOff;
         }
+        IntelTodoTab.RefreshTabColor();
     }
 
     /// <summary>수첩 할 일 키: 할 일 -> 몸(켜짐일 때) -> 닫기.</summary>

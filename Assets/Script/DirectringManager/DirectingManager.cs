@@ -567,6 +567,7 @@ public class DirectingManager : MonoBehaviour
         if (DataBaseManager.endingSwin == true && DataBaseManager.isActiveDialog1 == false)
         {
             DataBaseManager.endingSwin = false;
+            InteractionController.ResetSwimAttempts();
             Rollet.Instance.SetRollet("Fabian : Swimming", "Swin", DataBaseManager.swimingPoint, "dialog");
         }
         if (DataBaseManager.endingLadderSan == true && DataBaseManager.isActiveDialog1 == false)

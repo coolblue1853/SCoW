@@ -180,7 +180,7 @@ namespace SCoW.Core.State
             sb.Append(e.Label);
             if (!string.IsNullOrEmpty(e.Skill))
             {
-                sb.Append(" (").Append(e.Skill).Append(' ').Append(e.Target).Append(')');
+                sb.Append(" (").Append(SCoW.Core.Ui.SkillLabel.Of(e.Skill, korean)).Append(' ').Append(e.Target).Append(')');
             }
             sb.Append(korean ? " 굴림 " : " rolled ").Append(e.Roll).Append(" -> ").Append(LevelName(e.Level, korean));
             if (e.Pushed)

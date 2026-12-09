@@ -142,7 +142,7 @@ public sealed class TimeHudView : MonoBehaviour
 
     private void Update()
     {
-        bool show = SceneRouter.IsActive(SceneIds.Main) && SettingsService.Current.ShowTimeHud && !_compact && !InSoloBattle(); // 전투 중에는 턴 게이지·패널과 겹치므로 숨긴다(파티=compact, 솔로=startBattle)
+        bool show = SceneRouter.IsActive(SceneIds.Main) && SettingsService.Current.ShowTimeHud && !_compact && !InSoloBattle() && !CoveredByPanel(); // 전투 중에는 턴 게이지·패널과 겹치므로 숨기고(파티=compact, 솔로=startBattle), 수첩·지도·사망 메뉴 위로 비치지 않게 숨긴다
         if (_panel.activeSelf != show)
         {
             _panel.SetActive(show);
@@ -155,6 +155,13 @@ public sealed class TimeHudView : MonoBehaviour
         {
             Refresh();
         }
+    }
+
+    /// <summary>수첩·지도·사망 메뉴가 열려 있으면 그 위로 비치지 않게 숨긴다.</summary>
+    private static bool CoveredByPanel()
+    {
+        SCoW.Core.Ui.UiStack stack = UiGate.Stack;
+        return stack.Contains(SCoW.Core.Ui.PanelKind.Intel) || stack.Contains(SCoW.Core.Ui.PanelKind.Map) || stack.Contains(SCoW.Core.Ui.PanelKind.Death);
     }
 
     private static bool InSoloBattle()

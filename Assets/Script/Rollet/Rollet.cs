@@ -175,11 +175,11 @@ public partial class Rollet : MonoBehaviour
         this.skill.text = skill;
         if (skill != "??? : Deftness")
         {
-            point.text = point_sting + " : " + point_int;
+            point.text = SCoW.Core.Ui.SkillLabel.Of(point_sting, false) + " : " + point_int;
         }
         else
         {
-            point.text = point_sting + " : ???";
+            point.text = SCoW.Core.Ui.SkillLabel.Of(point_sting, false) + " : ???";
         }
         skillPoint = point_int;
         @string = point_sting;
@@ -336,7 +336,7 @@ public partial class Rollet : MonoBehaviour
         bool swap = choice != null && choice.Mode == AssistMode.Swap;
         growthSwapped = swap; // 동료 기능으로 바꿔 굴린 판정은 내 기능 체크로 치지 않는다
         skillPoint = swap ? SkillCheck.ClampTarget(choice.Skill) : fabianPoint;
-        point.text = pointName + " : " + skillPoint + (swap ? " (" + choice.Def.DisplayName + ")" : string.Empty);
+        point.text = SCoW.Core.Ui.SkillLabel.Of(pointName, false) + " : " + skillPoint + (swap ? " (" + choice.Def.DisplayName + ")" : string.Empty);
         RefreshExpect();
         if (_overhead)
         {

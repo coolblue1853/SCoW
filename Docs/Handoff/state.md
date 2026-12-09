@@ -120,3 +120,6 @@
 - 12-09 격리 세이브 모드: `SaveSandbox`(런타임, 기본 꺼짐)·`PlaytestSaveSandbox`(에디터) 추가. 사용 `EditorAutomation.md` §3. 사용자 세이브 파일 mtime·크기 불변 확인.
 - 12-09 전 구간 실플레이(격리): 타이틀→캐릭터 생성→1일차 대사→판정(머리 위 d100·행운/밀어붙이기/수락)→SAN 룰렛→지도 이동→수첩→F5/F9 저장·불러오기→하수도 파티 전투(가로 메뉴·d100 대결)→사망 메뉴→타이틀→새 게임 상태 리셋. 콘솔 error 0. 스샷 `Docs/Screenshots/fullflow_1209/`(커밋 안 함).
 - 12-09 관찰(미수정): 시간·목표 HUD 카드(TimeHudView, sortingOrder 80)가 수첩·지도·사망 메뉴 위/아래로 비친다. 수첩 탭 강조가 To-Do 에 머문 채 Body/Log 내용이 뜬다. 판정·사망 문구에 스킬 키 원문(`martialArtsPoint 30`)이 그대로 나온다. 수영 판정 실패는 성공할 때까지 재판정(HP -5 씩).
+
+- 12-09 격리 실플레이 발견 수정: ①`TimeHudView` 가 수첩·지도·사망 패널(UiGate.Stack) 열리면 숨김 ②수첩 몸·기록 탭이 열리면 To-Do 탭 강조 끔(`IntelTodoTab.RefreshTabColor`) ③`SkillLabel`(Core)+UiTerms `Skill_*` 24키(I2 동기화)로 판정 문구·사망 요약·룰렛 라벨의 스킬 키 원문 제거(룰렛은 영문 고정, 로그·사망은 언어별) ④수영 판정 최대 3번, 3번째 실패는 탈진 통과(HP 손실 적용·성공 대사, HP 0 이면 사망 유지) `JudgeSceneRules.Plan(sub,o,swimAttempt)`, Q-SWIM-1 ⑤파티 전투 파비안 쓰러짐→Fallen→Loss→nowHP 0→사망 메뉴 실플레이 정상(수정 없음).
+- EditMode 958/960(신규 6). 스샷 `Docs/Screenshots/fixes_1209/`(untracked). 미검증: 한국어 모드 로그 탭 표시, 수영 탈진 뒤 성공 대사 화면(대사창 숨긴 채 시험), 패드 LB/RB 실입력.

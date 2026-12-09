@@ -79,7 +79,7 @@ public partial class Rollet
             return;
         }
         _overheadAutoStart = !assistOpen; // 도움 칩이 있으면 고르는 동안 기다린다(옛 흐름처럼 확인 입력으로 시작)
-        DiceOverhead.Get().Open(pointName, skillPoint, OverheadHint(), subject == "PT_Fabian" ? BattleAnchor : DiceAnchor.ForPlayer(), resultEnd.font, _overheadAutoStart ? string.Empty : StartPrompt());
+        DiceOverhead.Get().Open(SCoW.Core.Ui.SkillLabel.Of(pointName, false), skillPoint, OverheadHint(), subject == "PT_Fabian" ? BattleAnchor : DiceAnchor.ForPlayer(), resultEnd.font, _overheadAutoStart ? string.Empty : StartPrompt());
     }
 
     private void SetPanelAlpha(float a)
@@ -167,7 +167,7 @@ public partial class Rollet
 
     private void OverheadRetarget()
     {
-        DiceOverhead.Get().SetTarget(pointName, skillPoint, OverheadHint());
+        DiceOverhead.Get().SetTarget(SCoW.Core.Ui.SkillLabel.Of(pointName, false), skillPoint, OverheadHint());
     }
 
     // 선택지(행운·밀어붙이기·받아들이기)는 DX-4 칩 전까지 같은 줄 목록을 주사위 밑에 띄운다(큰 액자 없이).

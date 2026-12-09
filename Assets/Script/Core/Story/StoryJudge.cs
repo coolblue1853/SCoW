@@ -61,13 +61,24 @@ namespace SCoW.Core.Story
         /// <summary>HP 5 감소(BillowUIManager.HpDown(5)).</summary>
         HpDown5 = 4,
         /// <summary>0.5초 뒤 수영 판정 다시(Rollet "Fabian : Swimming").</summary>
-        SwimRetry = 8
+        SwimRetry = 8,
+        /// <summary>수영 판정이 <see cref="JudgeSceneRules.SwimMaxAttempts"/> 번 모두 실패: 더 재판정하지 않고 탈진한 채로 건너간다(성공 대사로 진행, HP 손실은 이미 적용).</summary>
+        SwimExhausted = 16
     }
 
     public static class JudgeSceneRules
     {
-        /// <summary>sub = 판정 이름(옛 Sub_Dialog). 옛 RetrunDialogResult 가 결과에 따라 직접 하던 씬 부수효과.</summary>
+        /// <summary>수영 판정 최대 시도 횟수(첫 판정 + 재시도 2회). Q-SWIM-1 임시 가정.</summary>
+        public const int SwimMaxAttempts = 3;
+
+        /// <summary>sub = 판정 이름(옛 Sub_Dialog). 옛 RetrunDialogResult 가 결과에 따라 직접 하던 씬 부수효과(수영은 첫 시도로 본다).</summary>
         public static JudgeScene Plan(string sub, JudgeOutcome o)
+        {
+            return Plan(sub, o, 1);
+        }
+
+        /// <summary>swimAttempt = 이번이 몇 번째 수영 판정인가(1 부터). 수영 이외 판정에서는 쓰이지 않는다.</summary>
+        public static JudgeScene Plan(string sub, JudgeOutcome o, int swimAttempt)
         {
             switch (sub)
             {
@@ -78,7 +89,11 @@ namespace SCoW.Core.Story
                 case "Symbol : Break":
                     return JudgeScene.StoryDirecting;
                 case "Fabian : Swimming":
-                    return JudgeOutcomes.IsFail(o) ? (JudgeScene.HpDown5 | JudgeScene.SwimRetry) : JudgeScene.None;
+                    if (!JudgeOutcomes.IsFail(o))
+                    {
+                        return JudgeScene.None;
+                    }
+                    return JudgeScene.HpDown5 | (swimAttempt >= SwimMaxAttempts ? JudgeScene.SwimExhausted : JudgeScene.SwimRetry);
             }
             return JudgeScene.None;
         }

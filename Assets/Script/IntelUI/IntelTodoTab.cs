@@ -129,6 +129,15 @@ public static class IntelTodoTab
         }
     }
 
+    /// <summary>할 일 탭 강조를 현재 열린 탭에 맞춘다(몸·기록 탭이 위에 겹쳐 열려 있으면 할 일 탭은 끈다).</summary>
+    public static void RefreshTabColor()
+    {
+        if (_tabImage != null)
+        {
+            _tabImage.color = (_open && !IntelBodyTab.IsOpen && !IntelLogTab.IsOpen) ? TabOn : TabOff;
+        }
+    }
+
     public static void Show(IntelManager im)
     {
         Ensure(im);

@@ -128,9 +128,9 @@ public partial class InteractionController : MonoBehaviour
     /// </summary>
     public void RetrunDialogResult(string Sub_Dialog, string result_End, string SanCheck = "")
     {
-        ApplyJudgeScene(Sub_Dialog, JudgeOutcomes.FromLegacy(result_End));
+        bool exhausted = ApplyJudgeScene(Sub_Dialog, JudgeOutcomes.FromLegacy(result_End));
         SewerFlow.ApplyPointRisk(Sub_Dialog, JudgeOutcomes.FromLegacy(result_End));
-        RunJudge(Sub_Dialog, result_End);
+        RunJudge(Sub_Dialog, exhausted ? JudgeOutcomes.LegacySuccess : result_End); // 수영 3연속 실패: 탈진한 채로 건너감(성공 대사)
         if (!string.IsNullOrEmpty(SanCheck))
         {
             RunJudge("SanCheck/" + SanCheck, result_End);
@@ -146,14 +146,35 @@ public partial class InteractionController : MonoBehaviour
         }
     }
 
-    /// <summary>상태(플래그·카운터)로 못 옮긴 씬 쪽 부수효과(JudgeSceneRules 가 정한 것)를 실행한다.</summary>
-    private void ApplyJudgeScene(string sub, JudgeOutcome outcome)
+    /// <summary>이번 수영 장면의 판정 횟수. 수영 장면은 DirectingManager(endingSwin)에서만 시작하고 그때 0 으로 돌리므로 사망·불러오기 뒤에 남아도 영향이 없다(세이브 안 함).</summary>
+    private static int _swimAttempt;
+
+    /// <summary>수영 판정 시도 횟수를 처음으로 돌린다(새 수영 장면 시작).</summary>
+    public static void ResetSwimAttempts()
     {
-        JudgeScene plan = JudgeSceneRules.Plan(sub, outcome);
+        _swimAttempt = 0;
+    }
+
+    /// <summary>수영 3연속 실패로 탈진 통과면 true(호출측이 성공 대사를 띄운다). HP 가 0 이하면 재시도·통과 없이 사망 흐름에 맡긴다.</summary>
+    /// <summary>상태(플래그·카운터)로 못 옮긴 씬 쪽 부수효과(JudgeSceneRules 가 정한 것)를 실행한다. 반환은 위 수영 탈진 통과 여부.</summary>
+    private bool ApplyJudgeScene(string sub, JudgeOutcome outcome)
+    {
+        if (sub == "Fabian : Swimming")
+        {
+            _swimAttempt = JudgeOutcomes.IsFail(outcome) ? _swimAttempt + 1 : 0;
+        }
+        JudgeScene plan = JudgeSceneRules.Plan(sub, outcome, _swimAttempt);
         if ((plan & JudgeScene.ConditionGood) != 0) { DataBaseManager.condition = "Good"; }
         if ((plan & JudgeScene.StoryDirecting) != 0) { DataBaseManager.storyDirecting = true; }
         if ((plan & JudgeScene.HpDown5) != 0) { BillowUIManager.Instance.HpDown(5); }
-        if ((plan & JudgeScene.SwimRetry) != 0) { Invoke("SwinCheckAgain", 0.5f); }
+        bool dead = DataBaseManager.nowHP <= 0;
+        if ((plan & JudgeScene.SwimRetry) != 0 && !dead) { Invoke("SwinCheckAgain", 0.5f); }
+        bool exhausted = (plan & JudgeScene.SwimExhausted) != 0 && !dead;
+        if ((plan & JudgeScene.SwimExhausted) != 0)
+        {
+            _swimAttempt = 0;
+        }
+        return exhausted;
     }
 
     void SwinCheckAgain()

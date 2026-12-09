@@ -1724,6 +1724,342 @@ MonoBehaviour:
       - "\uB300\uC131\uACF5"
       Flags: 0000000000000000
       Languages_Touch: []
+    - Term: Skill_str
+      TermType: 0
+      Description: 
+      Languages:
+      - Strength
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uADFC\uB825"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Skill_luck
+      TermType: 0
+      Description: 
+      Languages:
+      - Luck
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uD589\uC6B4"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Skill_sanity
+      TermType: 0
+      Description: 
+      Languages:
+      - Sanity
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC815\uC2E0\uB825"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Skill_health
+      TermType: 0
+      Description: 
+      Languages:
+      - Health
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uAC74\uAC15"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Skill_association
+      TermType: 0
+      Description: 
+      Languages:
+      - Idea
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC544\uC774\uB514\uC5B4"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Skill_observation
+      TermType: 0
+      Description: 
+      Languages:
+      - Observation
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uAD00\uCC30"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Skill_rhetoric
+      TermType: 0
+      Description: 
+      Languages:
+      - Rhetoric
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uD654\uC220"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Skill_analysis
+      TermType: 0
+      Description: 
+      Languages:
+      - Analysis
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uBD84\uC11D"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Skill_medicine
+      TermType: 0
+      Description: 
+      Languages:
+      - Medicine
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC758\uD559"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Skill_psychotherapy
+      TermType: 0
+      Description: 
+      Languages:
+      - Psychotherapy
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC2EC\uB9AC\uCE58\uB8CC"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Skill_occult
+      TermType: 0
+      Description: 
+      Languages:
+      - Occult
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC624\uCEEC\uD2B8"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Skill_disguise
+      TermType: 0
+      Description: 
+      Languages:
+      - Disguise
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uBCC0\uC7A5"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Skill_deftness
+      TermType: 0
+      Description: 
+      Languages:
+      - Deftness
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC190\uC7AC\uC8FC"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Skill_deftnesspoint
+      TermType: 0
+      Description: 
+      Languages:
+      - Deftness
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC190\uC7AC\uC8FC"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Skill_stealth
+      TermType: 0
+      Description: 
+      Languages:
+      - Stealth
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC740\uC2E0"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Skill_swin
+      TermType: 0
+      Description: 
+      Languages:
+      - Swimming
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC218\uC601"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Skill_swimingpoint
+      TermType: 0
+      Description: 
+      Languages:
+      - Swimming
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC218\uC601"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Skill_markmenshippoint
+      TermType: 0
+      Description: 
+      Languages:
+      - Marksmanship
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC0AC\uACA9"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Skill_gunshotpoint
+      TermType: 0
+      Description: 
+      Languages:
+      - Marksmanship
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uC0AC\uACA9"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Skill_martialartspoint
+      TermType: 0
+      Description: 
+      Languages:
+      - Martial Arts
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uACA9\uD22C"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Skill_martialart
+      TermType: 0
+      Description: 
+      Languages:
+      - Martial Arts
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uACA9\uD22C"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Skill_swordsmanship
+      TermType: 0
+      Description: 
+      Languages:
+      - Swordsmanship
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uAC80\uC220"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Skill_swordpoint
+      TermType: 0
+      Description: 
+      Languages:
+      - Swordsmanship
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uAC80\uC220"
+      Flags: 0000000000000000
+      Languages_Touch: []
+    - Term: Skill_counterattack
+      TermType: 0
+      Description: 
+      Languages:
+      - Counterattack
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uBC18\uACA9"
+      Flags: 0000000000000000
+      Languages_Touch: []
     CaseInsensitiveTerms: 0
     OnMissingTranslation: 1
     mTerm_AppName: 

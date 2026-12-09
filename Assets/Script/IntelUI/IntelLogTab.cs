@@ -112,6 +112,7 @@ public static class IntelLogTab
         _panel.transform.SetAsLastSibling();
         _open = true;
         _tabImage.color = TabOn;
+        IntelTodoTab.RefreshTabColor();
         HintBar.Push(HintOwner, LogHints);
         Refresh();
         _panel.SetActive(true);
@@ -134,6 +135,7 @@ public static class IntelLogTab
         {
             _tabImage.color = TabOff;
         }
+        IntelTodoTab.RefreshTabColor();
     }
 
     /// <summary>저장된 기록을 읽어 목록을 다시 만들고 맨 아래(최근)로 맞춘다.</summary>
