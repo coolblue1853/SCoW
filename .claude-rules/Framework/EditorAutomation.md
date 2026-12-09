@@ -39,3 +39,10 @@ bash Tools/u.sh call manage_camera '{"action":"screenshot","properties":{"includ
 - 사용자가 에디터로 플레이 중이면 에디터·코드·세이브를 건드리지 않는다. 버그는 플레이가 끝난 뒤 본다.
 - 세이브를 건드리는 시험은 세이브 파일을 먼저 백업하고, 끝나면 되돌린 뒤 md5 를 확인한다.
 - 에디터가 꺼져 있으면 묻지 말고 다시 켠다(사용자가 플레이 중이 아닐 때).
+
+## 3. 격리 세이브 모드 (12-09)
+- 목적: 전 구간 실플레이(새 게임~전투~사망~타이틀)를 사용자 슬롯·settings.es3·endings.es3 를 건드리지 않고 돌린다. 켜면 슬롯·settings·endings·readlog 가 `Temp/PlaytestSaves/`(git 무시)로 간다.
+- 켜기(플레이 진입 전, 편집 모드): execute_code `PlaytestSaveSandbox.Enable(true)`(true=폴더 비우기). 상태 `PlaytestSaveSandbox.Status()`, 끄기 `PlaytestSaveSandbox.Disable()`. SessionState 라 도메인 리로드·플레이 진입 때 다시 적용되고 에디터를 재시작하면 꺼진다. 끝나면 반드시 Disable.
+- 구현: 런타임 `SaveSandbox.Apply(dir)`(Assets/Script/Data)가 네 서비스의 `FilePrefix` 를 절대 폴더로 바꾼다(ES3 는 절대 경로 그대로 받음). 기본 꺼짐이라 빌드·일반 플레이 불변. ES3Defaults.asset 은 건드리지 않는다.
+- 범위 밖: I2 언어 선택은 PlayerPrefs(레지스트리)라 격리되지 않는다. 전후 `persistentDataPath` 파일의 mtime·크기를 비교해 불변을 확인한다(읽기 금지, stat 만).
+- 흐름 구동: `VirtualInput.Seq`(kb:E·S·Digit1=수첩·Digit2=지도·F5/F9=퀵세이브/로드(F9 두 번)·Q/R=수첩 탭) + `BattlePlaytestDriver.Setup/Begin/Resume/Stop`. 스샷은 `ScreenCapture.CaptureScreenshot("Docs/Screenshots/…")`(manage_camera 는 Assets/Screenshots 로 감).

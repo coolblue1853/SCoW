@@ -116,3 +116,7 @@
 
 - 12-09 P15c: Main 씬 비루트 9종의 무효 `Persist.Keep`(DDOL) 호출 제거(동작 불변). EditMode 952/954, Main 플레이에서 싱글턴 9종 생존·ResetData·수첩 OpenElla/NextPage 콘솔 game error 0, 세이브 파일 불변. `new MonoBehaviour` 경고 2건=서드파티 HealthSystem.cs:26.
 - 미검증: 타이틀→새 게임→대화·판정→사망 메뉴 타이틀 복귀 실클릭 전 구간(세이브 쓰기 위험으로 안 돌림), 수첩 페이지 2쪽 이상 실표시.
+
+- 12-09 격리 세이브 모드: `SaveSandbox`(런타임, 기본 꺼짐)·`PlaytestSaveSandbox`(에디터) 추가. 사용 `EditorAutomation.md` §3. 사용자 세이브 파일 mtime·크기 불변 확인.
+- 12-09 전 구간 실플레이(격리): 타이틀→캐릭터 생성→1일차 대사→판정(머리 위 d100·행운/밀어붙이기/수락)→SAN 룰렛→지도 이동→수첩→F5/F9 저장·불러오기→하수도 파티 전투(가로 메뉴·d100 대결)→사망 메뉴→타이틀→새 게임 상태 리셋. 콘솔 error 0. 스샷 `Docs/Screenshots/fullflow_1209/`(커밋 안 함).
+- 12-09 관찰(미수정): 시간·목표 HUD 카드(TimeHudView, sortingOrder 80)가 수첩·지도·사망 메뉴 위/아래로 비친다. 수첩 탭 강조가 To-Do 에 머문 채 Body/Log 내용이 뜬다. 판정·사망 문구에 스킬 키 원문(`martialArtsPoint 30`)이 그대로 나온다. 수영 판정 실패는 성공할 때까지 재판정(HP -5 씩).
