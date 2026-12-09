@@ -14,9 +14,11 @@ public static class IntelTodoTab
     private static readonly Vector2 TabSize = new Vector2(92f, 62f);
     private static readonly Color TabOff = new Color(0.36f, 0.27f, 0.18f, 1f);
     private static readonly Color TabOn = new Color(0.62f, 0.46f, 0.26f, 1f);
+    private static readonly Color LabelOff = new Color(1f, 1f, 1f, 0.55f); // 꺼진 탭은 글자도 흐리게(다른 탭이 열렸을 때 위 탭 강조가 남아 보이지 않게)
 
     private static GameObject _tab;
     private static Image _tabImage;
+    private static TextMeshProUGUI _tabLabel;
     private static GameObject _panel;
     private static TextMeshProUGUI _text;
     private static bool _open;
@@ -27,6 +29,7 @@ public static class IntelTodoTab
     {
         _tab = null;
         _tabImage = null;
+        _tabLabel = null;
         _panel = null;
         _text = null;
         _open = false;
@@ -73,7 +76,8 @@ public static class IntelTodoTab
         TextMeshProUGUI label = MakeText(_tab.transform, "Label", 18, TextAlignmentOptions.Center);
         label.textWrappingMode = TextWrappingModes.NoWrap;
         label.text = "To-Do";
-        label.color = Color.white;
+        label.color = LabelOff;
+        _tabLabel = label;
         Stretch(label.rectTransform, 0f);
 
         _panel = new GameObject("TodoPanel", typeof(RectTransform), typeof(Image));
@@ -134,7 +138,19 @@ public static class IntelTodoTab
     {
         if (_tabImage != null)
         {
-            _tabImage.color = (_open && !IntelBodyTab.IsOpen && !IntelLogTab.IsOpen) ? TabOn : TabOff;
+            SetTabLook(_open && !IntelBodyTab.IsOpen && !IntelLogTab.IsOpen);
+        }
+    }
+
+    private static void SetTabLook(bool on)
+    {
+        if (_tabImage != null)
+        {
+            _tabImage.color = on ? TabOn : TabOff;
+        }
+        if (_tabLabel != null)
+        {
+            _tabLabel.color = on ? Color.white : LabelOff;
         }
     }
 
@@ -155,7 +171,7 @@ public static class IntelTodoTab
         im.placeWindowOn.SetActive(false);
         SoundManager.Instance.ClickSoundPlay();
         _open = true;
-        _tabImage.color = TabOn;
+        SetTabLook(true);
         Refresh();
         _panel.SetActive(true);
     }
@@ -171,7 +187,7 @@ public static class IntelTodoTab
         }
         _open = false;
         _panel.SetActive(false);
-        _tabImage.color = TabOff;
+        SetTabLook(false);
         if (restore)
         {
             im.eventWindow.SetActive(_hadEvent);

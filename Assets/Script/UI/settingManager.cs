@@ -146,7 +146,24 @@ public class settingManager : MonoBehaviour
             toMainButton,
         };
         _view = SettingsView.Create((RectTransform)settingUi.transform, this, font, side);
+        PlaceToMainButton();
     }
+
+    /// <summary>`to Main` 버튼을 오른쪽 세로 버튼 열(저장 아래, 같은 85 간격)로 올린다. 원래 자리는 창 아래쪽 힌트 바와 겹쳤다(1280x720·1920x1080).</summary>
+    private void PlaceToMainButton()
+    {
+        Transform save = settingUi != null ? settingUi.transform.Find("SaveButton") : null;
+        RectTransform rt = toMainButton != null ? toMainButton.transform as RectTransform : null;
+        if (save == null || rt == null || rt.parent != settingUi.transform)
+        {
+            return;
+        }
+        RectTransform s = (RectTransform)save;
+        rt.anchoredPosition = new Vector2(s.anchoredPosition.x, s.anchoredPosition.y - ToMainStep);
+        rt.sizeDelta = s.sizeDelta;
+    }
+
+    private const float ToMainStep = 85f;
 
     private GameObject FindChildObject(string childName)
     {
