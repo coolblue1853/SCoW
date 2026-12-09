@@ -6,7 +6,7 @@ using SCoW.Core.State;
 public class DataBaseManager : MonoBehaviour
 {
     // P3 파사드: 영구 상태(플래그·카운터·텍스트)는 GameRoot.State(GameState)가 보관한다. 아래 프로퍼티는 옛 정적 필드와 같은 이름·소스 호환.
-    // 일시·화면·설정 상태는 정적 필드로 남아 있다(ResetTransientStatics). 분류표는 Architecture.md 3절.
+    // 일시 상태는 App/RuntimeState, 화면 상태는 App/IntelPageState 로 옮겼고 설정류(soundVolume·sfxVolume·textDelay)만 여기 정적 필드로 남았다(ResetTransientStatics). 분류표는 Architecture.md 3절.
     private static GameState S => GameRoot.Instance.State;
     public static bool isNightmare { get => S.GetFlag(FlagKeys.isNightmare); set => S.SetFlag(FlagKeys.isNightmare, value); }
 
@@ -235,9 +235,6 @@ public class DataBaseManager : MonoBehaviour
     // nowPlace 가 바뀌면 GameState 가 변경을 알린다(GameRoot.StateChanged, C-2 P13). DialogDatabaseManager·WorldBinder 가 구독.
     public static string nowPlace { get => S.GetText(TextKeys.nowPlace); set => S.SetText(TextKeys.nowPlace, value); }
     public static string potalPlace { get => S.GetText(TextKeys.potalPlace); set => S.SetText(TextKeys.potalPlace, value); }
-
-    //keyword
-    public static string keywordDowner;
 
     //Directing
     public static bool firstClientsHouse { get => S.GetFlag(FlagKeys.firstClientsHouse); set => S.SetFlag(FlagKeys.firstClientsHouse, value); }

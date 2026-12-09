@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 /// <summary>
 /// 동치 도구 P11 부분: 키워드 대사(InteractionController.KeywordDialog)와 전투 대사(BattleDialog).
-/// 키워드 대사는 NPC 이름(setDialog)·키워드(DataBaseManager.keywordDowner)·상태 플래그로 줄이 정해진다.
+/// 키워드 대사는 NPC 이름(setDialog)·키워드(RuntimeState.keywordDowner)·상태 플래그로 줄이 정해진다.
 /// 토픽 이름은 "NPC/키워드"(키워드 밖 값은 "NPC/*"). 옛 경로 CSV 는 NPC 가 서 있는 장소의 CSV(호출 시점에 로드돼 있던 것).
 /// 프리셋은 그 NPC 분기가 읽는 플래그의 모든 0/1 조합 x 시각 x (Aiden 의 aidenKeywordCount 0/1).
 /// </summary>
@@ -96,7 +96,7 @@ public static partial class DialogEquivalenceTool
             Action<string> run = topic =>
             {
                 string kw = topic.Substring(npc.Length + 1);
-                DataBaseManager.keywordDowner = kw == "*" ? NoSuchKeyword : kw;
+                RuntimeState.keywordDowner = kw == "*" ? NoSuchKeyword : kw;
                 ic.KeywordDialog(npc);
             };
             list.Add(T("Keyword", topics, KeywordPresets(k, i), run, k.Csv));

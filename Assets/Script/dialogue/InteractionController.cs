@@ -98,7 +98,7 @@ public partial class InteractionController : MonoBehaviour
     }
     /// <summary>
     /// 키워드 선택 대사(C-2 P11 이후 데이터 주도: Resources/Story/Keyword.json, 토픽 "NPC/키워드"). NPC 이름은 setDialog,
-    /// 키워드는 DataBaseManager.keywordDowner. 씬 interactionEvent 오브젝트·인스펙터 범위는 남기되 이 경로는 읽지 않는다.
+    /// 키워드는 RuntimeState.keywordDowner. 씬 interactionEvent 오브젝트·인스펙터 범위는 남기되 이 경로는 읽지 않는다.
     /// </summary>
     /// <summary>전용 응답이 아니라 폴백("NPC/*") 대사로 갔거나 대사가 없으면 true(K3: 호출측이 질문 횟수를 환불한다).</summary>
     public bool KeywordDialog(string setDialog)
@@ -110,7 +110,7 @@ public partial class InteractionController : MonoBehaviour
         }
         Dialog[] dialogs;
         bool usedFallback;
-        if (StoryDatabase.TryRunKeyword(setDialog, DataBaseManager.keywordDowner, out dialogs, out usedFallback))
+        if (StoryDatabase.TryRunKeyword(setDialog, RuntimeState.keywordDowner, out dialogs, out usedFallback))
         {
             theDM.ShowDialog(dialogs);
         }

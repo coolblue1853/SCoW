@@ -283,7 +283,7 @@ public class Intel_ObtoUI : MonoBehaviour
     }
     private void OnKeywordPicked(SCoW.Core.Keyword.KeywordEntry entry)
     {
-        DataBaseManager.keywordDowner = entry.Id;
+        RuntimeState.keywordDowner = entry.Id;
         DialogManager.Instance.ChoiceExNextPage();
         RuntimeState.isSelect = true;
         // K3: 전용 응답일 때만 횟수 소모(폴백은 환불)하고 물음을 기록한다. 정답 경로의 대사는 그대로.
@@ -823,7 +823,7 @@ public class Intel_ObtoUI : MonoBehaviour
         if (collision.tag == "Player")
         {
             RuntimeState.selectObject = this.transform.name;
-            BillowUIManager.Instance.SetIntelUi(name, detail);
+            if (BillowUIManager.Instance != null) { BillowUIManager.Instance.SetIntelUi(name, detail); } // 타이틀 복귀·씬 로드 직후 싱프턴 null 가드
             // TODO(I2): 문구를 I2 키로.
             InteractHintView.Enter(transform, SCoW.Core.Ui.HintAction.Interact, "Inspect", 2.2f);
         }
