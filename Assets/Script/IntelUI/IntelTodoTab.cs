@@ -123,7 +123,14 @@ public static class IntelTodoTab
 
     public static void Toggle(IntelManager im)
     {
-        if (_open)
+        if (_open && (IntelBodyTab.IsOpen || IntelLogTab.IsOpen))
+        {
+            // 몸·기록 창이 할 일 창 위에 겹쳐 있을 때 눌러도 할 일 창을 닫지 않고 위 창만 걷어 할 일 창을 보인다(마우스 클릭 시 위치가 바뀌어 보이던 문제)
+            IntelLogTab.Hide();
+            IntelBodyTab.Hide();
+            RefreshTabColor();
+        }
+        else if (_open)
         {
             Hide(im, true);
         }

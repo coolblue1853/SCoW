@@ -71,10 +71,11 @@ public class Intel_ObtoUI : MonoBehaviour
         {
             PresentDirect();
         }
-        if ((GameInput.InteractDown && UiGate.CanInteractWorld) && !KeywordPicker.IsOpen && !NpcChoiceView.ClosedThisFrame)
+        if (((GameInput.InteractDown || End_Look_Judge.RowClickDown) && UiGate.CanInteractWorld) && !KeywordPicker.IsOpen && !NpcChoiceView.ClosedThisFrame)
         {
             if (this.transform.name == RuntimeState.selectObject)
             {
+                End_Look_Judge.ConsumeRowClick();
                 if (this.name == "Aiden Triss")
                 {
                     arrow.SetActive(true);

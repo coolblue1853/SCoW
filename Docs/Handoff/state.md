@@ -135,3 +135,6 @@
 - 12-09 P15 3차: 일시 bool 15개를 `App/RuntimeState` 로 이동(세이브 키 영향 0). EditMode 959/961, 격리 전 구간(타이틀→생성→대사→지도 이동→수첩→F5/F9→하수도 파티 전투→사망→타이틀, 플래그 전부 false 복귀) 콘솔 error 0, 격리 Disable·세이브 불변. 리뷰어 [필수] 없음. 미검증: 월드 판정 UI(룰렛) 직접 조작.
 - 12-09 P15 4차: 연출·판정 대기 일시 필드 15개를 `App/RuntimeState` 로 추가 이동(호출 420줄/34파일, 세이브 키 영향 0, Reset 30개 동일 시점). EditMode 959/961, 격리 전 구간(타이틀→생성→대사→판정 머리 위 d100·행운/수락→지도 이동→수첩→F5/F9→수영 판정→하수도 파티 전투→사망→타이틀 복귀, 플래그 전부 리셋) 확인. 타이틀 복귀 때 `Intel_ObtoUI.OnTriggerExit2D` NRE 가드 추가. 리뷰어 [필수] 없음. 미검증: 타이틀 복귀 뒤 두 번째 새 게임 전 구간(시작 버튼만).
 - 12-09 P15 5차: `keywordDowner` 를 `RuntimeState` 로 이동, `RuntimeState` 31개를 소유자별 구역(대사·연출·룰렛·지도·아이템)으로 재배치(외부 시그니처 불변, 세이브 키 영향 0). `Intel_ObtoUI.OnTriggerEnter2D` BillowUIManager null 가드. EditMode 959/961, 격리 전 구간(타이틀→새 게임→타이틀 복귀→두 번째 새 게임 생성→대사→선택지 행 A/D·E→판정 d100 수락→지도 이동→수첩→파티 전투→사망→타이틀) 콘솔 error 0, 격리 Disable·세이브 파일 mtime·크기 불변. 미검증: 수첩 키워드 사용 경로(keywordDowner 실사용 대사), 한 판 내 거치지 않은 장소.
+
+- 12-09 마우스 전 화면 점검(격리·Input System 가상 마우스): `Judge_` 행 클릭 무반응(씬 버튼이 가리키는 `End_Look_Judge` 메서드 4개 누락) 수정, 판정 수락 클릭(`UiGate.ConfirmOrClickDown`), 지도 열 때 능력치 갱신, To-Do 탭 잔상, 불러오기 직후 검은 화면(`RestoreFromSave` 에서 대사 배경 끔). 표는 UxImprove 마지막 절.
+- EditMode 959/961, 콘솔 error 0, 격리 Disable·씬 dirty=False. 스샷 `Docs/Screenshots/mouse_1209/`(untracked). 미검증: 패드, 칩(행운·밀어붙이기) 마우스, 키워드 실사용 대사, To-Do 수정 실플레이 재확인.

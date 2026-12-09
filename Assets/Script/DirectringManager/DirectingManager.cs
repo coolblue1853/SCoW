@@ -111,6 +111,11 @@ public class DirectingManager : MonoBehaviour
         player.SetActive(true);
         RuntimeState.isDirecting = false;
         RuntimeState.storyDirecting = false;
+        // 첫 대사 연출을 건너뛰면 ⑩(대사 검은 배경 끄기)가 실행되지 않아 월드가 검게 가려진다.
+        if (DialogManager.Instance != null && DialogManager.Instance.backGround != null)
+        {
+            DialogManager.Instance.backGround.SetActive(false);
+        }
         if (!MapManager.Instance.RestorePlace())
         {
             Debug.LogError("불러오기: 장소 복원 실패 nowPlace=" + DataBaseManager.nowPlace);

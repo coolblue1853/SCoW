@@ -182,6 +182,7 @@ public class SIS_UIManager : MonoBehaviour
         {
             SoundManager.Instance.PaperClipPlay();
             RuntimeState.isItemUI = true;
+            Okay2CheckUI(); // 3 키 경로만 능력치를 채우고 HUD 인벤토리 버튼(마우스)은 "-" 로 남던 것을 같은 경로로 맞춘다
             OpenItemDetail();
             RuntimeState.workSound = false;
             UiGate.Push(PanelKind.Inventory);

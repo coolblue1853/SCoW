@@ -19,6 +19,7 @@ public static class VirtualInput
 
     private static Keyboard _kb;
     private static Gamepad _pad;
+    private static Mouse _mouse;
     private static InputSettings.EditorInputBehaviorInPlayMode _savedBehavior;
     private static bool _behaviorSaved;
     private static InputSettings.UpdateMode _savedUpdate;
@@ -59,6 +60,11 @@ public static class VirtualInput
         if (_pad == null || !_pad.added)
         {
             _pad = InputSystem.AddDevice<Gamepad>("VirtualGamepad");
+        }
+
+        if (_mouse == null || !_mouse.added)
+        {
+            _mouse = InputSystem.AddDevice<Mouse>("VirtualMouse");
         }
 
         if (!_behaviorSaved)
@@ -104,8 +110,14 @@ public static class VirtualInput
             InputSystem.RemoveDevice(_pad);
         }
 
+        if (_mouse != null && _mouse.added)
+        {
+            InputSystem.RemoveDevice(_mouse);
+        }
+
         _kb = null;
         _pad = null;
+        _mouse = null;
         if (_behaviorSaved)
         {
             InputSystem.settings.editorInputBehaviorInPlayMode = _savedBehavior;
@@ -128,6 +140,74 @@ public static class VirtualInput
         }
 
         return "queued " + parts.Length;
+    }
+
+    /// <summary>씬 오브젝트(이름 또는 경로, 활성만)의 화면 중심 좌표 "x,y". UI 는 RectTransform 중심, 그 외는 렌더러·콜라이더 중심.</summary>
+    public static string ScreenPos(string objName)
+    {
+        GameObject go = GameObject.Find(objName);
+        if (go == null)
+        {
+            return null;
+        }
+
+        RectTransform rt = go.transform as RectTransform;
+        Vector2 p;
+        if (rt != null)
+        {
+            Canvas c = go.GetComponentInParent<Canvas>();
+            Camera cam = (c != null && c.renderMode != RenderMode.ScreenSpaceOverlay) ? (c.worldCamera != null ? c.worldCamera : Camera.main) : null;
+            p = RectTransformUtility.WorldToScreenPoint(cam, rt.TransformPoint(rt.rect.center));
+        }
+        else
+        {
+            Renderer r = go.GetComponentInChildren<Renderer>();
+            Vector3 w = r != null ? r.bounds.center : go.transform.position;
+            p = Camera.main.WorldToScreenPoint(w);
+        }
+
+        return p.x.ToString("F1", System.Globalization.CultureInfo.InvariantCulture) + "," + p.y.ToString("F1", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>오브젝트를 실제 마우스 클릭(Mouse 상태 이벤트)으로 누른다. 좌표 이동 → 대기 → 클릭 순.</summary>
+    public static string Click(string objName)
+    {
+        string xy = ScreenPos(objName);
+        return xy == null ? "not found " + objName : Seq("ms:move:" + xy + " wait:5 ms:click:" + xy) + " @" + xy;
+    }
+
+    /// <summary>오브젝트 위로 마우스를 옮긴다(호버).</summary>
+    public static string Hover(string objName)
+    {
+        string xy = ScreenPos(objName);
+        return xy == null ? "not found " + objName : Seq("ms:move:" + xy) + " @" + xy;
+    }
+
+    /// <summary>화면 좌표 클릭/호버.</summary>
+    public static string ClickAt(float x, float y)
+    {
+        string xy = x.ToString("F1", System.Globalization.CultureInfo.InvariantCulture) + "," + y.ToString("F1", System.Globalization.CultureInfo.InvariantCulture);
+        return Seq("ms:move:" + xy + " wait:5 ms:click:" + xy);
+    }
+
+    /// <summary>화면 좌표 아래 EventSystem 이 잡는 UI 목록(위→아래, 진단용).</summary>
+    public static string Pick(float x, float y)
+    {
+        UnityEngine.EventSystems.EventSystem es = UnityEngine.EventSystems.EventSystem.current;
+        if (es == null)
+        {
+            return "no EventSystem";
+        }
+
+        List<UnityEngine.EventSystems.RaycastResult> rr = new List<UnityEngine.EventSystems.RaycastResult>();
+        es.RaycastAll(new UnityEngine.EventSystems.PointerEventData(es) { position = new Vector2(x, y) }, rr);
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < rr.Count && i < 6; i++)
+        {
+            sb.Append(rr[i].gameObject.name).Append(" | ");
+        }
+
+        return sb.ToString();
     }
 
     public static int Pending { get { return Steps.Count + (_hasCurrent ? 1 : 0); } }
@@ -259,6 +339,24 @@ public static class VirtualInput
             }
 
             InputSystem.QueueStateEvent(_kb, down ? new KeyboardState(key) : new KeyboardState());
+        }
+        else if (dev == "ms")
+        {
+            // ms:move:x,y  ms:click:x,y(누름→뗌, 화면 픽셀 좌표, 원점 왼쪽 아래)  ms:rclick:x,y
+            string[] a = name.Split(':');
+            string[] xy = a[1].Split(',');
+            Vector2 pos = new Vector2(float.Parse(xy[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(xy[1], System.Globalization.CultureInfo.InvariantCulture));
+            MouseState ms = new MouseState { position = pos };
+            if (down && a[0] == "click")
+            {
+                ms = ms.WithButton(MouseButton.Left, true);
+            }
+            else if (down && a[0] == "rclick")
+            {
+                ms = ms.WithButton(MouseButton.Right, true);
+            }
+
+            InputSystem.QueueStateEvent(_mouse, ms);
         }
         else if (dev == "pad")
         {

@@ -100,6 +100,42 @@ public class End_Look_Judge : MonoBehaviour
     {
         RuntimeState.conntectMouse = false;
     }
+
+    // ---- 마우스 클릭(선택 행 버튼의 onClick 지속 호출 대상, 씬이 이 이름으로 걸려 있다) ----
+    // 예전엔 이 메서드들이 없어 클릭이 조용히 버려졌다(E·패드 A 만 동작). 클릭은 그 행을 고른 뒤 확정 신호를 한 번 남기고,
+    // Intel_ObtoUI 가 E 와 똑같이 처리한다(오브젝트별 Update 순서와 무관하게 이번·다음 프레임 안에 소비).
+
+    private static int rowClickFrame = -10;
+
+    /// <summary>선택 행 버튼을 마우스로 눌렀다(이번·직전 프레임). E·패드 A 와 같은 확정으로 취급한다.</summary>
+    public static bool RowClickDown { get { return Time.frameCount - rowClickFrame <= 1; } }
+
+    public static void ConsumeRowClick()
+    {
+        rowClickFrame = -10;
+    }
+
+    private static void ClickRow(string row)
+    {
+        RuntimeState.nowSelecter = row;
+        rowClickFrame = Time.frameCount;
+    }
+    public void EndButton()
+    {
+        ClickRow("End");
+    }
+    public void LookButton()
+    {
+        ClickRow("Look");
+    }
+    public void JudgeButton()
+    {
+        ClickRow("Judge");
+    }
+    public void KeyButton()
+    {
+        ClickRow("Keyword");
+    }
     void DialogSetter()
     {
         if (checker.gameObject.activeSelf == true && RuntimeState.isSelect == false)

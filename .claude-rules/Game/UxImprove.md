@@ -253,3 +253,25 @@
 | SAN 0 패배 | `PartyBattleDirector.Finish` 가 HP 를 0 으로 만들어 사망 원인이 HP 로 표시 | 수정: `DeathRules.HpAfterLoss`(Core, 테스트 1건). SAN 0 이고 HP 가 남으면 HP 유지 → 사망 메뉴 `정신(SAN)이 무너졌다`(솔로 SAN 0 과 같은 경로) |
 - 글꼴 누락(□)은 못 봤다(한글은 OS 폴백으로 그려짐). `LiberationSans SDF - Fallback.asset` 은 미커밋 변경이 있어 건드리지 않았다.
 - 12-09 재확인(ko2_1209): 머리 위 판정 단계 글자·수첩 로그 탭은 TMP 라 영어로 나옴(설계, 깨짐·□ 없음), 설정창은 한글 정상(하단 `to Main` 버튼이 힌트 바와 살짝 겹침, 기존). 수영 탈진 통과는 성공 대사(CSV 영어) 재사용이라 코드 경로만 확인, 화면 미검증. 로그 탭 열 때 To-Do 탭 강조가 남는 것을 버튼 onClick 직접 호출 경로에서 봄(키 경로 미재확인).
+
+## 마우스 전 화면 점검 (12-09, 격리 세이브·Input System 가상 마우스 주입)
+
+`VirtualInput` 에 가상 마우스(`ms:` 토큰, `Click/Hover/ClickAt`)를 추가해 실제 포인터 이벤트로 눌렀다. 스샷 `Docs/Screenshots/mouse_1209/`(untracked).
+
+| 화면 | 마우스 | 비고 |
+|------|--------|------|
+| 타이틀(Start/Option/Quit, 불러오기 슬롯) | 정상 | 슬롯 클릭 뒤 Main 이 검게 남던 것 수정(아래) |
+| 캐릭터 생성 | 정상 | |
+| 대사 진행(클릭) | 정상 | 버튼 위 클릭은 진행 안 함(`UiGate.PointerOverButton`) |
+| 선택지 행 End/Look/Keyword | 정상 | |
+| 선택지 행 `Judge_` | **수정** | 씬 버튼이 가리키던 `End_Look_Judge.JudgeButton` 등 4개 메서드가 없어 클릭이 조용히 버려짐 → 추가(`RowClickDown`) |
+| 판정 수락(룰렛 클릭) | **수정** | 수락이 E 만 받던 것 `UiGate.ConfirmOrClickDown` |
+| 지도 이동 | 정상 | 지도 열 때 능력치 표시 갱신 누락 수정(`OpenMap`) |
+| 수첩 탭·페이지 | 정상 | To-Do 재클릭 때 몸·기록 탭 강조 잔상 수정(실플레이 재확인 미실시) |
+| 키워드 선택(KeywordPicker) | 정상 | 탭 클릭·행 클릭으로 선택·닫힘 확인 |
+| 설정 | 정상 | |
+| 파티 전투(4칸 메뉴·하위 메뉴·표적·툴팁) | 정상 | |
+| 사망 메뉴 3선택 | 정상 | |
+| 불러오기 직후 월드 | **수정** | 첫 대사를 건너뛰어 대사 검은 배경(`StoryImage/BackGround`)이 안 꺼짐 → `DirectingManager.RestoreFromSave` 에서 끔 |
+
+미검증: 패드 입력, 행운·밀어붙이기 칩 마우스, 수첩 키워드 실사용 대사(`keywordDowner`).

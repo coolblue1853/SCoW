@@ -91,12 +91,12 @@ public partial class Rollet : MonoBehaviour
             RuntimeState.isDirecting = false;
             UiGate.Remove(PanelKind.Rollet);
         }
-        if (setUI.activeSelf == true && GameInput.InteractDown && activeCheck == true && !ChipsUnderPointer())
+        if (setUI.activeSelf == true && UiGate.ConfirmOrClickDown && activeCheck == true && !ChipsUnderPointer())
         {
             activeCheck = false;
             ActiveRollet();
         }
-        if (endButton.activeSelf == true && GameInput.InteractDown)
+        if (endButton.activeSelf == true && UiGate.ConfirmOrClickDown)
         {
             EndRollet();
         }
@@ -109,12 +109,12 @@ public partial class Rollet : MonoBehaviour
                 }
             }
         }
-        if (sanRollet.activeSelf == true && GameInput.InteractDown && activeCheck2 == true)
+        if (sanRollet.activeSelf == true && UiGate.ConfirmOrClickDown && activeCheck2 == true)
         {
             activeCheck2 = false;
             ActiveSanRollet();
         }
-        if (endButton2.activeSelf == true && GameInput.InteractDown)
+        if (endButton2.activeSelf == true && UiGate.ConfirmOrClickDown)
         {
             EndSanRollet();
         }

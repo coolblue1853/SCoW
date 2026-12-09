@@ -75,6 +75,12 @@ public static class UiGate
         get { return BusyRules.CanUsePortal(Flags()); }
     }
 
+    /// <summary>확정 입력: E·패드 A, 또는 버튼이 아닌 곳의 마우스 좌클릭(대사창 진행과 같은 규칙). 판정 룰렛이 쓴다.</summary>
+    public static bool ConfirmOrClickDown
+    {
+        get { return GameInput.InteractDown || (GameInput.AdvanceDown && !PointerOverButton()); }
+    }
+
     /// <summary>
     /// 마우스 좌클릭을 누른 프레임에 포인터 맨 위가 버튼 같은 Selectable 인가. 대사창 버튼 클릭이 좌클릭 Advance 로 겹쳐 새지 않게 한다
     /// (배경 Image 는 Selectable 이 아니라 해당 없음). 마우스 클릭이 아닌 입력(패드·키)은 항상 false.
