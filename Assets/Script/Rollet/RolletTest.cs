@@ -75,7 +75,7 @@ public class RolletTest : MonoBehaviour
            Debug.Log("isRollet :" + DataBaseManager.isRollet);
            Debug.Log("isDirecting :" + DataBaseManager.isDirecting);
            Debug.Log("isOpenUi :" + DataBaseManager.isOpenUi);
-           Debug.Log("isOpenMap :" + DataBaseManager.isOpenMap);
+           Debug.Log("isOpenMap :" + RuntimeState.isOpenMap);
           */
 
         if (GameInput.DebugKeyDown(UnityEngine.InputSystem.Key.F12))

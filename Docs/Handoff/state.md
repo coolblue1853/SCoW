@@ -130,3 +130,6 @@
 
 - 12-09 한국어 모드 후속 수정: 캐릭터 생성 안내 줄 간격(한/영 스샷), HUD·룰렛 `Nomal` 표시 오타, 사망 제목 `Death_Title`(I2 추가), 파티 전투 중 2·3 키(지도·SIS) 차단. EditMode 959/961, 격리 실플레이 확인(스샷 `Docs/Screenshots/ko2_1209/`, untracked), 콘솔 error 0, 격리 Disable·PlayerPrefs 언어 불변.
 - 미검증: 수영 탈진 대사 화면, 로그 탭 강조 키 경로, 리뷰어 미실행(상위 에이전트 지시상 생략).
+
+- 12-09 UI 잔여: 수첩 꺼진 To-Do 탭 글자도 흐리게, 설정창 `to Main` 을 오른쪽 버튼 열로 이동(1280/1920 스샷 `Docs/Screenshots/ui3_1209/`, untracked). 실제 마우스 클릭(Input System 주입)·R 키 탭 색 확인. 미검증: 패드 LB/RB.
+- 12-09 P15 3차: 일시 bool 15개를 `App/RuntimeState` 로 이동(세이브 키 영향 0). EditMode 959/961, 격리 전 구간(타이틀→생성→대사→지도 이동→수첩→F5/F9→하수도 파티 전투→사망→타이틀, 플래그 전부 false 복귀) 콘솔 error 0, 격리 Disable·세이브 불변. 리뷰어 [필수] 없음. 미검증: 월드 판정 UI(룰렛) 직접 조작.

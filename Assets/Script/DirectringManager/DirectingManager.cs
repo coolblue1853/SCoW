@@ -171,11 +171,11 @@ public class DirectingManager : MonoBehaviour
         if (DataBaseManager.fstDetectivTimeOn >= 2)
         {
             DataBaseManager.isDirecting = true;
-            if (DataBaseManager.isActiveDialog1 == false && DataBaseManager.isActiveDialog2 == false)
+            if (DataBaseManager.isActiveDialog1 == false && RuntimeState.isActiveDialog2 == false)
             {
                 SoundManager.Instance.NockSound();
                 // 노크소리 발동
-                DataBaseManager.isActiveDialog2 = true;
+                RuntimeState.isActiveDialog2 = true;
                 Invoke("AfterNockSound", 1);
             }
         }

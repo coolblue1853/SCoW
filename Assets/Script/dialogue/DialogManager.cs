@@ -272,7 +272,7 @@ public class DialogManager : MonoBehaviour
         }
         if (_nextMarker != null)
         {
-            bool show = isDialog && _runner.State == RunnerState.Waiting && _runner.Pending == Pending.None && !DataBaseManager.selectionOn;
+            bool show = isDialog && _runner.State == RunnerState.Waiting && _runner.Pending == Pending.None && !RuntimeState.selectionOn;
             if (_nextMarker.activeSelf != show)
             {
                 _nextMarker.SetActive(show);
@@ -298,10 +298,10 @@ public class DialogManager : MonoBehaviour
             return;
         }
         bool blocked = UiGate.AnyOpen;
-        bool choicePending = DataBaseManager.selectionOn || DataBaseManager.daveCheck;
-        bool checkPending = DataBaseManager.isRollet || DataBaseManager.isBattleRollet;
+        bool choicePending = RuntimeState.selectionOn || DataBaseManager.daveCheck;
+        bool checkPending = DataBaseManager.isRollet || RuntimeState.isBattleRollet;
         _runner.SetPending(choicePending ? Pending.Choice : (checkPending ? Pending.Check : Pending.None));
-        DataBaseManager.skipActive = _runner.SkipActive;
+        RuntimeState.skipActive = _runner.SkipActive;
 
         if (!blocked)
         {
@@ -409,7 +409,7 @@ public class DialogManager : MonoBehaviour
 
     void SetSkip(bool on)
     {
-        if (on && (DataBaseManager.selectionOn || DataBaseManager.daveCheck))
+        if (on && (RuntimeState.selectionOn || DataBaseManager.daveCheck))
         {
             return;
         }
@@ -490,12 +490,12 @@ public class DialogManager : MonoBehaviour
     public void EndDialog()
     {
         DataBaseManager.isItemUI = false;
-        DataBaseManager.endDialogLine = false;
+        RuntimeState.endDialogLine = false;
         DataBaseManager.isActiveDialog1 = false;
-        DataBaseManager.isJudge = false;
-        DataBaseManager.isKeyword = false;
+        RuntimeState.isJudge = false;
+        RuntimeState.isKeyword = false;
         firstClick = true;
-        DataBaseManager.isActiveDialog2 = false;
+        RuntimeState.isActiveDialog2 = false;
         dialogFace.SetActive(false);
         isDialog = false;
         contextCount = 0;
@@ -526,7 +526,7 @@ public class DialogManager : MonoBehaviour
         EnsureRunner();
         _lastSkipUi = -1;
         DataBaseManager.isActiveDialog1 = true;
-        DataBaseManager.isActiveDialog2 = true;
+        RuntimeState.isActiveDialog2 = true;
         dialogFace.SetActive(true);
         isDialog = true;
         txtDialog.text = "";
@@ -1206,12 +1206,12 @@ public class DialogManager : MonoBehaviour
                     t_ignore = true;
                     if (t_ReplaceText[i + 1] == '①')
                     {
-                        DataBaseManager.selectionOn = true;
+                        RuntimeState.selectionOn = true;
                         selectionUIManager.Instance.Open1stDetectiveOfficeSelect1();
                     }
                     if (t_ReplaceText[i + 1] == '②')
                     {
-                        DataBaseManager.selectionOn = true;
+                        RuntimeState.selectionOn = true;
                         selectionUIManager.Instance.Open1stClientsOfficSafeSelect();
                     }
                     if (t_ReplaceText[i + 1] == '③')
@@ -1369,7 +1369,7 @@ public class DialogManager : MonoBehaviour
                     if (t_ReplaceText[i + 1] == '④')
                     {
                         //적 발견시 선택지 출력
-                        DataBaseManager.selectionOn = true;
+                        RuntimeState.selectionOn = true;
                         selectionUIManager.Instance.OpenSelectSewerEnemy();
                         DataBaseManager.storyDirecting = true;
                     }
@@ -1439,7 +1439,7 @@ public class DialogManager : MonoBehaviour
                     }
                     if (t_ReplaceText[i + 1] == '⑧') // 사다리 선택지
                     {
-                        DataBaseManager.selectionOn = true;
+                        RuntimeState.selectionOn = true;
                         selectionUIManager.Instance.OpenLadderSelectUI();
                     }
                     if (t_ReplaceText[i + 1] == '⑨')
@@ -1686,7 +1686,7 @@ public class DialogManager : MonoBehaviour
     {
         EnsureRunner();
         _runner.TypingDone();
-        DataBaseManager.endDialogLine = true;
+        RuntimeState.endDialogLine = true;
         firstClick = false;
     }
     public void StartTypeSKip()

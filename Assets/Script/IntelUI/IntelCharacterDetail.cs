@@ -9,7 +9,7 @@ public class IntelCharacterDetail : MonoBehaviour
 
     void SetGameObecject()
     {
-        DataBaseManager.setIntelCharDetail = true;
+        RuntimeState.setIntelCharDetail = true;
         detailElla1 = ellaContents.transform.GetChild(0).gameObject;
         detailElla2 = ellaContents.transform.GetChild(1).gameObject;
         detailElla3 = ellaContents.transform.GetChild(2).gameObject;

@@ -23,7 +23,7 @@ public class End_Look_Judge : MonoBehaviour
 
     private void Reset()
     {
-        DataBaseManager.isSelect = false;
+        RuntimeState.isSelect = false;
         end.SetActive(true);
         look.SetActive(true);
     
@@ -37,7 +37,7 @@ public class End_Look_Judge : MonoBehaviour
     }
     public void DaveRandActive()
     {
-        DataBaseManager.isKeyword = true;
+        RuntimeState.isKeyword = true;
         keywordBack.DOFade(0, 0.00001f).SetAutoKill();
         keywordBackOb.SetActive(true);
         keyword.SetActive(true);
@@ -56,7 +56,7 @@ public class End_Look_Judge : MonoBehaviour
     /// <summary>선택 행이 떠 있고 키워드 칸이 열려 있는가(Present 로 Picker 를 바로 열 수 있는 상태).</summary>
     public bool CanPresentKeyword
     {
-        get { return checker != null && checker.activeSelf && !DataBaseManager.isSelect && keyword != null && keyword.activeSelf; }
+        get { return checker != null && checker.activeSelf && !RuntimeState.isSelect && keyword != null && keyword.activeSelf; }
     }
 
     /// <summary>선택 행의 하이라이트를 키워드 칸으로 옮긴다(Present 직행용).</summary>
@@ -98,11 +98,11 @@ public class End_Look_Judge : MonoBehaviour
     }
     public void OffKey()
     {
-        DataBaseManager.conntectMouse = false;
+        RuntimeState.conntectMouse = false;
     }
     void DialogSetter()
     {
-        if (checker.gameObject.activeSelf == true && DataBaseManager.isSelect == false)
+        if (checker.gameObject.activeSelf == true && RuntimeState.isSelect == false)
         {
             if (GameInput.PageNextDown)
             {
@@ -117,7 +117,7 @@ public class End_Look_Judge : MonoBehaviour
                 }
                 else if (lookBack.color.a > 0)
                 {
-                    if (DataBaseManager.isJudge == true)
+                    if (RuntimeState.isJudge == true)
                     {
                         DataBaseManager.nowSelecter = "Judge";
                         endBack.DOFade(0, 0.00001f).SetAutoKill();
@@ -125,7 +125,7 @@ public class End_Look_Judge : MonoBehaviour
                         judgeBack.DOFade(1, 0.00001f).SetAutoKill();
                         keywordBack.DOFade(0, 0.00001f).SetAutoKill();
                     }
-                    else if (DataBaseManager.isKeyword == true)
+                    else if (RuntimeState.isKeyword == true)
                     {
                         DataBaseManager.nowSelecter = "Keyword";
                         endBack.DOFade(0, 0.00001f).SetAutoKill();
@@ -146,7 +146,7 @@ public class End_Look_Judge : MonoBehaviour
                 }
                 else if (judgeBack.color.a > 0)
                 {
-                    if (DataBaseManager.isKeyword == true)
+                    if (RuntimeState.isKeyword == true)
                     {
                         DataBaseManager.nowSelecter = "Keyword";
                         endBack.DOFade(0, 0.00001f).SetAutoKill();
@@ -178,7 +178,7 @@ public class End_Look_Judge : MonoBehaviour
             {
                 if (endBack.color.a > 0)
                 {
-                    if (DataBaseManager.isKeyword == true)
+                    if (RuntimeState.isKeyword == true)
                     {
                         DataBaseManager.nowSelecter = "Keyword";
                         endBack.DOFade(0, 0.00001f).SetAutoKill();
@@ -186,7 +186,7 @@ public class End_Look_Judge : MonoBehaviour
                         judgeBack.DOFade(0, 0.00001f).SetAutoKill();
                         keywordBack.DOFade(1, 0.00001f).SetAutoKill();
                     }
-                    else if (DataBaseManager.isJudge == true)
+                    else if (RuntimeState.isJudge == true)
                     {
                         DataBaseManager.nowSelecter = "Judge";
                         endBack.DOFade(0, 0.00001f).SetAutoKill();
@@ -227,7 +227,7 @@ public class End_Look_Judge : MonoBehaviour
                 else if (keywordBack.color.a > 0)
                 {
 
-                    if (DataBaseManager.isJudge == true)
+                    if (RuntimeState.isJudge == true)
                     {
                         DataBaseManager.nowSelecter = "Judge";
                         endBack.DOFade(0, 0.00001f).SetAutoKill();
@@ -247,7 +247,7 @@ public class End_Look_Judge : MonoBehaviour
                 }
             }
         }
-        else if (DataBaseManager.isSelect == true)
+        else if (RuntimeState.isSelect == true)
         {
         }
     }

@@ -68,7 +68,7 @@ public class BattleRollet : MonoBehaviour
         if (rolletUI.activeSelf == true && setUI.activeSelf == true && UiGate.TryCancel(PanelKind.Rollet) && subDialog != "SAN : Check")
         {
             activeCheck = false;
-            DataBaseManager.cancelJudge = true;
+            RuntimeState.cancelJudge = true;
             if (BattleManager.Instance.playerAction == "PlayerSwords")
             {
                 BattleManager.Instance.enemySelectUI.SetActive(true);

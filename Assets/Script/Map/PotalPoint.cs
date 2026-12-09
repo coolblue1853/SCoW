@@ -138,7 +138,7 @@ public class PotalPoint : MonoBehaviour
     void MovePlayer()
     {
         SewerDoor sewerDoor;
-        DataBaseManager.potalWait = true;
+        RuntimeState.potalWait = true;
         //강가
         if (this.name == "RtoL")
         {
@@ -279,7 +279,7 @@ public class PotalPoint : MonoBehaviour
             }
             else
             {
-                DataBaseManager.potalWait = false;
+                RuntimeState.potalWait = false;
             }
         }
         else if (this.name == "MoveSecretHouse")
@@ -319,7 +319,7 @@ public class PotalPoint : MonoBehaviour
     }
     void AblePotal()
     {
-        DataBaseManager.potalWait = false;
+        RuntimeState.potalWait = false;
     }
     private void OnTriggerEnter2D(Collider2D collision)
     {

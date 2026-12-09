@@ -513,7 +513,7 @@ public class MapManager : MonoBehaviour
         else
         {
             DataBaseManager.isMorningMapMove = false;
-            DataBaseManager.isOpenMap = true;
+            RuntimeState.isOpenMap = true;
             if (DataBaseManager.isBar == true)
             {
                 DataBaseManager.isSewerOffice = false;
@@ -700,7 +700,7 @@ public class MapManager : MonoBehaviour
         {
             DataBaseManager.secondisDirecting = true;
         }
-        DataBaseManager.isOpenMap = false;
+        RuntimeState.isOpenMap = false;
         UiGate.Clear();
         CameraManager.Instance.isCheckEnd = true;
         if (DataBaseManager.nowPlace == "DetectiveOffice")
@@ -923,7 +923,7 @@ public class MapManager : MonoBehaviour
         camera.transform.localPosition = c;
         mapChainingUI.SetActive(false);
         mapUI.SetActive(false);
-        DataBaseManager.isOpenMap = false;
+        RuntimeState.isOpenMap = false;
         UiGate.Clear();
         if (DataBaseManager.nowPlace == "University")
         {

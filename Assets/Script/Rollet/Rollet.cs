@@ -67,7 +67,7 @@ public partial class Rollet : MonoBehaviour
         if (rolletUI.activeSelf == true && setUI.activeSelf == true && UiGate.TryCancel(PanelKind.Rollet) && (subDialog != "SAN : Check" || subDialog != "Fabian : Sneak Out"))
         {
             activeCheck = false;
-            DataBaseManager.cancelJudge = true;
+            RuntimeState.cancelJudge = true;
             if (BattleManager.Instance.playerAction == "PlayerMarkmen")
             {
                 BattleManager.Instance.enemySelectUI.SetActive(true);

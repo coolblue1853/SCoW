@@ -57,11 +57,11 @@ public class Intel_ObtoUI : MonoBehaviour
         {
             canJudge = HospitalClinic.Available; // L5: 신체 손상이 켜졌을 때만 병원 진료 칸(끔이면 출시판 그대로)
         }
-        if (DataBaseManager.cancelJudge == true)
+        if (RuntimeState.cancelJudge == true)
         {
             CancelJudge();
         }
-        if (DataBaseManager.isActiveDialog2 == true && previousState != DataBaseManager.nowSelecter)
+        if (RuntimeState.isActiveDialog2 == true && previousState != DataBaseManager.nowSelecter)
         {
             Reset();
         }
@@ -103,11 +103,11 @@ public class Intel_ObtoUI : MonoBehaviour
                 }
                 if (isJudge == false)
                 {
-                    //  DataBaseManager.isJudge = false;
+                    //  RuntimeState.isJudge = false;
                 }
                 else if (isJudge == true)
                 {
-                    // DataBaseManager.isJudge = true;
+                    // RuntimeState.isJudge = true;
                     OnJudge();
                 }
                 if (canKeyword == false)
@@ -120,11 +120,11 @@ public class Intel_ObtoUI : MonoBehaviour
                 }
                 if (isKeyword == false)
                 {
-                    //    DataBaseManager.isKeyword = false;
+                    //    RuntimeState.isKeyword = false;
                 }
                 else if (isKeyword == true)
                 {
-                    // DataBaseManager.isKeyword = true;
+                    // RuntimeState.isKeyword = true;
                     Onkeyword();
                 }
                 if (this.name == "GunshopMan")
@@ -147,7 +147,7 @@ public class Intel_ObtoUI : MonoBehaviour
                     else if (DataBaseManager.nowSelecter == "Look")
                     {
                         DialogManager.Instance.ChoiceExNextPage();
-                        DataBaseManager.isSelect = true;
+                        RuntimeState.isSelect = true;
                         if (DataBaseManager.nowPlace == "DetectiveOffice")
                         {
                             InteractionController.Instance.Start1stDetectiveOffice(lookDilaog);
@@ -279,13 +279,13 @@ public class Intel_ObtoUI : MonoBehaviour
     {
         judgeOb.SetActive(true);
         judgeBackOb.SetActive(true);
-        DataBaseManager.isJudge = true;
+        RuntimeState.isJudge = true;
     }
     private void OnKeywordPicked(SCoW.Core.Keyword.KeywordEntry entry)
     {
         DataBaseManager.keywordDowner = entry.Id;
         DialogManager.Instance.ChoiceExNextPage();
-        DataBaseManager.isSelect = true;
+        RuntimeState.isSelect = true;
         // K3: 전용 응답일 때만 횟수 소모(폴백은 환불)하고 물음을 기록한다. 정답 경로의 대사는 그대로.
         bool usedFallback = InteractionController.Instance.KeywordDialog(this.name);
         if (GameRoot.Instance == null) { return; }
@@ -323,7 +323,7 @@ public class Intel_ObtoUI : MonoBehaviour
         RefreshKeywordLabel();
         keywordOb.SetActive(true);
         keywordBackOb.SetActive(true);
-        DataBaseManager.isKeyword = true;
+        RuntimeState.isKeyword = true;
     }
     void SetJudge()
     {
@@ -381,9 +381,9 @@ public class Intel_ObtoUI : MonoBehaviour
         }
         if (DataBaseManager.selectObject == "Kate Lizzie" && HospitalClinic.Available)
         {
-            if (!HospitalClinic.Open(() => { DataBaseManager.cancelJudge = true; }))
+            if (!HospitalClinic.Open(() => { RuntimeState.cancelJudge = true; }))
             {
-                DataBaseManager.cancelJudge = true;
+                RuntimeState.cancelJudge = true;
             }
         }
         if (DataBaseManager.selectObject == "DeadBody")
@@ -510,7 +510,7 @@ public class Intel_ObtoUI : MonoBehaviour
         }
         if (opts == DoorPoliceOption.None)
         {
-            DataBaseManager.cancelJudge = true;
+            RuntimeState.cancelJudge = true;
             return;
         }
         List<DoorPoliceOption> order = new List<DoorPoliceOption>(2);
@@ -529,7 +529,7 @@ public class Intel_ObtoUI : MonoBehaviour
             {
                 if (i >= order.Count)
                 {
-                    DataBaseManager.cancelJudge = true;
+                    RuntimeState.cancelJudge = true;
                 }
                 else if (order[i] == DoorPoliceOption.Persuade)
                 {
@@ -542,7 +542,7 @@ public class Intel_ObtoUI : MonoBehaviour
                     InteractionController.Instance.Start2ndNoonEvent("NoonEvent_DoorPolice_AlbertSent");
                 }
             },
-            () => { DataBaseManager.cancelJudge = true; });
+            () => { RuntimeState.cancelJudge = true; });
     }
     string aidenJudge;
     void SetAiden()
@@ -815,7 +815,7 @@ public class Intel_ObtoUI : MonoBehaviour
     }
     private void Reset()
     {
-        DataBaseManager.isActiveDialog2 = false;
+        RuntimeState.isActiveDialog2 = false;
     }
     private void OnTriggerEnter2D(Collider2D collision)
     {
@@ -843,7 +843,7 @@ public class Intel_ObtoUI : MonoBehaviour
     {
         if (DataBaseManager.selectObject == this.transform.name)
         {
-            DataBaseManager.cancelJudge = false;
+            RuntimeState.cancelJudge = false;
             isJudge = true;
             canJudge = true;
             // 옛 TimeManagere.Update 는 매 프레임 사무실 문 상태에 맞춰 canJudge 를 덮어썼다. 지금은 알림이 올 때만 평가한다(C-2 P13).

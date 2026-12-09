@@ -73,7 +73,7 @@ public class selectionUIManager : MonoBehaviour
     }
     public void ReciveRequestSelectionButton(string SelectButton)
     {
-        DataBaseManager.selectionOn = false;
+        RuntimeState.selectionOn = false;
         if (SelectButton == "Select_AboutCrime")
         {
             DialogManager.Instance.ChoiceExNextPageT();
@@ -180,7 +180,7 @@ public class selectionUIManager : MonoBehaviour
         {
             DialogManager.Instance.ChoiceExNextPageT();
             ladderSelectionUI.SetActive(false);
-            DataBaseManager.selectionOn = false;
+            RuntimeState.selectionOn = false;
         }
     }
     public void EndDialog()

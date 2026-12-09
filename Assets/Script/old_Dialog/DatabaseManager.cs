@@ -78,7 +78,6 @@ public class DataBaseManager : MonoBehaviour
     public static bool sewerHouseIn { get => S.GetFlag(FlagKeys.sewerHouseIn); set => S.SetFlag(FlagKeys.sewerHouseIn, value); }
     public static int sewerEnemyCounter { get => S.GetCounter(CounterKeys.sewerEnemyCounter); set => S.SetCounter(CounterKeys.sewerEnemyCounter, value); }
 
-    public static bool potalWait = false;
     public static bool blackRechSuccCanTalck { get => S.GetFlag(FlagKeys.blackRechSuccCanTalck); set => S.SetFlag(FlagKeys.blackRechSuccCanTalck, value); }
     public static bool blackDeftness { get => S.GetFlag(FlagKeys.blackDeftness); set => S.SetFlag(FlagKeys.blackDeftness, value); }
     public static bool blackRhethic { get => S.GetFlag(FlagKeys.blackRhethic); set => S.SetFlag(FlagKeys.blackRhethic, value); }
@@ -92,9 +91,7 @@ public class DataBaseManager : MonoBehaviour
     public static bool gainCoat { get => S.GetFlag(FlagKeys.gainCoat); set => S.SetFlag(FlagKeys.gainCoat, value); }
     public static bool gainMap { get => S.GetFlag(FlagKeys.gainMap); set => S.SetFlag(FlagKeys.gainMap, value); }
     public static bool wearCoat { get => S.GetFlag(FlagKeys.wearCoat); set => S.SetFlag(FlagKeys.wearCoat, value); }
-    public static bool setIntelCharDetail = false;
 
-    public static bool isOpenMap = false;
     public static bool secondisDirecting = false;
     public static bool storyDirecting = false;
 
@@ -243,7 +240,6 @@ public class DataBaseManager : MonoBehaviour
     public static int bandages { get => S.GetCounter(CounterKeys.bandages); set => S.SetCounter(CounterKeys.bandages, value); }
     public static int painkillers { get => S.GetCounter(CounterKeys.painkillers); set => S.SetCounter(CounterKeys.painkillers, value); }
 
-    public static bool conntectMouse = false;
 
     //SoundManager
     public static float soundVolume = 0.5f;
@@ -254,7 +250,6 @@ public class DataBaseManager : MonoBehaviour
     public static bool battleSan = false; // P4: 일시(저장 제외)
     public static bool isBattleBeforeDialog { get => S.GetFlag(FlagKeys.isBattleBeforeDialog); set => S.SetFlag(FlagKeys.isBattleBeforeDialog, value); }
     public static bool afterBattle { get => S.GetFlag(FlagKeys.afterBattle); set => S.SetFlag(FlagKeys.afterBattle, value); }
-    public static bool isBattleRollet = false;
     public static bool endBattle { get => S.GetFlag(FlagKeys.endBattle); set => S.SetFlag(FlagKeys.endBattle, value); }
     public static bool roadBattleEnd { get => S.GetFlag(FlagKeys.roadBattleEnd); set => S.SetFlag(FlagKeys.roadBattleEnd, value); }
 
@@ -329,7 +324,6 @@ public class DataBaseManager : MonoBehaviour
     public static bool fstDetectiveEndSelect { get => S.GetFlag(FlagKeys.fstDetectiveEndSelect); set => S.SetFlag(FlagKeys.fstDetectiveEndSelect, value); }
 
     //Select
-    public static bool selectionOn = false;
 
     //Judge
     public static bool fstDetectiveNewspaper { get => S.GetFlag(FlagKeys.fstDetectiveNewspaper); set => S.SetFlag(FlagKeys.fstDetectiveNewspaper, value); }
@@ -351,19 +345,10 @@ public class DataBaseManager : MonoBehaviour
 
     //dialog
     public static string selectObject;
-    public static bool isSelect;
-    public static bool cancelJudge;
-    public static bool isKeyword;
-    public static bool isJudge;
     public static string lookObject = "";
     public static string nowSelecter = "End"; // End_Look_Judge 존재
-    public static bool isScene;
-    public static bool isOption;
-    public static bool endDialogLine;
-    public static bool skipActive;
     public static float textDelay = 0.07f;
     public static bool isActiveDialog1;
-    public static bool isActiveDialog2;
 
     // stat
     public static int str { get => S.GetCounter(CounterKeys.str); set => S.SetCounter(CounterKeys.str, value); }
@@ -678,29 +663,15 @@ public class DataBaseManager : MonoBehaviour
         barMove = false;
         battleSan = false;
         strDialogOn = false;
-        potalWait = false;
-        setIntelCharDetail = false;
-        isOpenMap = false;
         secondisDirecting = false;
         storyDirecting = false;
         isItemUI = false;
-        conntectMouse = false;
         workSound = false;
-        isBattleRollet = false;
         isDirecting = false;
-        selectionOn = false;
+        RuntimeState.Reset(); // 연출·선택·대기 일시 플래그 15개(P15 3차에서 App/RuntimeState 로 이동)
         UiGate.Clear();
         isRollet = false;
-        isSelect = false;
-        cancelJudge = false;
-        isKeyword = false;
-        isJudge = false;
-        isScene = false;
-        isOption = false;
-        endDialogLine = false;
-        skipActive = false;
         isActiveDialog1 = false;
-        isActiveDialog2 = false;
         nowItem = "";
         condition = "Nomal";
         selectObject = "";

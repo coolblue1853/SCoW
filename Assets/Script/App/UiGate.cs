@@ -30,17 +30,17 @@ public static class UiGate
     {
         BusyFlags f = new BusyFlags();
         f.Dialog1 = DataBaseManager.isActiveDialog1;
-        f.Dialog2 = DataBaseManager.isActiveDialog2;
+        f.Dialog2 = RuntimeState.isActiveDialog2;
         f.StoryDirecting = DataBaseManager.storyDirecting;
         f.SecondDirecting = DataBaseManager.secondisDirecting;
         f.Directing = DataBaseManager.isDirecting;
         f.Rollet = DataBaseManager.isRollet;
-        f.BattleRollet = DataBaseManager.isBattleRollet;
-        f.PortalWait = DataBaseManager.potalWait;
-        f.MapMoving = DataBaseManager.isOpenMap;
-        f.Scene = DataBaseManager.isScene;
-        f.Select = DataBaseManager.isSelect;
-        f.SelectionOn = DataBaseManager.selectionOn;
+        f.BattleRollet = RuntimeState.isBattleRollet;
+        f.PortalWait = RuntimeState.potalWait;
+        f.MapMoving = RuntimeState.isOpenMap;
+        f.Scene = RuntimeState.isScene;
+        f.Select = RuntimeState.isSelect;
+        f.SelectionOn = RuntimeState.selectionOn;
         f.BattleSan = DataBaseManager.battleSan;
         f.StrDialogOn = DataBaseManager.strDialogOn;
         f.BarMove = DataBaseManager.barMove;

@@ -42,7 +42,7 @@ public static class FlowPlaytestDriver
         DataBaseManager.nowPlace = "InSewer";
         DataBaseManager.isDirecting = false;
         DataBaseManager.storyDirecting = false;
-        DataBaseManager.potalWait = false;
+        RuntimeState.potalWait = false;
         HideDialog();
         SewerFlow.Enter();
         PotalPoint any = FindPotal(null);
@@ -83,7 +83,7 @@ public static class FlowPlaytestDriver
         string before = SewerState.Room(State);
         typeof(PotalPoint).GetMethod("MovePlayer", Bf).Invoke(p, null);
         DataBaseManager.isDirecting = false;
-        DataBaseManager.potalWait = false;
+        RuntimeState.potalWait = false;
         return before + " -" + potalName + "-> " + Info();
     }
 
