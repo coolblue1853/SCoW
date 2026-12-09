@@ -151,6 +151,7 @@ namespace SCoW.Core.Ui
             new UiTerm("Battle_Dmg_Blocked", "(Blocked)", "(막힘)"),
             new UiTerm("Battle_Prompt_Choose", "{0}: choose", "{0}: 선택"),
             new UiTerm("Battle_Prompt_ChooseAction", "{0}: choose an action (1-4, left/right)", "{0}: 행동 선택 (1-4, 좌우)"),
+            new UiTerm("Death_Title", "You Died!", "당신은 죽었다"),
             new UiTerm("Battle_Prompt_Target", "Choose a target", "대상을 고르세요"),
         };
     }

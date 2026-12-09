@@ -171,7 +171,7 @@ public class BattleRollet : MonoBehaviour
         if (DataBaseManager.condition == "Nomal")
         {
             ResetRolletDice();
-            conditon.text = "Condition: Nomal";
+            conditon.text = "Condition: Normal";
 
             skillPoint1 = point_int % 10;
             skillPoint10 = point_int / 10;
@@ -231,7 +231,7 @@ public class BattleRollet : MonoBehaviour
         }
         else if (succesProbability < 0.60)
         {
-            expect.text = "Probability : Nomal";
+            expect.text = "Probability : Normal";
         }
         else if (succesProbability < 0.80)
         {

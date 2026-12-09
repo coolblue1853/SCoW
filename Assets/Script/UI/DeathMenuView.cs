@@ -191,7 +191,7 @@ public sealed class DeathMenuView : MonoBehaviour
         dim.anchorMax = Vector2.one;
         dim.offsetMin = Vector2.zero;
         dim.offsetMax = Vector2.zero;
-        Text title = MakeText("Title", transform, "You Died!", 96, TextAnchor.MiddleCenter);
+        Text title = MakeText("Title", transform, UiTerms.Get("Death_Title", true), 96, TextAnchor.MiddleCenter);
         title.color = new Color(0.8f, 0.12f, 0.1f, 1f);
         SetRect(title.rectTransform, new Vector2(0f, 260f), new Vector2(1200f, 140f));
 

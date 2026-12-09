@@ -416,7 +416,7 @@ public class MapManager : MonoBehaviour
             SewerMap.SetActive(true);
         }
         ButtonChecker();
-        if (DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.isActiveDialog1 == false && !PartyBattleDirector.Running) // 파티 전투 중 2 키는 행동 선택
         {
             if (GameInput.OpenMapDown)
             {

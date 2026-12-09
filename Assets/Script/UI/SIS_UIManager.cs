@@ -228,7 +228,7 @@ public class SIS_UIManager : MonoBehaviour
             keyName.text = "";
             keyDetail.text = "";
         }
-        if (DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.isActiveDialog1 == false && !PartyBattleDirector.Running) // 파티 전투 중 3 키는 행동 선택
         {
             if (GameInput.OpenSISDown)
             {

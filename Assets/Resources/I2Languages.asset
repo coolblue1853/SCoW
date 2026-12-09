@@ -2060,6 +2060,20 @@ MonoBehaviour:
       - "\uBC18\uACA9"
       Flags: 0000000000000000
       Languages_Touch: []
+    - Term: Death_Title
+      TermType: 0
+      Description: 
+      Languages:
+      - You Died!
+      - 
+      - 
+      - 
+      - 
+      - 
+      - 
+      - "\uB2F9\uC2E0\uC740 \uC8FD\uC5C8\uB2E4"
+      Flags: 0000000000000000
+      Languages_Touch: []
     CaseInsensitiveTerms: 0
     OnMissingTranslation: 1
     mTerm_AppName: 

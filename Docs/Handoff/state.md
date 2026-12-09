@@ -127,3 +127,6 @@
 - 12-09 한국어 모드 실플레이(격리·언어 비저장, 끝나면 영어 복귀·세이브 파일 불변 확인): 데이터 감사 UiTerms 144키 이상 없음. 발견 표는 UxImprove "한국어 모드 전 구간 실플레이 발견".
 - 수정 2건: 파티 전투 SAN 0 패배 시 HP 를 0 으로 만들던 것 `DeathRules.HpAfterLoss`(사망 원인이 SAN 으로 표시, 실측 확인), 전투 중 `1` 키가 수첩을 여는 충돌(`IntelManager`). EditMode 959/961(신규 1).
 - 미검증: 판정 머리 위 단계 글자 한국어, 수영 탈진 통과 대사, 수첩 로그 탭 한국어, 설정창. 스샷 `Docs/Screenshots/ko_1209/`(untracked).
+
+- 12-09 한국어 모드 후속 수정: 캐릭터 생성 안내 줄 간격(한/영 스샷), HUD·룰렛 `Nomal` 표시 오타, 사망 제목 `Death_Title`(I2 추가), 파티 전투 중 2·3 키(지도·SIS) 차단. EditMode 959/961, 격리 실플레이 확인(스샷 `Docs/Screenshots/ko2_1209/`, untracked), 콘솔 error 0, 격리 Disable·PlayerPrefs 언어 불변.
+- 미검증: 수영 탈진 대사 화면, 로그 탭 강조 키 경로, 리뷰어 미실행(상위 에이전트 지시상 생략).

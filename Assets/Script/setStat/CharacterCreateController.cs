@@ -278,14 +278,15 @@ public sealed class CharacterCreateController : MonoBehaviour
         _limbRow.anchorMin = _limbRow.anchorMax = new Vector2(0.5f, 0.5f);
         _limbRow.pivot = new Vector2(0f, 0f);
         _limbRow.anchoredPosition = new Vector2(-350f, -11f);
-        _limbRow.sizeDelta = new Vector2(320f, 26f);
+        _limbRow.sizeDelta = new Vector2(336f, 30f);
         go.GetComponent<Image>().color = new Color(0.25f, 0.12f, 0.05f, 0.55f);
         go.GetComponent<Button>().onClick.AddListener(() => CycleLimbMode(1));
         GameObject tgo = new GameObject("Label", typeof(RectTransform), typeof(Text));
         tgo.transform.SetParent(go.transform, false);
         _limbLabel = tgo.GetComponent<Text>();
         _limbLabel.font = font != null ? font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        _limbLabel.fontSize = 10;
+        _limbLabel.fontSize = SaveText.IsKorean ? 10 : 8; // 영어 픽셀 글꼴은 폭이 넓어 3줄로 넘치므로 작게
+        _limbLabel.lineSpacing = SaveText.IsKorean ? 1.4f : 1.1f; // 한글 폴백 글꼴에서 두 줄이 겹치던 문제
         _limbLabel.alignment = TextAnchor.MiddleLeft;
         _limbLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
         _limbLabel.verticalOverflow = VerticalWrapMode.Overflow;
@@ -469,6 +470,7 @@ public sealed class CharacterCreateController : MonoBehaviour
         _guide = go.GetComponent<Text>();
         _guide.font = font != null ? font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         _guide.fontSize = 11;
+        _guide.lineSpacing = 1.4f; // 한글 폴백 글꼴에서 두 줄이 겹치던 문제
         _guide.alignment = TextAnchor.LowerLeft;
         _guide.horizontalOverflow = HorizontalWrapMode.Wrap;
         _guide.verticalOverflow = VerticalWrapMode.Overflow;

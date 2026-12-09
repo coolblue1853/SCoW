@@ -190,7 +190,7 @@ public partial class Rollet : MonoBehaviour
         if (DataBaseManager.condition == "Nomal")
         {
             ResetRolletDice();
-            conditon.text = "Condition : Nomal";
+            conditon.text = "Condition : Normal";
             skillPoint1 = point_int % 10;
             skillPoint10 = point_int / 10;
         }
@@ -1234,7 +1234,7 @@ public partial class Rollet : MonoBehaviour
             else if (DataBaseManager.condition == "Good")
             {
                 nomal.SetActive(true);
-                detailSan.text = "Deconditioning : Nomal\n\nCondition has dropped to (Nomal).";
+                detailSan.text = "Deconditioning : Normal\n\nCondition has dropped to (Normal).";
                 DataBaseManager.condition = "Nomal";
             }
             else if (DataBaseManager.condition == "Nomal")
@@ -1288,7 +1288,7 @@ public partial class Rollet : MonoBehaviour
             }
             else if (DataBaseManager.condition == "Bad")
             {
-                detailSan.text = "Raise Condition : Nomal\n\nCondition has raised to (Nomal).";
+                detailSan.text = "Raise Condition : Normal\n\nCondition has raised to (Normal).";
                 nomal.SetActive(true);
                 DataBaseManager.condition = "Nomal";
             }

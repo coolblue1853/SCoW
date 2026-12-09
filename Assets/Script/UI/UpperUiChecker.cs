@@ -9,7 +9,8 @@ public class UpperUiChecker : MonoBehaviour
 
     void Update()
     {
-        conditionTxt.text = "Condition : " + DataBaseManager.condition;
+        // 표시만 바로잡는다: 저장 값 "Nomal" 은 세이브·비교에 쓰이므로 이름을 바꾸지 않는다.
+        conditionTxt.text = "Condition : " + (DataBaseManager.condition == "Nomal" ? "Normal" : DataBaseManager.condition);
         if (DataBaseManager.timeCount == 1 && dateTxt.text != "Day1-Morning")
         {
             dateTxt.text = "Day1-Morning";
