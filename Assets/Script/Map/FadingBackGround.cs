@@ -69,8 +69,7 @@ public class FadingBackGround : MonoBehaviour
     {
         if (null == instance)
         {
-            instance = this;
-            Persist.Keep(this.gameObject);
+            instance = this; // P15c: Main 씬 비루트 오브젝트라 DDOL 이 원래 효과가 없어 Persist.Keep 호출 제거(동작 불변)
         }
         else
         {

@@ -113,3 +113,6 @@
 
 - 12-09 P15b: `DataBaseManager` 모노 DDOL·instance 제거(ResetData 정적), `nowPage*`·`buttonCount*` 68개를 `App/IntelPageState` 로 분리, 죽은 정적 3개 삭제. EditMode 952/954, 플레이(Main)에서 ResetData·IntelPageState 리셋 확인 + 파티 전투 진행 콘솔 error 0. 리뷰 [필수] 없음(EOL 지적은 저장소 text=auto 정상). 남은 묶음·실측표는 Architecture.md 5-1절.
 - 미검증: 타이틀→새 게임→1일차 대화·판정·장소 이동 전 구간(Insert 시작 흐름은 안 돌림), 실 수첩 UI 열기, 사망 메뉴 타이틀 경로 실클릭.
+
+- 12-09 P15c: Main 씬 비루트 9종의 무효 `Persist.Keep`(DDOL) 호출 제거(동작 불변). EditMode 952/954, Main 플레이에서 싱글턴 9종 생존·ResetData·수첩 OpenElla/NextPage 콘솔 game error 0, 세이브 파일 불변. `new MonoBehaviour` 경고 2건=서드파티 HealthSystem.cs:26.
+- 미검증: 타이틀→새 게임→대화·판정→사망 메뉴 타이틀 복귀 실클릭 전 구간(세이브 쓰기 위험으로 안 돌림), 수첩 페이지 2쪽 이상 실표시.
