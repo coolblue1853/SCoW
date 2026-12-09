@@ -22,6 +22,15 @@ namespace SCoW.Tests
         }
 
         [Test]
+        public void Loss_by_zero_san_keeps_hp_so_cause_is_sanity()
+        {
+            Assert.AreEqual(30, DeathRules.HpAfterLoss(30, 0));
+            Assert.AreEqual(0, DeathRules.HpAfterLoss(30, 10));
+            Assert.AreEqual(0, DeathRules.HpAfterLoss(0, 0));
+            Assert.AreEqual(-3, DeathRules.HpAfterLoss(-3, 5));
+        }
+
+        [Test]
         public void Run_counts_once_per_ending_per_run_even_when_scene_reloads()
         {
             EndingRecord r = new EndingRecord();

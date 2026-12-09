@@ -868,7 +868,7 @@ public sealed class PartyBattleDirector : MonoBehaviour
         PartyMember leader = _field.Leader;
         if (leader != null)
         {
-            DataBaseManager.nowHP = outcome == BattleOutcome.Loss ? Mathf.Min(0, leader.Hp) : leader.Hp;
+            DataBaseManager.nowHP = outcome == BattleOutcome.Loss ? SCoW.Core.Rules.DeathRules.HpAfterLoss(leader.Hp, leader.San) : leader.Hp;
             DataBaseManager.nowSan = leader.San;
         }
         _view.Close();

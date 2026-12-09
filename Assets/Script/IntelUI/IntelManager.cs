@@ -234,7 +234,7 @@ public class IntelManager : MonoBehaviour
         {
             IntelBodyTab.Cycle(this); // 할 일 -> 몸(신체 손상 켜짐일 때) -> 닫기
         }
-        else if (GameInput.OpenIntelDown && intelUI.activeSelf == false && !IsPresentKeyDown())
+        else if (GameInput.OpenIntelDown && intelUI.activeSelf == false && !IsPresentKeyDown() && !PartyBattleDirector.Running) // 파티 전투 중 1 키는 행동 선택(수첩 열기와 같은 키)
         {
             OpenSetting();
         }

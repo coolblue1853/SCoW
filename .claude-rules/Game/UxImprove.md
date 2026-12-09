@@ -236,3 +236,20 @@
 
 ## I2 용어 정리 (12-08)
 - 새 UI 문구 106개를 I2 새 키로 추가(기존 키 불변). 원본 표는 `Assets/Script/Core/Ui/UiTermTable.cs`(key/en/ko), 조회는 `UiTerms.Get/Format`(Core, I2 모름) → `UiTermResolver`(I2 같은 키, 없으면 표 값, 화면 언어 판정은 기존 SaveText/ObjectiveBoard 관례). 키 접두: `Limb_*`·`Set_*`·`Battle_Act_*`·`Battle_Unit/Status/Tip_*`. I2 반영은 메뉴 `SCoW/I2/Sync UiTerms`(추가만). 미반영: StressRules·StatusRules 이름·설명(영문 그대로).
+
+### 한국어 모드 전 구간 실플레이 발견 (12-09, 격리 세이브·언어 비저장)
+- 자료 감사: `UiTermTable` 144키 전부 I2 에 ko·en 값 있음(빈 값·키 원문·자리표시자 개수 불일치 0), I2 전체 145용어 ko 빈 값·키 원문 0. 데이터 쪽은 정상.
+- 표시 층이 둘이다: 옛 Text/레거시 글꼴(`legacy:true`, `SaveText.IsKorean`)은 한글이 그려지고, TMP 정적 글꼴(`ObjectiveBoard.Pick`)은 `font.HasCharacter('가', true)` 가 false 라 영어로 떨어진다(대사 CSV 는 영어 단일 열). 그래서 한 화면에 섞인다.
+
+| 화면 | 발견 | 처리 |
+|------|------|------|
+| 타이틀·HUD 카드·월드 버튼·수첩 탭/할 일·힌트 바·전투 하단 메뉴/툴팁/로그 | 한국어 모드에서도 영어(TMP·이미지 글자, 대사 CSV 영어 단일) | 설계상. 한글 TMP 글꼴 결정 대기(Q-I2-1) |
+| 캐릭터 생성 | 안내 문장은 한글, 버튼·능력치·스킬 이름은 영어. 안내 줄 2줄이 줄 간격이 좁아 겹침(`$11` 줄 등) | 기록(글꼴·레이아웃 작업과 같이) |
+| 전투 프롬프트 | `Fabian: 행동 선택 (1-4, 좌우)` 처럼 이름만 영어 글꼴, 나머지 한글 폴백 글꼴. 하단 메뉴 라벨·툴팁은 영어(non-legacy) | 기록(Q-I2-1) |
+| 사망 메뉴 | 원인·마지막 판정(`격투 25`)·3버튼 한글 정상. 제목 `You Died!` 영어 | 기록 |
+| 저장 토스트 | `빠른 저장됨` 한글 정상 | - |
+| HUD 상태 | `Condition : Nomal` 오타(영어 원문) | 기록(원문 위치 확인 필요) |
+| 파티 전투 중 `1` 키 | 행동 1 번과 수첩 열기가 같은 키라 수첩이 전투 위로 열림 | 수정: `IntelManager` 열기 분기에 `!PartyBattleDirector.Running` |
+| SAN 0 패배 | `PartyBattleDirector.Finish` 가 HP 를 0 으로 만들어 사망 원인이 HP 로 표시 | 수정: `DeathRules.HpAfterLoss`(Core, 테스트 1건). SAN 0 이고 HP 가 남으면 HP 유지 → 사망 메뉴 `정신(SAN)이 무너졌다`(솔로 SAN 0 과 같은 경로) |
+- 글꼴 누락(□)은 못 봤다(한글은 OS 폴백으로 그려짐). `LiberationSans SDF - Fallback.asset` 은 미커밋 변경이 있어 건드리지 않았다.
+- 미검증: 머리 위 d100 단계 글자의 한국어, 수영 탈진 통과 대사 화면, 수첩 로그 탭 내용(한글 모드), 설정창.

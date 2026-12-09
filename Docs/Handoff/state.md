@@ -123,3 +123,7 @@
 
 - 12-09 격리 실플레이 발견 수정: ①`TimeHudView` 가 수첩·지도·사망 패널(UiGate.Stack) 열리면 숨김 ②수첩 몸·기록 탭이 열리면 To-Do 탭 강조 끔(`IntelTodoTab.RefreshTabColor`) ③`SkillLabel`(Core)+UiTerms `Skill_*` 24키(I2 동기화)로 판정 문구·사망 요약·룰렛 라벨의 스킬 키 원문 제거(룰렛은 영문 고정, 로그·사망은 언어별) ④수영 판정 최대 3번, 3번째 실패는 탈진 통과(HP 손실 적용·성공 대사, HP 0 이면 사망 유지) `JudgeSceneRules.Plan(sub,o,swimAttempt)`, Q-SWIM-1 ⑤파티 전투 파비안 쓰러짐→Fallen→Loss→nowHP 0→사망 메뉴 실플레이 정상(수정 없음).
 - EditMode 958/960(신규 6). 스샷 `Docs/Screenshots/fixes_1209/`(untracked). 미검증: 한국어 모드 로그 탭 표시, 수영 탈진 뒤 성공 대사 화면(대사창 숨긴 채 시험), 패드 LB/RB 실입력.
+
+- 12-09 한국어 모드 실플레이(격리·언어 비저장, 끝나면 영어 복귀·세이브 파일 불변 확인): 데이터 감사 UiTerms 144키 이상 없음. 발견 표는 UxImprove "한국어 모드 전 구간 실플레이 발견".
+- 수정 2건: 파티 전투 SAN 0 패배 시 HP 를 0 으로 만들던 것 `DeathRules.HpAfterLoss`(사망 원인이 SAN 으로 표시, 실측 확인), 전투 중 `1` 키가 수첩을 여는 충돌(`IntelManager`). EditMode 959/961(신규 1).
+- 미검증: 판정 머리 위 단계 글자 한국어, 수영 탈진 통과 대사, 수첩 로그 탭 한국어, 설정창. 스샷 `Docs/Screenshots/ko_1209/`(untracked).

@@ -11,5 +11,15 @@ namespace SCoW.Core.Rules
             }
             return nowHp <= 0 || nowSan <= 0;
         }
+
+        /// <summary>패배한 전투 뒤 HP. SAN 0 으로 졌고 HP 가 남았으면 그대로 둔다(솔로 SAN 0 처리와 같이 사망 원인이 광기로 남는다). 그 밖의 패배는 HP 0 이하로.</summary>
+        public static int HpAfterLoss(int hp, int san)
+        {
+            if (san <= 0 && hp > 0)
+            {
+                return hp;
+            }
+            return hp < 0 ? hp : 0;
+        }
     }
 }
