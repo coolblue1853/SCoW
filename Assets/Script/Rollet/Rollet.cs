@@ -58,7 +58,7 @@ public partial class Rollet : MonoBehaviour
     private AssistOption assistChoice;
     private Condition ActiveCondition
     {
-        get { return assistChoice != null && assistChoice.Mode == AssistMode.Swap ? Condition.Nomal : SkillCheck.ParseCondition(DataBaseManager.condition); }
+        get { return assistChoice != null && assistChoice.Mode == AssistMode.Swap ? Condition.Nomal : SkillCheck.ParseCondition(RuntimeState.condition); }
     }
     public GameObject rolletUI;
     private void Update()
@@ -86,9 +86,9 @@ public partial class Rollet : MonoBehaviour
                 LimbAidFlow.OnCancel(); // LIMB-1 L5: Esc 로 응급처치 판정을 취소하면 대기 상태를 비운다
             }
             rolletSetUi.SetActive(false);
-            DataBaseManager.isRollet = false;
-            DataBaseManager.isActiveDialog1 = false;
-            DataBaseManager.isDirecting = false;
+            RuntimeState.isRollet = false;
+            RuntimeState.isActiveDialog1 = false;
+            RuntimeState.isDirecting = false;
             UiGate.Remove(PanelKind.Rollet);
         }
         if (setUI.activeSelf == true && GameInput.InteractDown && activeCheck == true && !ChipsUnderPointer())
@@ -164,7 +164,7 @@ public partial class Rollet : MonoBehaviour
         point_int = SkillCheck.ClampTarget(point_int + limbMod);
         enemySubject = Enemy;
         SoundManager.Instance.PaperClipPlay();
-        DataBaseManager.isRollet = true;
+        RuntimeState.isRollet = true;
         UiGate.Push(PanelKind.Rollet);
         this.subject = subject;
         subDialog = skill; // 나중에 다이얼로그 결과 전송시 사용
@@ -187,14 +187,14 @@ public partial class Rollet : MonoBehaviour
         fabianPoint = point_int;
         assistChoice = null;
         assistDice = 0;
-        if (DataBaseManager.condition == "Nomal")
+        if (RuntimeState.condition == "Nomal")
         {
             ResetRolletDice();
             conditon.text = "Condition : Normal";
             skillPoint1 = point_int % 10;
             skillPoint10 = point_int / 10;
         }
-        else if (DataBaseManager.condition == "Good")
+        else if (RuntimeState.condition == "Good")
         {
             ResetRolletDice();
             conditon.text = "Condition : Good";
@@ -203,7 +203,7 @@ public partial class Rollet : MonoBehaviour
             skillPoint1 = point_int % 10;
             skillPoint10 = point_int / 10;
         }
-        else if (DataBaseManager.condition == "Best")
+        else if (RuntimeState.condition == "Best")
         {
             ResetRolletDice();
             conditon.text = "Condition : Best";
@@ -212,7 +212,7 @@ public partial class Rollet : MonoBehaviour
             skillPoint1 = point_int % 10;
             skillPoint10 = point_int / 10;
         }
-        else if (DataBaseManager.condition == "Bad")
+        else if (RuntimeState.condition == "Bad")
         {
             ResetRolletDice();
             conditon.text = "Condition : Bad";
@@ -221,7 +221,7 @@ public partial class Rollet : MonoBehaviour
             skillPoint1 = point_int % 10;
             skillPoint10 = point_int / 10;
         }
-        else if (DataBaseManager.condition == "Worst")
+        else if (RuntimeState.condition == "Worst")
         {
             ResetRolletDice();
             conditon.text = "Condition : Worst";
@@ -721,9 +721,9 @@ public partial class Rollet : MonoBehaviour
         assistDice = 0;
         SoundManager.Instance.EndDice();
         UiGate.Remove(PanelKind.Rollet);
-        DataBaseManager.isRollet = false;
+        RuntimeState.isRollet = false;
         activeCheck = false;
-        DataBaseManager.isRollet = false;
+        RuntimeState.isRollet = false;
         isClick = false;
         rolletSetUi.SetActive(false);
         rolletCheckUI.SetActive(true);
@@ -737,7 +737,7 @@ public partial class Rollet : MonoBehaviour
         }
         if (subject == "Item")
         {
-            if (DataBaseManager.nowItem == "First aid kit")
+            if (RuntimeState.nowItem == "First aid kit")
             {
                 DataBaseManager.firstaidkit -= 1;
                 if (IsResultSuccess)
@@ -745,7 +745,7 @@ public partial class Rollet : MonoBehaviour
                     BillowUIManager.Instance.HpUp((Random.Range(1, 7)) * 5);
                 }
             }
-            if (DataBaseManager.nowItem == "Bandages")
+            if (RuntimeState.nowItem == "Bandages")
             {
                 DataBaseManager.bandages -= 1;
                 if (IsResultSuccess)
@@ -753,7 +753,7 @@ public partial class Rollet : MonoBehaviour
                     BillowUIManager.Instance.HpUp((Random.Range(1, 4)) * 5);
                 }
             }
-            if (DataBaseManager.nowItem == "Painkillers")
+            if (RuntimeState.nowItem == "Painkillers")
             {
                 DataBaseManager.painkillers -= 1;
                 if (IsResultSuccess)
@@ -761,11 +761,11 @@ public partial class Rollet : MonoBehaviour
                     BillowUIManager.Instance.SanUp((Random.Range(1, 4)) * 5);
                 }
             }
-            if (DataBaseManager.nowItem == "Safe")
+            if (RuntimeState.nowItem == "Safe")
             {
                 InteractionController.Instance.RetrunDialogResult(subDialog, resultEnd.text);
             }
-            if (DataBaseManager.nowItem == "Coat")
+            if (RuntimeState.nowItem == "Coat")
             {
                 InteractionController.Instance.RetrunDialogResult(subDialog, resultEnd.text);
             }
@@ -920,7 +920,7 @@ public partial class Rollet : MonoBehaviour
         Invoke("WaitOneSec2", 0.1f);
         if (resultLevel == SuccessLevel.Fumble || resultLevel == SuccessLevel.Failure)
         {
-            SanCheck.FailurePercents(DataBaseManager.debuff, DataBaseManager.condition == "Worst", out int p1, out int p2, out int p3);
+            SanCheck.FailurePercents(DataBaseManager.debuff, RuntimeState.condition == "Worst", out int p1, out int p2, out int p3);
             sanName.text = "!Sanity check failed!";
             slot1Name.text = "Sanity Decline";
             slot1Percent.text = p1 + "%";
@@ -955,7 +955,7 @@ public partial class Rollet : MonoBehaviour
         SoundManager.Instance.PenLine();
         if (sanName.text == "!Sanity check failed!")
         {
-            SanFailOutcome o = SanCheck.RollFailure(UnityRng.Instance, DataBaseManager.debuff, DataBaseManager.condition == "Worst");
+            SanFailOutcome o = SanCheck.RollFailure(UnityRng.Instance, DataBaseManager.debuff, RuntimeState.condition == "Worst");
             sanRolletText.text = o == SanFailOutcome.Decline ? "Sanity Decline" : (o == SanFailOutcome.Insanity ? "Manifest Insanity" : "Deconditioning");
         }
         else if (sanName.text == "Sanity check Success")
@@ -1108,7 +1108,7 @@ public partial class Rollet : MonoBehaviour
                     case 2:
                         detailSan.text = "Level 2 : Careless\n\nYou lose one of the items you're currently carrying.";
                         careless.SetActive(true);
-                        DataBaseManager.nowItem = "";
+                        RuntimeState.nowItem = "";
                         DataBaseManager.careless = true;
                         SIS_UIManager.Instance.CareLessActive();
                         SIS_UIManager.Instance.CarelessOpen();
@@ -1225,31 +1225,31 @@ public partial class Rollet : MonoBehaviour
         }
         else if (sanRolletText.text == "Deconditioning")
         {
-            if (DataBaseManager.condition == "Best")
+            if (RuntimeState.condition == "Best")
             {
                 good.SetActive(true);
                 detailSan.text = "Deconditioning : Good\n\nCondition has dropped to (Good).";
-                DataBaseManager.condition = "Good";
+                RuntimeState.condition = "Good";
             }
-            else if (DataBaseManager.condition == "Good")
+            else if (RuntimeState.condition == "Good")
             {
                 nomal.SetActive(true);
                 detailSan.text = "Deconditioning : Normal\n\nCondition has dropped to (Normal).";
-                DataBaseManager.condition = "Nomal";
+                RuntimeState.condition = "Nomal";
             }
-            else if (DataBaseManager.condition == "Nomal")
+            else if (RuntimeState.condition == "Nomal")
             {
                 bad.SetActive(true);
                 detailSan.text = "Deconditioning : Bad\n\nCondition has dropped to (Bad).";
-                DataBaseManager.condition = "Bad";
+                RuntimeState.condition = "Bad";
             }
-            else if (DataBaseManager.condition == "Bad")
+            else if (RuntimeState.condition == "Bad")
             {
                 worst.SetActive(true);
                 detailSan.text = "Deconditioning : Worst   \n\nCondition has dropped to (Worst).";
-                DataBaseManager.condition = "Worst";
+                RuntimeState.condition = "Worst";
             }
-            else if (DataBaseManager.condition == "Worst")
+            else if (RuntimeState.condition == "Worst")
             {
             }
         }
@@ -1271,32 +1271,32 @@ public partial class Rollet : MonoBehaviour
         }
         else if (sanRolletText.text == "Raise Condition")
         {
-            if (DataBaseManager.condition == "Best")
+            if (RuntimeState.condition == "Best")
             {
             }
-            else if (DataBaseManager.condition == "Good")
+            else if (RuntimeState.condition == "Good")
             {
                 detailSan.text = "Raise Condition : Best\n\nCondition has raised to (Best).";
                 best.SetActive(true);
-                DataBaseManager.condition = "Best";
+                RuntimeState.condition = "Best";
             }
-            else if (DataBaseManager.condition == "Nomal")
+            else if (RuntimeState.condition == "Nomal")
             {
                 detailSan.text = "Raise Condition : Good\n\nCondition has raised to (Good).";
                 good.SetActive(true);
-                DataBaseManager.condition = "Good";
+                RuntimeState.condition = "Good";
             }
-            else if (DataBaseManager.condition == "Bad")
+            else if (RuntimeState.condition == "Bad")
             {
                 detailSan.text = "Raise Condition : Normal\n\nCondition has raised to (Normal).";
                 nomal.SetActive(true);
-                DataBaseManager.condition = "Nomal";
+                RuntimeState.condition = "Nomal";
             }
-            else if (DataBaseManager.condition == "Worst")
+            else if (RuntimeState.condition == "Worst")
             {
                 detailSan.text = "Raise Condition : Bad\n\nCondition has raised to (Bad).";
                 bad.SetActive(true);
-                DataBaseManager.condition = "Bad";
+                RuntimeState.condition = "Bad";
             }
         }
         else if (sanRolletText.text == "No change")
@@ -1313,7 +1313,7 @@ public partial class Rollet : MonoBehaviour
 
         activeCheck = false;
         UiGate.Remove(PanelKind.Rollet);
-        DataBaseManager.isRollet = false;
+        RuntimeState.isRollet = false;
         isClick = false;
         sanRollet.SetActive(false);
         endButton2.SetActive(false);

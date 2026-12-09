@@ -299,7 +299,7 @@ public class DialogManager : MonoBehaviour
         }
         bool blocked = UiGate.AnyOpen;
         bool choicePending = RuntimeState.selectionOn || DataBaseManager.daveCheck;
-        bool checkPending = DataBaseManager.isRollet || RuntimeState.isBattleRollet;
+        bool checkPending = RuntimeState.isRollet || RuntimeState.isBattleRollet;
         _runner.SetPending(choicePending ? Pending.Choice : (checkPending ? Pending.Check : Pending.None));
         RuntimeState.skipActive = _runner.SkipActive;
 
@@ -489,9 +489,9 @@ public class DialogManager : MonoBehaviour
     }
     public void EndDialog()
     {
-        DataBaseManager.isItemUI = false;
+        RuntimeState.isItemUI = false;
         RuntimeState.endDialogLine = false;
-        DataBaseManager.isActiveDialog1 = false;
+        RuntimeState.isActiveDialog1 = false;
         RuntimeState.isJudge = false;
         RuntimeState.isKeyword = false;
         firstClick = true;
@@ -504,7 +504,7 @@ public class DialogManager : MonoBehaviour
         isDialogON = false;
         isNext = false;
         SettingUI(false);
-        DataBaseManager.nowSelecter = "End";
+        RuntimeState.nowSelecter = "End";
        
         EnsureRunner();
         _runner.End();
@@ -525,7 +525,7 @@ public class DialogManager : MonoBehaviour
         }
         EnsureRunner();
         _lastSkipUi = -1;
-        DataBaseManager.isActiveDialog1 = true;
+        RuntimeState.isActiveDialog1 = true;
         RuntimeState.isActiveDialog2 = true;
         dialogFace.SetActive(true);
         isDialog = true;
@@ -1224,7 +1224,7 @@ public class DialogManager : MonoBehaviour
                 case '♠'://대화중 기능판단 출현
                     if (t_ReplaceText[i + 1] == '①')
                     {
-                        DataBaseManager.strDialogOn = true;
+                        RuntimeState.strDialogOn = true;
                     }
                     if (t_ReplaceText[i + 1] == '②')
                     {
@@ -1248,7 +1248,7 @@ public class DialogManager : MonoBehaviour
                     }
                     if (t_ReplaceText[i + 1] == '⑥')
                     {
-                        DataBaseManager.battleSan = true;
+                        RuntimeState.battleSan = true;
                     }
                     if (t_ReplaceText[i + 1] == '⑦')
                     {
@@ -1308,11 +1308,11 @@ public class DialogManager : MonoBehaviour
                 case '※':// 연출 관련
                     if (t_ReplaceText[i + 1] == '①')
                     {
-                        DataBaseManager.storyDirecting = false; 
+                        RuntimeState.storyDirecting = false; 
                     }
                     if (t_ReplaceText[i + 1] == '②')
                     {
-                        DataBaseManager.barMove = true;
+                        RuntimeState.barMove = true;
                     }
                     if (t_ReplaceText[i + 1] == '③')
                     {
@@ -1371,12 +1371,12 @@ public class DialogManager : MonoBehaviour
                         //적 발견시 선택지 출력
                         RuntimeState.selectionOn = true;
                         selectionUIManager.Instance.OpenSelectSewerEnemy();
-                        DataBaseManager.storyDirecting = true;
+                        RuntimeState.storyDirecting = true;
                     }
                     if (t_ReplaceText[i + 1] == '⑤')
                     {
                         // 은밀행동 성공시
-                        DataBaseManager.storyDirecting = false;
+                        RuntimeState.storyDirecting = false;
                         DataBaseManager.inSewerStealthSucc = true;
                     }
                     if (t_ReplaceText[i + 1] == '⑥')

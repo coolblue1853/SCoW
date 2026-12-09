@@ -1,6 +1,6 @@
 namespace SCoW.Core.Rules
 {
-    /// <summary>컨디션(전역 문자열 DataBaseManager.condition 과 1:1).</summary>
+    /// <summary>컨디션(전역 문자열 RuntimeState.condition 과 1:1).</summary>
     public enum Condition { Nomal, Good, Best, Bad, Worst }
 
     public enum SuccessLevel { Fumble, Failure, Success, CriticalSuccess }

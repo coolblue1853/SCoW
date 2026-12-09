@@ -63,7 +63,7 @@ public class TimeManagere : MonoBehaviour
     public void SewerMapMove()
     {
         SewerDoor arrival = SewerFlow.JumpToSymbol();
-        DataBaseManager.isDirecting = true;
+        RuntimeState.isDirecting = true;
         player.transform.localScale = new Vector3(SewerFlow.Facing(arrival), chInRommSize, 1);
         CameraManager.Instance.isCheckEnd = true;
         player.transform.localPosition = SewerFlow.PlayerPos(arrival);

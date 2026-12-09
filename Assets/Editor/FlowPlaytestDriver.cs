@@ -40,8 +40,8 @@ public static class FlowPlaytestDriver
         s.SetCounter("hp", 60); s.SetCounter("nowHP", hp); s.SetCounter("san", 65); s.SetCounter("nowSan", san);
         SewerState.Clear(s);
         DataBaseManager.nowPlace = "InSewer";
-        DataBaseManager.isDirecting = false;
-        DataBaseManager.storyDirecting = false;
+        RuntimeState.isDirecting = false;
+        RuntimeState.storyDirecting = false;
         RuntimeState.potalWait = false;
         HideDialog();
         SewerFlow.Enter();
@@ -55,7 +55,7 @@ public static class FlowPlaytestDriver
     {
         GameObject dm = (GameObject)typeof(DirectingManager).GetField("dialogManager").GetValue(DirectingManager.Instance);
         if (dm != null) { dm.SetActive(false); }
-        DataBaseManager.isActiveDialog1 = false;
+        RuntimeState.isActiveDialog1 = false;
     }
 
     private static PotalPoint FindPotal(string name)
@@ -82,7 +82,7 @@ public static class FlowPlaytestDriver
         if (SewerFlow.IsBlocked(potalName)) { return "BLOCKED " + potalName + " | " + Info(); }
         string before = SewerState.Room(State);
         typeof(PotalPoint).GetMethod("MovePlayer", Bf).Invoke(p, null);
-        DataBaseManager.isDirecting = false;
+        RuntimeState.isDirecting = false;
         RuntimeState.potalWait = false;
         return before + " -" + potalName + "-> " + Info();
     }
@@ -198,18 +198,18 @@ public static class FlowPlaytestDriver
         DataBaseManager.intelMissingPeople2 = albertKnows;
         DataBaseManager.doorPolicePersuadeTried = tried;
         DataBaseManager.noonEventAccessAuthorization = access;
-        DataBaseManager.isDirecting = false;
-        DataBaseManager.storyDirecting = false;
+        RuntimeState.isDirecting = false;
+        RuntimeState.storyDirecting = false;
         HideDialog();
         Intel_ObtoUI[] all = Object.FindObjectsByType<Intel_ObtoUI>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         for (int i = 0; i < all.Length; i++)
         {
             if (all[i].name == "DoorPolice")
             {
-                DataBaseManager.selectObject = "DoorPolice";
+                RuntimeState.selectObject = "DoorPolice";
                 typeof(Intel_ObtoUI).GetMethod("SetJudge", Bf).Invoke(all[i], null);
                 string[] labels = NpcChoiceView.CurrentLabels;
-                return "open=" + NpcChoiceView.IsOpen + " labels=" + (labels == null ? "-" : string.Join(" / ", labels)) + " rolletOpen=" + DataBaseManager.isRollet;
+                return "open=" + NpcChoiceView.IsOpen + " labels=" + (labels == null ? "-" : string.Join(" / ", labels)) + " rolletOpen=" + RuntimeState.isRollet;
             }
         }
         return "NO_DOORPOLICE";
@@ -219,6 +219,6 @@ public static class FlowPlaytestDriver
     {
         bool ok = NpcChoiceView.TestPick(index);
         return "picked=" + ok + " access=" + DataBaseManager.noonEventAccessAuthorization + " tried=" + DataBaseManager.doorPolicePersuadeTried
-            + " rollet=" + DataBaseManager.isRollet + " dialog=" + DataBaseManager.isActiveDialog1 + " open=" + NpcChoiceView.IsOpen;
+            + " rollet=" + RuntimeState.isRollet + " dialog=" + RuntimeState.isActiveDialog1 + " open=" + NpcChoiceView.IsOpen;
     }
 }

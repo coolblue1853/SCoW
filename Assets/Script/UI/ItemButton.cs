@@ -11,7 +11,7 @@ public class ItemButton : MonoBehaviour
     public void ClickItem()
     {
         SoundManager.Instance.ClickSoundPlay();
-        DataBaseManager.nowItem = this.name;
+        RuntimeState.nowItem = this.name;
         SIS_UIManager.Instance.OpenItemDetail();
     }
     private void Start()
@@ -20,7 +20,7 @@ public class ItemButton : MonoBehaviour
     }
     private void Update()
     {
-        if (DataBaseManager.nowItem == this.name)
+        if (RuntimeState.nowItem == this.name)
         {
             imageComponent.sprite = guided;
         }

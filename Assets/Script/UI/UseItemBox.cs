@@ -25,15 +25,15 @@ public class UseItemBox : MonoBehaviour
             UiGate.Remove(PanelKind.Inventory);
             useUI.SetActive(false);
             sisUI.SetActive(false);
-            if (DataBaseManager.nowItem == "First aid kit")
+            if (RuntimeState.nowItem == "First aid kit")
             {
                 Rollet.Instance.SetRollet("Fabian : Medicines", "Medicine+20", DataBaseManager.medicinePoint + 20, "Item");
             }
-            else if (DataBaseManager.nowItem == "Bandages")
+            else if (RuntimeState.nowItem == "Bandages")
             {
                 Rollet.Instance.SetRollet("Fabian : Medicines", "Medicine+20", DataBaseManager.medicinePoint + 20, "Item");
             }
-            else if (DataBaseManager.nowItem == "Painkillers")
+            else if (RuntimeState.nowItem == "Painkillers")
             {
                 int Heal = Random.Range(1, 4) * 5;
                 if ((DataBaseManager.san - DataBaseManager.nowSan) < Heal)
@@ -52,15 +52,15 @@ public class UseItemBox : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (DataBaseManager.nowItem == "Bandages" && DataBaseManager.bandages > 0)
+        if (RuntimeState.nowItem == "Bandages" && DataBaseManager.bandages > 0)
         {
             imageComponent.sprite = bandages;
         }
-        else if (DataBaseManager.nowItem == "First aid kit" && DataBaseManager.firstaidkit > 0)
+        else if (RuntimeState.nowItem == "First aid kit" && DataBaseManager.firstaidkit > 0)
         {
             imageComponent.sprite = firstaidkit;
         }
-        else if (DataBaseManager.nowItem == "Painkillers" && DataBaseManager.painkillers > 0)
+        else if (RuntimeState.nowItem == "Painkillers" && DataBaseManager.painkillers > 0)
         {
             imageComponent.sprite = painkillers;
         }

@@ -263,22 +263,22 @@ public class SoundManager : MonoBehaviour
     }
     void ManageSfx()
     {
-        if ((DataBaseManager.isActiveDialog1 == true || DataBaseManager.isRollet == true || DataBaseManager.isDirecting == true || UiGate.AnyOpen) && sfxSource.isPlaying == true)
+        if ((RuntimeState.isActiveDialog1 == true || RuntimeState.isRollet == true || RuntimeState.isDirecting == true || UiGate.AnyOpen) && sfxSource.isPlaying == true)
         {
             sfxSource.Stop();
         }
-        if (DataBaseManager.workSound == true && irRunSoundOn == false)
+        if (RuntimeState.workSound == true && irRunSoundOn == false)
         {
             irRunSoundOn = true;
             sfxSource.clip = runSound;
             sfxSource.PlayOneShot(runSound);
         }
-        else if (DataBaseManager.workSound == false)
+        else if (RuntimeState.workSound == false)
         {
             sfxSource.clip = null;
             irRunSoundOn = false;
             sfxSource.Stop();
-            if (DataBaseManager.isDirecting == false)
+            if (RuntimeState.isDirecting == false)
             {
             }
         }

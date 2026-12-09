@@ -41,7 +41,7 @@ public class FadingBackGround : MonoBehaviour
         .SetDelay(1f)
         .Append(backGroundImg.DOFade(0, 1f).SetAutoKill());
         yield return mySequence2.WaitForCompletion();
-        DataBaseManager.isDirecting = false;
+        RuntimeState.isDirecting = false;
         backgroundOb.SetActive(false);
     }
     public void FadeIn()
@@ -60,7 +60,7 @@ public class FadingBackGround : MonoBehaviour
         .SetDelay(1.5f)
         .Append(backGroundImg.DOFade(0, 1f).SetAutoKill());
         yield return mySequence2.WaitForCompletion();
-        DataBaseManager.isDirecting = false;
+        RuntimeState.isDirecting = false;
         backgroundOb.SetActive(false);
 
     }

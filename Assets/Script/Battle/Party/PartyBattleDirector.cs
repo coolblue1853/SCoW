@@ -767,13 +767,13 @@ public sealed class PartyBattleDirector : MonoBehaviour
 
     // ---------- 룰렛 ----------
 
-    /// <summary>파비안 판정은 기존 룰렛 한 번. 보너스·페널티 컨디션은 룰렛이 읽는 DataBaseManager.condition 을 잠깐 바꿔 반영한다.</summary>
+    /// <summary>파비안 판정은 기존 룰렛 한 번. 보너스·페널티 컨디션은 룰렛이 읽는 RuntimeState.condition 을 잠깐 바꿔 반영한다.</summary>
     private IEnumerator RollLeader(string label, string pointName, int point, Condition condition, Action<SuccessLevel> result, int weaponHands = 0)
     {
-        string keep = DataBaseManager.condition;
+        string keep = RuntimeState.condition;
         if (condition == Condition.Best || condition == Condition.Worst)
         {
-            DataBaseManager.condition = condition.ToString();
+            RuntimeState.condition = condition.ToString();
         }
         _view.SetInputBlocked(true);
         Rollet.BattleAnchor = LeaderDiceAnchor();
@@ -785,14 +785,14 @@ public sealed class PartyBattleDirector : MonoBehaviour
             while (!_rollDone)
             {
                 Rollet.Instance.SetRollet(label, pointName, point, "PT_Fabian", "", weaponHands);
-                yield return new WaitUntil(() => _rollDone || !DataBaseManager.isRollet);
+                yield return new WaitUntil(() => _rollDone || !RuntimeState.isRollet);
             }
         }
         finally
         {
             _waitingRoll = false;
             Rollet.BattleAnchor = null;
-            DataBaseManager.condition = keep;
+            RuntimeState.condition = keep;
             _view.SetInputBlocked(false);
         }
         result(_rollLevel);

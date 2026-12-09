@@ -139,19 +139,19 @@ public class SIS_UIManager : MonoBehaviour
     public void OpenUseItemUI()
     {
         SoundManager.Instance.ClickSoundPlay();
-        DataBaseManager.nowItem = "";
+        RuntimeState.nowItem = "";
         itemuse.transform.SetSiblingIndex(-1);
     }
     public void OpenKeyItemUI()
     {
         SoundManager.Instance.ClickSoundPlay();
-        DataBaseManager.nowItem = "";
+        RuntimeState.nowItem = "";
         itemKey.transform.SetSiblingIndex(-1);
     }
     public void OpenNomalItemUI()
     {
         SoundManager.Instance.ClickSoundPlay();
-        DataBaseManager.nowItem = "";
+        RuntimeState.nowItem = "";
         itemEqip.transform.SetSiblingIndex(-1);
     }
     public void OpenStatUI()
@@ -181,9 +181,9 @@ public class SIS_UIManager : MonoBehaviour
         if (UiGate.CanOpen(PanelKind.Inventory))
         {
             SoundManager.Instance.PaperClipPlay();
-            DataBaseManager.isItemUI = true;
+            RuntimeState.isItemUI = true;
             OpenItemDetail();
-            DataBaseManager.workSound = false;
+            RuntimeState.workSound = false;
             UiGate.Push(PanelKind.Inventory);
             sisUI.SetActive(true);
         }
@@ -205,7 +205,7 @@ public class SIS_UIManager : MonoBehaviour
         SoundManager.Instance.ClickSoundPlay();
         ResetDetail();
         debuffDetail.SetActive(false);
-        DataBaseManager.isItemUI = false;
+        RuntimeState.isItemUI = false;
         UiGate.Remove(PanelKind.Inventory);
         sisUI.SetActive(false);
     }
@@ -219,7 +219,7 @@ public class SIS_UIManager : MonoBehaviour
             disorder3.SetActive(true);
         }
         ManageItem();
-        if (DataBaseManager.nowItem == "")
+        if (RuntimeState.nowItem == "")
         {
             name.text = "";
             detail.text = "";
@@ -228,14 +228,14 @@ public class SIS_UIManager : MonoBehaviour
             keyName.text = "";
             keyDetail.text = "";
         }
-        if (DataBaseManager.isActiveDialog1 == false && !PartyBattleDirector.Running) // 파티 전투 중 3 키는 행동 선택
+        if (RuntimeState.isActiveDialog1 == false && !PartyBattleDirector.Running) // 파티 전투 중 3 키는 행동 선택
         {
             if (GameInput.OpenSISDown)
             {
                 if (sisUI.activeSelf == false)
                 {
                     Okay2CheckUI();
-                    DataBaseManager.workSound = false;
+                    RuntimeState.workSound = false;
                     OpenMap();
                 }
                 else if (sisUI.activeSelf == true && UiGate.Stack.IsTop(PanelKind.Inventory))
@@ -394,9 +394,9 @@ public class SIS_UIManager : MonoBehaviour
         }
         else
         {
-            if (DataBaseManager.nowItem == "PistolAmmo")
+            if (RuntimeState.nowItem == "PistolAmmo")
             {
-                DataBaseManager.nowItem = "";
+                RuntimeState.nowItem = "";
                 useName.text = "";
                 useDetail.text = "";
             }
@@ -409,9 +409,9 @@ public class SIS_UIManager : MonoBehaviour
         }
         else
         {
-            if (DataBaseManager.nowItem == "RifleAmmo")
+            if (RuntimeState.nowItem == "RifleAmmo")
             {
-                DataBaseManager.nowItem = "";
+                RuntimeState.nowItem = "";
                 useName.text = "";
                 useDetail.text = "";
             }
@@ -423,9 +423,9 @@ public class SIS_UIManager : MonoBehaviour
         }
         else
         {
-            if (DataBaseManager.nowItem == "ShotgunAmmo")
+            if (RuntimeState.nowItem == "ShotgunAmmo")
             {
-                DataBaseManager.nowItem = "";
+                RuntimeState.nowItem = "";
                 useName.text = "";
                 useDetail.text = "";
             }
@@ -437,10 +437,10 @@ public class SIS_UIManager : MonoBehaviour
         }
         else
         {
-            if (DataBaseManager.nowItem == "First aid kit")
+            if (RuntimeState.nowItem == "First aid kit")
             {
                 imageComponentUse.sprite = none;
-                DataBaseManager.nowItem = "";
+                RuntimeState.nowItem = "";
                 useName.text = "";
                 useDetail.text = "";
             }
@@ -452,10 +452,10 @@ public class SIS_UIManager : MonoBehaviour
         }
         else
         {
-            if (DataBaseManager.nowItem == "Bandages")
+            if (RuntimeState.nowItem == "Bandages")
             {
                 imageComponentUse.sprite = none;
-                DataBaseManager.nowItem = "";
+                RuntimeState.nowItem = "";
                 useName.text = "";
                 useDetail.text = "";
             }
@@ -467,10 +467,10 @@ public class SIS_UIManager : MonoBehaviour
         }
         else
         {
-            if (DataBaseManager.nowItem == "Painkillers")
+            if (RuntimeState.nowItem == "Painkillers")
             {
                 imageComponentUse.sprite = none;
-                DataBaseManager.nowItem = "";
+                RuntimeState.nowItem = "";
                 useName.text = "";
                 useDetail.text = "";
             }
@@ -482,10 +482,10 @@ public class SIS_UIManager : MonoBehaviour
         }
         else
         {
-            if (DataBaseManager.nowItem == "Safe")
+            if (RuntimeState.nowItem == "Safe")
             {
                 imageComponentKey.sprite = none;
-                DataBaseManager.nowItem = "";
+                RuntimeState.nowItem = "";
                 useName.text = "";
                 useDetail.text = "";
             }
@@ -497,10 +497,10 @@ public class SIS_UIManager : MonoBehaviour
         }
         else
         {
-            if (DataBaseManager.nowItem == "OldMap")
+            if (RuntimeState.nowItem == "OldMap")
             {
                 imageComponentKey.sprite = none;
-                DataBaseManager.nowItem = "";
+                RuntimeState.nowItem = "";
                 useName.text = "";
                 useDetail.text = "";
             }
@@ -512,10 +512,10 @@ public class SIS_UIManager : MonoBehaviour
         }
         else
         {
-            if (DataBaseManager.nowItem == "Document")
+            if (RuntimeState.nowItem == "Document")
             {
                 imageComponentKey.sprite = none;
-                DataBaseManager.nowItem = "";
+                RuntimeState.nowItem = "";
                 useName.text = "";
                 useDetail.text = "";
             }
@@ -527,10 +527,10 @@ public class SIS_UIManager : MonoBehaviour
         }
         else
         {
-            if (DataBaseManager.nowItem == "Map")
+            if (RuntimeState.nowItem == "Map")
             {
                 imageComponentKey.sprite = none;
-                DataBaseManager.nowItem = "";
+                RuntimeState.nowItem = "";
                 useName.text = "";
                 useDetail.text = "";
             }
@@ -542,10 +542,10 @@ public class SIS_UIManager : MonoBehaviour
         }
         else
         {
-            if (DataBaseManager.nowItem == "Sewerge Key")
+            if (RuntimeState.nowItem == "Sewerge Key")
             {
                 imageComponentKey.sprite = none;
-                DataBaseManager.nowItem = "";
+                RuntimeState.nowItem = "";
                 useName.text = "";
                 useDetail.text = "";
             }
@@ -557,10 +557,10 @@ public class SIS_UIManager : MonoBehaviour
         }
         else
         {
-            if (DataBaseManager.nowItem == "Bracelet")
+            if (RuntimeState.nowItem == "Bracelet")
             {
                 imageComponentKey.sprite = none;
-                DataBaseManager.nowItem = "";
+                RuntimeState.nowItem = "";
                 useName.text = "";
                 useDetail.text = "";
             }
@@ -572,10 +572,10 @@ public class SIS_UIManager : MonoBehaviour
         }
         else
         {
-            if (DataBaseManager.nowItem == "Coat")
+            if (RuntimeState.nowItem == "Coat")
             {
                 imageComponentKey.sprite = none;
-                DataBaseManager.nowItem = "";
+                RuntimeState.nowItem = "";
                 useName.text = "";
                 useDetail.text = "";
             }
@@ -586,62 +586,62 @@ public class SIS_UIManager : MonoBehaviour
     {
         if (itemBoxNomal.activeSelf == true)
         {
-            if (DataBaseManager.nowItem == "")
+            if (RuntimeState.nowItem == "")
             {
                 name.text = "";
                 detail.text = "";
             }
-            if (DataBaseManager.nowItem == "Bat")
+            if (RuntimeState.nowItem == "Bat")
             {
                 name.text = "Bat";
                 detail.text = "Skill :\nSwordsmanship\n\nDamage :\n(1D8)x5";
             }
-            if (DataBaseManager.nowItem == "Dagger")
+            if (RuntimeState.nowItem == "Dagger")
             {
                 name.text = "Dagger";
                 detail.text = "Skill :\nSwordsmanship\n\nDamage :\n(1D4 + 2)x5";
             }
-            if (DataBaseManager.nowItem == "Axe")
+            if (RuntimeState.nowItem == "Axe")
             {
                 name.text = "Axe";
                 detail.text = "Skill :\nSwordsmanship\n\nDamage :\n(1D6 + 2)x5";
             }
-            if (DataBaseManager.nowItem == "Molotov")
+            if (RuntimeState.nowItem == "Molotov")
             {
                 name.text = "Molotov";
                 detail.text = "Skill :\nDeftness\n\nDamage :\n(2D6 + 2)x5\n\nPcs : " + DataBaseManager.molotov;
             }
-            if (DataBaseManager.nowItem == "Shotgun")
+            if (RuntimeState.nowItem == "Shotgun")
             {
                 name.text = "Shotgun";
                 detail.text = "Skill :\nMarkmanship\n\nDamage :\n(5D4)x5\n\nMagazine :\n2 Bullet";
             }
-            if (DataBaseManager.nowItem == "Rifle")
+            if (RuntimeState.nowItem == "Rifle")
             {
                 name.text = "Rifle";
                 detail.text = "Skill :\nMarkmanship\n\nDamage :\n(2D6 + 2)x5\n\nMagazine :\n5 Bullet";
             }
-            if (DataBaseManager.nowItem == "Revolver")
+            if (RuntimeState.nowItem == "Revolver")
             {
                 name.text = "Revolver";
                 detail.text = "Skill :\nMarkmanship\n\nDamage :\n(1D10 + 2)x5\n\nMagazine :\n6 Bullet";
             }
-            if (DataBaseManager.nowItem == "SmallPistol")
+            if (RuntimeState.nowItem == "SmallPistol")
             {
                 name.text = "Small Pistol";
                 detail.text = "Skill :\nMarkmanship\n\nDamage :\n(1D6)x5\n\nMagazine :\n2 Bullet";
             }
-            if (DataBaseManager.nowItem == "PistolAmmo")
+            if (RuntimeState.nowItem == "PistolAmmo")
             {
                 name.text = "PistolAmmo";
                 detail.text = "Used for :\nRevolver\nSmallPistol\n\nPcs : " + DataBaseManager.pistolAmmo;
             }
-            if (DataBaseManager.nowItem == "RifleAmmo")
+            if (RuntimeState.nowItem == "RifleAmmo")
             {
                 name.text = "RifleAmmo";
                 detail.text = "Used for :\nRifle\n\nPcs : " + DataBaseManager.rifleAmmo;
             }
-            if (DataBaseManager.nowItem == "ShotgunAmmo")
+            if (RuntimeState.nowItem == "ShotgunAmmo")
             {
                 name.text = "ShotgunAmmo";
                 detail.text = "Used for :\nShotgun\n\nPcs : " + DataBaseManager.shotgunAmmo;
@@ -649,22 +649,22 @@ public class SIS_UIManager : MonoBehaviour
         }
         if (useItemBox.activeSelf == true)
         {
-            if (DataBaseManager.nowItem == "")
+            if (RuntimeState.nowItem == "")
             {
                 useName.text = "";
                 useDetail.text = "";
             }
-            if (DataBaseManager.nowItem == "First aid kit" && DataBaseManager.firstaidkit > 0)
+            if (RuntimeState.nowItem == "First aid kit" && DataBaseManager.firstaidkit > 0)
             {
                 useName.text = "First aid kit";
                 useDetail.text = "Skill :\nMedicine+20\n\nEffects:\nSuccessful Function checks restore(1D6)x5 HP points.\n\nPcs : " + DataBaseManager.firstaidkit;
             }
-            if (DataBaseManager.nowItem == "Bandages" && DataBaseManager.bandages > 0)
+            if (RuntimeState.nowItem == "Bandages" && DataBaseManager.bandages > 0)
             {
                 useName.text = "Bandages";
                 useDetail.text = "Skill :\nMedicine+20\n\nEffects:\nSuccessful Function checks restore(1D3)x5 HP points.\n\nPcs : " + DataBaseManager.bandages;
             }
-            if (DataBaseManager.nowItem == "Painkillers" && DataBaseManager.painkillers > 0)
+            if (RuntimeState.nowItem == "Painkillers" && DataBaseManager.painkillers > 0)
             {
                 useName.text = "Painkillers";
                 useDetail.text = "Skill :\nNoSkill\n\nEffects:\nSuccessful Function checks restore(1D3)x5 SAN points.\n\nPcs : " + DataBaseManager.painkillers;
@@ -672,42 +672,42 @@ public class SIS_UIManager : MonoBehaviour
         }
         if (keyItemBox.activeSelf == true)
         {
-            if (DataBaseManager.nowItem == "")
+            if (RuntimeState.nowItem == "")
             {
                 keyName.text = "";
                 keyDetail.text = "";
             }
-            if (DataBaseManager.nowItem == "Safe" && DataBaseManager.getSafe == true)
+            if (RuntimeState.nowItem == "Safe" && DataBaseManager.getSafe == true)
             {
                 keyName.text = "Safe";
                 keyDetail.text = "Skill :\nDeftness-20\n\nDetail:\nAiden's safe. It's locked solidly.";
             }
-            if (DataBaseManager.nowItem == "OldMap" && DataBaseManager.gainOldMap == true)
+            if (RuntimeState.nowItem == "OldMap" && DataBaseManager.gainOldMap == true)
             {
                 keyName.text = "Old Map";
                 keyDetail.text = "Detail:\nAn old map picked up from inside a sewer.";
             }
-            if (DataBaseManager.nowItem == "Document" && DataBaseManager.safeDocument == true)
+            if (RuntimeState.nowItem == "Document" && DataBaseManager.safeDocument == true)
             {
                 keyName.text = "Document";
                 keyDetail.text = "Detail:\nThe documents in Aiden's safe.";
             }
-            if (DataBaseManager.nowItem == "Map" && DataBaseManager.gainMap == true)
+            if (RuntimeState.nowItem == "Map" && DataBaseManager.gainMap == true)
             {
                 keyName.text = "Map";
                 keyDetail.text = "Detail:\nMap of the sewer interior.";
             }
-            if (DataBaseManager.nowItem == "Bracelet" && DataBaseManager.intelDave1 == true)
+            if (RuntimeState.nowItem == "Bracelet" && DataBaseManager.intelDave1 == true)
             {
                 keyName.text = "Bracelet";
                 keyDetail.text = "Detail:\nElla's Bracelet.\nIt seems to be expensive.";
             }
-            if (DataBaseManager.nowItem == "Sewerge Key" && DataBaseManager.sewerageKey == true)
+            if (RuntimeState.nowItem == "Sewerge Key" && DataBaseManager.sewerageKey == true)
             {
                 keyName.text = "Sewerge Key";
                 keyDetail.text = "Detail:\nKeys used in sewer maintenance facilities.)";
             }
-            if (DataBaseManager.nowItem == "Coat" && DataBaseManager.gainCoat == true)
+            if (RuntimeState.nowItem == "Coat" && DataBaseManager.gainCoat == true)
             {
                 keyName.text = "Coat";
                 keyDetail.text = "Skill :\nDisguise\n\nDetail:\nA sewer worker's Outfit.";

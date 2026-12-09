@@ -61,11 +61,11 @@ public class Intel_ObtoUI : MonoBehaviour
         {
             CancelJudge();
         }
-        if (RuntimeState.isActiveDialog2 == true && previousState != DataBaseManager.nowSelecter)
+        if (RuntimeState.isActiveDialog2 == true && previousState != RuntimeState.nowSelecter)
         {
             Reset();
         }
-        previousState = DataBaseManager.nowSelecter;
+        previousState = RuntimeState.nowSelecter;
 
         if (GameInput.PresentDown && UiGate.CanInteractWorld)
         {
@@ -73,7 +73,7 @@ public class Intel_ObtoUI : MonoBehaviour
         }
         if ((GameInput.InteractDown && UiGate.CanInteractWorld) && !KeywordPicker.IsOpen && !NpcChoiceView.ClosedThisFrame)
         {
-            if (this.transform.name == DataBaseManager.selectObject)
+            if (this.transform.name == RuntimeState.selectObject)
             {
                 if (this.name == "Aiden Triss")
                 {
@@ -92,7 +92,7 @@ public class Intel_ObtoUI : MonoBehaviour
                 {
                     arrow.SetActive(false);
                 }
-                DataBaseManager.workSound = false;
+                RuntimeState.workSound = false;
                 if (canJudge == false)
                 {
                     isJudge = false;
@@ -131,9 +131,9 @@ public class Intel_ObtoUI : MonoBehaviour
                 {
                     ShopUI.Instance.OpenShopUI();
                 }
-                if (DataBaseManager.isRollet == false)
+                if (RuntimeState.isRollet == false)
                 {
-                    if (DataBaseManager.nowSelecter == "Keyword")
+                    if (RuntimeState.nowSelecter == "Keyword")
                     {
                         // K2: 옛 3단 선택기 대신 한 화면 목록(KeywordPicker). 확정하면 옛 흐름(차감·대사)을 그대로 탄다.
                         if (!KeywordPicker.ClosedThisFrame)
@@ -144,7 +144,7 @@ public class Intel_ObtoUI : MonoBehaviour
                             }
                         }
                     }
-                    else if (DataBaseManager.nowSelecter == "Look")
+                    else if (RuntimeState.nowSelecter == "Look")
                     {
                         DialogManager.Instance.ChoiceExNextPage();
                         RuntimeState.isSelect = true;
@@ -204,12 +204,12 @@ public class Intel_ObtoUI : MonoBehaviour
                             InteractionController.Instance.InSewerDialog(lookDilaog);
                         }
                     }
-                    else if (DataBaseManager.nowSelecter == "Judge")
+                    else if (RuntimeState.nowSelecter == "Judge")
                     {
                         DialogManager.Instance.EndDialog();
                         SetJudge();
                     }
-                    else if (DataBaseManager.nowSelecter == "End" && DataBaseManager.isActiveDialog1 == false)
+                    else if (RuntimeState.nowSelecter == "End" && RuntimeState.isActiveDialog1 == false)
                     {
                         if (DataBaseManager.nowPlace == "DetectiveOffice")
                         {
@@ -303,11 +303,11 @@ public class Intel_ObtoUI : MonoBehaviour
     private void PresentDirect()
     {
         End_Look_Judge row = End_Look_Judge.Instance;
-        if (row == null || !row.CanPresentKeyword || !canKeyword || this.transform.name != DataBaseManager.selectObject)
+        if (row == null || !row.CanPresentKeyword || !canKeyword || this.transform.name != RuntimeState.selectObject)
         {
             return;
         }
-        if (DataBaseManager.isRollet || KeywordPicker.IsOpen || KeywordPicker.ClosedThisFrame)
+        if (RuntimeState.isRollet || KeywordPicker.IsOpen || KeywordPicker.ClosedThisFrame)
         {
             return;
         }
@@ -327,25 +327,25 @@ public class Intel_ObtoUI : MonoBehaviour
     }
     void SetJudge()
     {
-        if (DataBaseManager.selectObject == "Sewer")
+        if (RuntimeState.selectObject == "Sewer")
         {
             canJudge = false;
             isJudge = true;
             Rollet.Instance.SetRollet("Sewer : Picking", "Deftness", DataBaseManager.deftnessPoint, "dialog");
         }
-        if (DataBaseManager.selectObject == "NewsPaper_Active")
+        if (RuntimeState.selectObject == "NewsPaper_Active")
         {
             canJudge = false;
             isJudge = true;
             Rollet.Instance.SetRollet("Newspaper : Read", "Analysis", DataBaseManager.analysisPoint, "dialog");
         }
-        if (DataBaseManager.selectObject == "Stove_Active")
+        if (RuntimeState.selectObject == "Stove_Active")
         {
             canJudge = false;
             isJudge = true;
             Rollet.Instance.SetRollet("Stove : Making coffee", "Luck", DataBaseManager.luk, "dialog");
         }
-        if (DataBaseManager.selectObject == "Aiden Triss")
+        if (RuntimeState.selectObject == "Aiden Triss")
         {
             if (DataBaseManager.aidenMedicine == false)
             {
@@ -363,30 +363,30 @@ public class Intel_ObtoUI : MonoBehaviour
                 Rollet.Instance.SetRollet("Aiden : Calming down", "Psychotherapy / 2", (DataBaseManager.psychotherapyPoint / 2), "dialog");
             }
         }
-        if (DataBaseManager.selectObject == "Berkeley Swain")
+        if (RuntimeState.selectObject == "Berkeley Swain")
         {
             canJudge = false;
             isJudge = true;
             Rollet.Instance.SetRollet("Swain : Look", "Observation", DataBaseManager.observationPoint, "dialog");
         }
-        if (DataBaseManager.selectObject == "Witness")
+        if (RuntimeState.selectObject == "Witness")
         {
             canJudge = false;
             isJudge = true;
             Rollet.Instance.SetRollet("Witness : Eavesdropping", "Listening", DataBaseManager.listeningPoint, "dialog");
         }
-        if (DataBaseManager.selectObject == "DoorPolice")
+        if (RuntimeState.selectObject == "DoorPolice")
         {
             DoorPoliceJudge();
         }
-        if (DataBaseManager.selectObject == "Kate Lizzie" && HospitalClinic.Available)
+        if (RuntimeState.selectObject == "Kate Lizzie" && HospitalClinic.Available)
         {
             if (!HospitalClinic.Open(() => { RuntimeState.cancelJudge = true; }))
             {
                 RuntimeState.cancelJudge = true;
             }
         }
-        if (DataBaseManager.selectObject == "DeadBody")
+        if (RuntimeState.selectObject == "DeadBody")
         {
             if (DataBaseManager.deadBodyMedicine == false)
             {
@@ -409,38 +409,38 @@ public class Intel_ObtoUI : MonoBehaviour
                 Rollet.Instance.SetRollet("DeadBody : Stealing", "Deftness", (DataBaseManager.deftnessPoint), "dialog");
             }
         }
-        if (DataBaseManager.selectObject == "Accident Site")
+        if (RuntimeState.selectObject == "Accident Site")
         {
             if (DataBaseManager.siteAnalyzing == false)
             {
                 Rollet.Instance.SetRollet("Accident Site : Check", "Analysis", (DataBaseManager.analysisPoint), "dialog");
             }
         }
-        if (DataBaseManager.selectObject == "Maeve" && DataBaseManager.timeCount == 8)
+        if (RuntimeState.selectObject == "Maeve" && DataBaseManager.timeCount == 8)
         {
             canJudge = false;
             isJudge = true;
             Rollet.Instance.SetRollet("Maeve : Persuasion", "Rhetoric", DataBaseManager.rhetoricPoint, "dialog");
         }
-        if (DataBaseManager.selectObject == "GoInside_Dialog")
+        if (RuntimeState.selectObject == "GoInside_Dialog")
         {
             canJudge = false;
             isJudge = true;
             Rollet.Instance.SetRollet("Door : Picking doors", "Deftness", DataBaseManager.deftnessPoint, "dialog");
         }
-        if (DataBaseManager.selectObject == "Window")
+        if (RuntimeState.selectObject == "Window")
         {
             canJudge = false;
             isJudge = true;
             Rollet.Instance.SetRollet("Window : Break", "STR", DataBaseManager.str, "dialog");
         }
-        if (DataBaseManager.selectObject == "Locker")
+        if (RuntimeState.selectObject == "Locker")
         {
             canJudge = false;
             isJudge = true;
             Rollet.Instance.SetRollet("Locker : Take a Look", "Observation", DataBaseManager.observationPoint, "dialog");
         }
-        if (DataBaseManager.selectObject == "BlackWell")
+        if (RuntimeState.selectObject == "BlackWell")
         {
             if (DataBaseManager.blackDeftness == false)
             {
@@ -453,7 +453,7 @@ public class Intel_ObtoUI : MonoBehaviour
                 Rollet.Instance.SetRollet("Warden : Persuade", "Rhetoric", DataBaseManager.rhetoricPoint, "dialog");
             }
         }
-        if (DataBaseManager.selectObject == "Symbol")
+        if (RuntimeState.selectObject == "Symbol")
         {
             Rollet.Instance.SetRollet("Symbol : Break", "STR", DataBaseManager.str, "dialog");
         }
@@ -822,7 +822,7 @@ public class Intel_ObtoUI : MonoBehaviour
         playerInTrigger = true;
         if (collision.tag == "Player")
         {
-            DataBaseManager.selectObject = this.transform.name;
+            RuntimeState.selectObject = this.transform.name;
             BillowUIManager.Instance.SetIntelUi(name, detail);
             // TODO(I2): 문구를 I2 키로.
             InteractHintView.Enter(transform, SCoW.Core.Ui.HintAction.Interact, "Inspect", 2.2f);
@@ -834,14 +834,14 @@ public class Intel_ObtoUI : MonoBehaviour
         playerInTrigger = false;
         if (collision.tag == "Player")
         {
-            DataBaseManager.selectObject = "";
-            BillowUIManager.Instance.ResetIntelUi();
+            RuntimeState.selectObject = "";
+            if (BillowUIManager.Instance != null) { BillowUIManager.Instance.ResetIntelUi(); } // 타이틀 복귀로 씬이 내려갈 때 Exit 가 먼저 불릴 수 있다
             InteractHintView.Exit(transform);
         }
     }
     public void CancelJudge()
     {
-        if (DataBaseManager.selectObject == this.transform.name)
+        if (RuntimeState.selectObject == this.transform.name)
         {
             RuntimeState.cancelJudge = false;
             isJudge = true;

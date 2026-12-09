@@ -54,9 +54,9 @@ namespace SCoW.Core.Story
     public enum JudgeScene
     {
         None = 0,
-        /// <summary>DataBaseManager.condition = "Good"(커피 판정 성공).</summary>
+        /// <summary>RuntimeState.condition = "Good"(커피 판정 성공).</summary>
         ConditionGood = 1,
-        /// <summary>DataBaseManager.storyDirecting = true(상징 부수기 판정).</summary>
+        /// <summary>RuntimeState.storyDirecting = true(상징 부수기 판정).</summary>
         StoryDirecting = 2,
         /// <summary>HP 5 감소(BillowUIManager.HpDown(5)).</summary>
         HpDown5 = 4,

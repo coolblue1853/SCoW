@@ -90,7 +90,7 @@ public class BattleRollet : MonoBehaviour
                 BattleManager.Instance.playerChoiceUi.SetActive(true);
             }
             rolletSetUi.SetActive(false);
-            DataBaseManager.isRollet = false;
+            RuntimeState.isRollet = false;
         }
         if (setUI.activeSelf == true && GameInput.ConfirmDown && activeCheck == true)
         {
@@ -153,7 +153,7 @@ public class BattleRollet : MonoBehaviour
             point_int = SCoW.Core.Rules.SkillCheck.ClampTarget(point_int + limbMod);
         }
         SoundManager.Instance.PaperClipPlay();
-        DataBaseManager.isRollet = true;
+        RuntimeState.isRollet = true;
         this.subject = subject;
         subDialog = skill; // 나중에 다이얼로그 Result 전송시 사용
         ResetString();
@@ -168,7 +168,7 @@ public class BattleRollet : MonoBehaviour
 
         skillPoint = point_int;
         enemySkillPoint = E_Point_int;
-        if (DataBaseManager.condition == "Nomal")
+        if (RuntimeState.condition == "Nomal")
         {
             ResetRolletDice();
             conditon.text = "Condition: Normal";
@@ -177,7 +177,7 @@ public class BattleRollet : MonoBehaviour
             skillPoint10 = point_int / 10;
             succesProbability = skillPoint10 * 0.1f + skillPoint1 * 0.01f;
         }
-        else if (DataBaseManager.condition == "Good")
+        else if (RuntimeState.condition == "Good")
         {
             ResetRolletDice();
             conditon.text = "Condition: Good";
@@ -187,7 +187,7 @@ public class BattleRollet : MonoBehaviour
             skillPoint10 = point_int / 10;
             succesProbability = skillPoint10 * 0.1f + (skillPoint1 * skillPoint1 + 2 * skillPoint1 * (10 - skillPoint1)) * 0.001f;
         }
-        else if (DataBaseManager.condition == "Best")
+        else if (RuntimeState.condition == "Best")
         {
             ResetRolletDice();
             conditon.text = "Condition: Best";
@@ -197,7 +197,7 @@ public class BattleRollet : MonoBehaviour
             skillPoint10 = point_int / 10;
             succesProbability = (skillPoint10 * skillPoint10 + 2 * skillPoint10 * (10 - skillPoint10)) * 0.01f + skillPoint1 * 0.001f;
         }
-        else if (DataBaseManager.condition == "Bad")
+        else if (RuntimeState.condition == "Bad")
         {
             ResetRolletDice();
             conditon.text = "Condition: Bad";
@@ -207,7 +207,7 @@ public class BattleRollet : MonoBehaviour
             skillPoint10 = point_int / 10;
             succesProbability = skillPoint10 * 0.1f + skillPoint1 * skillPoint1 * 0.001f;
         }
-        else if (DataBaseManager.condition == "Worst")
+        else if (RuntimeState.condition == "Worst")
         {
             ResetRolletDice();
             conditon.text = "Condition: Worst";
@@ -281,7 +281,7 @@ public class BattleRollet : MonoBehaviour
         DiceFaces faces = new DiceFaces(int.Parse(nomalRollet1Txt.text), int.Parse(nomalRollet10Txt.text),
             int.Parse(badRollet1Txt.text), int.Parse(badRollet10Txt.text),
             int.Parse(goodRollet1Txt.text), int.Parse(goodRollet10Txt.text));
-        resultInt = SkillCheck.ResolveValue(SkillCheck.ParseCondition(DataBaseManager.condition), faces);
+        resultInt = SkillCheck.ResolveValue(SkillCheck.ParseCondition(RuntimeState.condition), faces);
         resultString.text = "Dice : " + resultInt.ToString();
         //적 관련
         enemyResultInt = SkillCheck.ResolveValue(Condition.Nomal, new DiceFaces(int.Parse(enemyNomalRollet1Txt.text), int.Parse(enemyNomalRollet10Txt.text), 0, 0, 0, 0));

@@ -190,7 +190,7 @@ public class BattleManager : MonoBehaviour
             if (enemyTrunSymbol1.activeSelf == false && enemyTrunSymbol2.activeSelf == false && enemyTrunSymbol3.activeSelf == false && DataBaseManager.roadBattleEnd == false && DataBaseManager.iSRoadBattleStart == true)
             {
                 DataBaseManager.iSRoadBattleStart = false;
-                DataBaseManager.isDirecting = true;
+                RuntimeState.isDirecting = true;
                 DataBaseManager.roadBattleEnd = true;
                 FadingBackGround.Instance.FadeIn();
                 Invoke("EndRoadBattle", 1f);
@@ -200,7 +200,7 @@ public class BattleManager : MonoBehaviour
         {
             DataBaseManager.sewerBattleChecker = false;
             DataBaseManager.sewerBattleEndCheck = true; SewerFlow.OnBattleWon(); // SEWER-1: 이 방의 적 처치 기록
-            DataBaseManager.storyDirecting = false;
+            RuntimeState.storyDirecting = false;
             FadingBackGround.Instance.FadeInOut();
             Invoke("EndSewerBattle", 1f);
         }
@@ -297,9 +297,9 @@ public class BattleManager : MonoBehaviour
         uiButton.SetActive(true);
         DataBaseManager.inSewerStealthSucc = true;
         DialogDatabaseManager.instance.check = true;
-        DataBaseManager.isDirecting = false;
-        DataBaseManager.storyDirecting = false;
-        DataBaseManager.isRollet = false;
+        RuntimeState.isDirecting = false;
+        RuntimeState.storyDirecting = false;
+        RuntimeState.isRollet = false;
         DataBaseManager.endBattle = false;
         DirectingManager.Instance.EndBattle();
     }

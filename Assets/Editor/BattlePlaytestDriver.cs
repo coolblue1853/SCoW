@@ -41,7 +41,7 @@ public static class BattlePlaytestDriver
     {
         GameObject dm = (GameObject)typeof(DirectingManager).GetField("dialogManager").GetValue(DirectingManager.Instance);
         dm.SetActive(false);
-        DataBaseManager.isActiveDialog1 = false;
+        RuntimeState.isActiveDialog1 = false;
     }
 
     /// <summary>하수도 전투를 연다(조우 번호 = 적 구성)하고 구동기를 켠다.</summary>

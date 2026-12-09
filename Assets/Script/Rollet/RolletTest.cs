@@ -69,11 +69,11 @@ public class RolletTest : MonoBehaviour
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 
         /*   
-           Debug.Log("isActiveDialog1 :" + DataBaseManager.isActiveDialog1);
+           Debug.Log("isActiveDialog1 :" + RuntimeState.isActiveDialog1);
            Debug.Log("StoryDirecting :" + DataBaseManager.StoryDirecting);
-           Debug.Log("secondisDirecting :" + DataBaseManager.secondisDirecting);
-           Debug.Log("isRollet :" + DataBaseManager.isRollet);
-           Debug.Log("isDirecting :" + DataBaseManager.isDirecting);
+           Debug.Log("secondisDirecting :" + RuntimeState.secondisDirecting);
+           Debug.Log("isRollet :" + RuntimeState.isRollet);
+           Debug.Log("isDirecting :" + RuntimeState.isDirecting);
            Debug.Log("isOpenUi :" + DataBaseManager.isOpenUi);
            Debug.Log("isOpenMap :" + RuntimeState.isOpenMap);
           */
@@ -154,7 +154,7 @@ public class RolletTest : MonoBehaviour
 
         if (GameInput.DebugKeyDown(UnityEngine.InputSystem.Key.F1))
         {
-            DataBaseManager.condition = "Worst";
+            RuntimeState.condition = "Worst";
 
         }
         if (GameInput.DebugKeyDown(UnityEngine.InputSystem.Key.F2))

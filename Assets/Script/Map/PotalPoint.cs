@@ -69,11 +69,11 @@ public class PotalPoint : MonoBehaviour
 
 
                                 DataBaseManager.noonEventFirstDoor = true;
-                                DataBaseManager.storyDirecting = true;
+                                RuntimeState.storyDirecting = true;
                                 Invoke("NoonEventFirstDoor", 3f);
                             }
                         }
-                        DataBaseManager.isDirecting = true;
+                        RuntimeState.isDirecting = true;
                         FadingBackGround.Instance.FadeInOut();
                         Invoke("MovePlayer", 1.5f);
                     }
@@ -87,7 +87,7 @@ public class PotalPoint : MonoBehaviour
                     {
                         if (this.name == "2sttoRoom" && DataBaseManager.aidenKeywordCount < 2)
                         {
-                            DataBaseManager.isDirecting = true;
+                            RuntimeState.isDirecting = true;
                             FadingBackGround.Instance.FadeInOut();
                             Invoke("MovePlayer", 2);
                         }
@@ -96,20 +96,20 @@ public class PotalPoint : MonoBehaviour
                         }
                         else
                         {
-                            DataBaseManager.isDirecting = true;
+                            RuntimeState.isDirecting = true;
                             FadingBackGround.Instance.FadeInOut();
                             Invoke("MovePlayer", 2);
                         }
                     }
                     else if (DataBaseManager.nowPlace == "Client'shouse" && this.name == "to1st" && DataBaseManager.isFirstDoor == false)
                     {
-                        DataBaseManager.isDirecting = true;
+                        RuntimeState.isDirecting = true;
                         DataBaseManager.isFirstDoor = true;
                         DirectingManager.Instance.DoorNocking();
                     }
                     else if (DataBaseManager.nowPlace == "Client'shouse" && this.name == "1stto2st" && DataBaseManager.isFirst2st == false)
                     {
-                        DataBaseManager.isDirecting = true;
+                        RuntimeState.isDirecting = true;
                         DataBaseManager.isFirst2st = true;
                         DirectingManager.Instance.FirstUpsair();
                     }
@@ -122,7 +122,7 @@ public class PotalPoint : MonoBehaviour
                     }
                     else
                     {
-                        DataBaseManager.isDirecting = true;
+                        RuntimeState.isDirecting = true;
                         FadingBackGround.Instance.FadeInOut();
                         Invoke("MovePlayer", 1.5f);
                     }
@@ -142,7 +142,7 @@ public class PotalPoint : MonoBehaviour
         //강가
         if (this.name == "RtoL")
         {
-            DataBaseManager.isDirecting = true;
+            RuntimeState.isDirecting = true;
             player.transform.localScale = new Vector3(-chInRommSize, chInRommSize, 1);
             CameraManager.Instance.isCheckEnd = true;
             player.transform.localPosition = playerRtoL;
@@ -150,7 +150,7 @@ public class PotalPoint : MonoBehaviour
         }
         else if (this.name == "LtoR")
         {
-            DataBaseManager.isDirecting = true;
+            RuntimeState.isDirecting = true;
             player.transform.localScale = new Vector3(chInRommSize, chInRommSize, 1);
             CameraManager.Instance.isCheckEnd = true;
             player.transform.localPosition = playerLtoR;
@@ -158,7 +158,7 @@ public class PotalPoint : MonoBehaviour
         }
         else if (this.name == "UtoD")
         {
-            DataBaseManager.isDirecting = true;
+            RuntimeState.isDirecting = true;
             player.transform.localScale = new Vector3(-chInRommSize, chInRommSize, 1);
             CameraManager.Instance.isCheckEnd = true;
             player.transform.localPosition = playerUtoD;
@@ -166,7 +166,7 @@ public class PotalPoint : MonoBehaviour
         }
         else if (this.name == "DtoU")
         {
-            DataBaseManager.isDirecting = true;
+            RuntimeState.isDirecting = true;
             player.transform.localScale = new Vector3(chInRommSize, chInRommSize, 1);
             CameraManager.Instance.isCheckEnd = true;
             player.transform.localPosition = playerDtoU;
@@ -175,7 +175,7 @@ public class PotalPoint : MonoBehaviour
         //집
         else if (this.name == "to1st")
         {
-            DataBaseManager.isDirecting = true;
+            RuntimeState.isDirecting = true;
             player.transform.localScale = new Vector3(chInRommSize, chInRommSize, 1);
             CameraManager.Instance.isCheckEnd = true;
             player.transform.localPosition = playerOutsideTo1st;
@@ -183,7 +183,7 @@ public class PotalPoint : MonoBehaviour
         }
         else if (this.name == "toOustside")
         {
-            DataBaseManager.isDirecting = true;
+            RuntimeState.isDirecting = true;
             player.transform.localScale = new Vector3(chInRommSize, chInRommSize, 1);
             CameraManager.Instance.isCheckEnd = true;
             player.transform.localPosition = player1stToOutside;
@@ -191,7 +191,7 @@ public class PotalPoint : MonoBehaviour
         }
         else if (this.name == "1stto2st")
         {
-            DataBaseManager.isDirecting = true;
+            RuntimeState.isDirecting = true;
             player.transform.localScale = new Vector3(chInRommSize, chInRommSize, 1);
             CameraManager.Instance.isCheckEnd = true;
             player.transform.localPosition = player1stTo2st;
@@ -199,7 +199,7 @@ public class PotalPoint : MonoBehaviour
         }
         else if (this.name == "2stto1st")
         {
-            DataBaseManager.isDirecting = true;
+            RuntimeState.isDirecting = true;
             player.transform.localScale = new Vector3(-chInRommSize, chInRommSize, 1);
             CameraManager.Instance.isCheckEnd = false;
             player.transform.localPosition = player2stTo1st;
@@ -207,7 +207,7 @@ public class PotalPoint : MonoBehaviour
         }
         else if (this.name == "Roomto2st")
         {
-            DataBaseManager.isDirecting = true;
+            RuntimeState.isDirecting = true;
             player.transform.localScale = new Vector3(-chInRommSize, chInRommSize, 1);
             CameraManager.Instance.isCheckEnd = true;
             player.transform.localPosition = playerRoomTo2st;
@@ -217,7 +217,7 @@ public class PotalPoint : MonoBehaviour
         {
             if (DataBaseManager.isFirstRoom == true || NoonEventRules.IsEventTime(DataBaseManager.timeCount, DataBaseManager.noonEventDelayed))
             {
-                DataBaseManager.isDirecting = true;
+                RuntimeState.isDirecting = true;
                 player.transform.localScale = new Vector3(chInRommSize, chInRommSize, 1);
                 CameraManager.Instance.isCheckEnd = true;
                 player.transform.localPosition = player2stToRoom;
@@ -225,7 +225,7 @@ public class PotalPoint : MonoBehaviour
             }
             else
             {
-                DataBaseManager.isDirecting = true;
+                RuntimeState.isDirecting = true;
                 player.transform.localScale = new Vector3(chInRommSize, chInRommSize, 1);
                 DataBaseManager.isFirstRoom = true;
                 CameraManager.Instance.isCheckEnd = true;
@@ -236,7 +236,7 @@ public class PotalPoint : MonoBehaviour
         }
         else if (this.name == "GoInside")
         {
-            DataBaseManager.isDirecting = true;
+            RuntimeState.isDirecting = true;
             player.transform.localScale = new Vector3(-chInRommSize, chInRommSize, 1);
             CameraManager.Instance.isCheckEnd = true;
             player.transform.localPosition = playerSewerInside;
@@ -244,7 +244,7 @@ public class PotalPoint : MonoBehaviour
         }
         else if (this.name == "GoOutside")
         {
-            DataBaseManager.isDirecting = true;
+            RuntimeState.isDirecting = true;
             player.transform.localScale = new Vector3(-chInRommSize, chInRommSize, 1);
             CameraManager.Instance.isCheckEnd = true;
             player.transform.localPosition = playerSewerOutside;
@@ -252,7 +252,7 @@ public class PotalPoint : MonoBehaviour
         }
         else if (this.name == "Sewer_Potal")
         {
-            DataBaseManager.isDirecting = true;
+            RuntimeState.isDirecting = true;
             player.transform.localScale = new Vector3(chInRommSize, chInRommSize, 1);
             CameraManager.Instance.isCheckEnd = true;
             player.transform.localPosition = playerSewer;
@@ -261,7 +261,7 @@ public class PotalPoint : MonoBehaviour
             SewerFlow.Enter();
             DataBaseManager.nowPlace = "InSewer";
             DialogDatabaseManager.instance.check = true;
-            DataBaseManager.storyDirecting = true;
+            RuntimeState.storyDirecting = true;
             SoundManager.Instance.BGMManage();
             Invoke("FirstSewerIn", 2f);
         }
@@ -271,7 +271,7 @@ public class PotalPoint : MonoBehaviour
             SewerMove sewerMove = SewerFlow.Move(sewerDoor);
             if (sewerMove != null)
             {
-                DataBaseManager.isDirecting = true;
+                RuntimeState.isDirecting = true;
                 player.transform.localScale = new Vector3(SewerFlow.Facing(sewerMove.Arrival), chInRommSize, 1);
                 CameraManager.Instance.isCheckEnd = true;
                 player.transform.localPosition = SewerFlow.PlayerPos(sewerMove.Arrival);
@@ -284,7 +284,7 @@ public class PotalPoint : MonoBehaviour
         }
         else if (this.name == "MoveSecretHouse")
         {
-            DataBaseManager.isDirecting = true;
+            RuntimeState.isDirecting = true;
             player.transform.localScale = new Vector3(-chInRommSize, chInRommSize, 1);
             CameraManager.Instance.isCheckEnd = true;
             player.transform.localPosition = playerSecretHouse;
@@ -292,7 +292,7 @@ public class PotalPoint : MonoBehaviour
         }
         else if (this.name == "MoveSewer")
         {
-            DataBaseManager.isDirecting = true;
+            RuntimeState.isDirecting = true;
             player.transform.localScale = new Vector3(chInRommSize, chInRommSize, 1);
             CameraManager.Instance.isCheckEnd = true;
             player.transform.localPosition = playerInSewer;
@@ -309,13 +309,13 @@ public class PotalPoint : MonoBehaviour
     }
     public void Ex2Room()
     {
-        DataBaseManager.isDirecting = false;
+        RuntimeState.isDirecting = false;
         InteractionController.Instance.Start1stClientsHouse("into_FirstRoom");
     }
     void EndIsDerecting()
     {
         SoundManager.Instance.irRunSoundOn = false;
-        DataBaseManager.isDirecting = false;
+        RuntimeState.isDirecting = false;
     }
     void AblePotal()
     {

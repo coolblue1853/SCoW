@@ -164,8 +164,8 @@ public partial class InteractionController : MonoBehaviour
             _swimAttempt = JudgeOutcomes.IsFail(outcome) ? _swimAttempt + 1 : 0;
         }
         JudgeScene plan = JudgeSceneRules.Plan(sub, outcome, _swimAttempt);
-        if ((plan & JudgeScene.ConditionGood) != 0) { DataBaseManager.condition = "Good"; }
-        if ((plan & JudgeScene.StoryDirecting) != 0) { DataBaseManager.storyDirecting = true; }
+        if ((plan & JudgeScene.ConditionGood) != 0) { RuntimeState.condition = "Good"; }
+        if ((plan & JudgeScene.StoryDirecting) != 0) { RuntimeState.storyDirecting = true; }
         if ((plan & JudgeScene.HpDown5) != 0) { BillowUIManager.Instance.HpDown(5); }
         bool dead = DataBaseManager.nowHP <= 0;
         if ((plan & JudgeScene.SwimRetry) != 0 && !dead) { Invoke("SwinCheckAgain", 0.5f); }

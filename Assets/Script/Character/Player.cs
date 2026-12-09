@@ -102,21 +102,21 @@ public class Player : MonoBehaviour
         Vector3 moveVelocity = Vector3.zero;
         if (GameInput.MoveX < 0)
         {
-            DataBaseManager.workSound = true;
+            RuntimeState.workSound = true;
             moveVelocity = Vector3.left;
             transform.localScale = new Vector3(-chInRommSize, chInRommSize, 1);
             //X값 스케일을 -1로 주어 좌우반전
         }
         else if (GameInput.MoveX > 0)
         {
-            DataBaseManager.workSound = true;
+            RuntimeState.workSound = true;
             moveVelocity = Vector3.right;
             transform.localScale = new Vector3(chInRommSize, chInRommSize, 1);
             //X값 스케일을 1로 주어 다시 원위치 
         }
         else
         {
-            DataBaseManager.workSound = false;
+            RuntimeState.workSound = false;
         }
         transform.position += moveVelocity * runPower * LimbSpeed() * Time.deltaTime;
     }

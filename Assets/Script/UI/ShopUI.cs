@@ -451,7 +451,7 @@ public class ShopUI : MonoBehaviour
         if (UiGate.CanOpen(PanelKind.Shop))
         {
             SoundManager.Instance.PaperClipPlay();
-            DataBaseManager.workSound = false;
+            RuntimeState.workSound = false;
             UiGate.Push(PanelKind.Shop);
             shopUIOb.SetActive(true);
         }

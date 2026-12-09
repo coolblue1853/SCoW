@@ -26,7 +26,7 @@ public class DialogDatabaseManager : MonoBehaviour
     private void OnEnable()
     {
         GameRoot.StateChanged += OnStateChanged;
-        if (_check || DataBaseManager.isItemUI) { RequestRefresh(); }
+        if (_check || RuntimeState.isItemUI) { RequestRefresh(); }
     }
 
     private void OnDisable()
@@ -38,7 +38,7 @@ public class DialogDatabaseManager : MonoBehaviour
     // 장소가 바뀌거나 아이템 UI 가 열리고 닫힐 때만 다시 읽는다(옛 PlaceChanged·ItemUiChanged 와 같은 조건, 이제 단일 통지 위). 상태 통째 교체(키 null)는 옛 동작대로 무시.
     private void OnStateChanged(string key)
     {
-        if (key == TextKeys.nowPlace || key == DataBaseManager.ItemUiKey)
+        if (key == TextKeys.nowPlace || key == RuntimeState.ItemUiKey)
         {
             RequestRefresh();
         }
@@ -61,7 +61,7 @@ public class DialogDatabaseManager : MonoBehaviour
     /// <summary>옛 Update 본문. 아이템 UI 가 열려 있으면 아이템 CSV, 아니면 check 가 true 일 때 장소의 CSV(PlaceDef)를 읽는다.</summary>
     private void Refresh()
     {
-        if (DataBaseManager.isItemUI == false)
+        if (RuntimeState.isItemUI == false)
         {
             if (!_check) { return; }
             // PlaceDef(Resources/Story/places.json)가 정의한 장소는 데이터로 CSV 를 고른다(C-2 P9~P12).

@@ -11,7 +11,7 @@ using UnityEngine;
 /// 동치 도구 P12 부분. (1) 하수도 안·하수도 사무실 장소 대사(InSewerDialog·StartSewerOffice, Target 방식 그대로)
 /// (2) 판정 결과 대사(InteractionController.RetrunDialogResult): 판정 이름(Sub_Dialog) x SAN 키 x 결과 문자열 x 상태 프리셋.
 /// 판정 줄 형식: `J|sub|san|result|preset|calls=..|..|post=..|ext=..`. 한 번 호출이 대사를 여러 번 띄울 수 있어(옛 if 블록이 겹침)
-/// 호출별로 " ;; " 로 잇는다. ext = 상태 밖 씬 부수효과(DataBaseManager.condition·storyDirecting).
+/// 호출별로 " ;; " 로 잇는다. ext = 상태 밖 씬 부수효과(RuntimeState.condition·storyDirecting).
 /// 옛 경로는 DialogDatabaseManager 가 읽어 둔 현재 CSV 를 쓰므로 판정마다 그 CSV(JudgeCsv)를 먼저 로드한다.
 /// 에뮬레이션 2건: "Aiden : TakeAway" 실패(BillowUIManager.HpDown 이 편집기 시험에서 부작용이 커서 씬 필드 줄만 읽음),
 /// "Fabian : Swimming" 실패(대사 없음, HP·재판정만).
@@ -141,8 +141,8 @@ public static partial class DialogEquivalenceTool
         if (ic == null || ddm == null || setDialog == null) { throw new InvalidOperationException("InteractionController/DialogDatabaseManager 없음"); }
         GameState saved = GameRoot.Instance.State.Clone();
         long savedPlay = GameRoot.Instance.PlayTimeSec;
-        string savedCondition = DataBaseManager.condition;
-        bool savedDirecting = DataBaseManager.storyDirecting;
+        string savedCondition = RuntimeState.condition;
+        bool savedDirecting = RuntimeState.storyDirecting;
         try
         {
             List<JudgeCase> cases = JudgeCases();
@@ -183,8 +183,8 @@ public static partial class DialogEquivalenceTool
         finally
         {
             DialogManager.ShowDialogProbe = null;
-            DataBaseManager.condition = savedCondition;
-            DataBaseManager.storyDirecting = savedDirecting;
+            RuntimeState.condition = savedCondition;
+            RuntimeState.storyDirecting = savedDirecting;
             GameRoot.Instance.LoadState(saved, savedPlay);
         }
     }
@@ -194,8 +194,8 @@ public static partial class DialogEquivalenceTool
         GameState gs = StatePreset.Build(spec);
         GameRoot.Instance.LoadState(gs, 0);
         GameState before = gs.Clone();
-        DataBaseManager.condition = "Nomal";
-        DataBaseManager.storyDirecting = false;
+        RuntimeState.condition = "Nomal";
+        RuntimeState.storyDirecting = false;
         List<IList<string>> calls = new List<IList<string>>();
         DialogManager.ShowDialogProbe = d =>
         {
@@ -227,8 +227,8 @@ public static partial class DialogEquivalenceTool
         }
         DialogManager.ShowDialogProbe = null;
         string ext = "";
-        if (DataBaseManager.condition == "Good") { ext += "cond:Good"; }
-        if (DataBaseManager.storyDirecting) { ext += (ext.Length > 0 ? "," : "") + "sd"; }
+        if (RuntimeState.condition == "Good") { ext += "cond:Good"; }
+        if (RuntimeState.storyDirecting) { ext += (ext.Length > 0 ? "," : "") + "sd"; }
         if (ext.Length == 0) { ext = "-"; }
         return StatePreset.DescribeCalls(calls, StatePreset.Diff(before, GameRoot.Instance.State)) + "|ext=" + ext + (exception != null ? "|EX=" + exception : "");
     }

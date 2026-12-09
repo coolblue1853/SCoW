@@ -372,7 +372,7 @@ public class MapManager : MonoBehaviour
             if (UiGate.CanOpen(PanelKind.Map))
             {
                 SoundManager.Instance.PaperClipPlay();
-                DataBaseManager.workSound = false;
+                RuntimeState.workSound = false;
                 UiGate.Push(PanelKind.Map);
                 mapChainingUI.SetActive(true);
                 MapFocusNav.Begin(mapChainingUI);
@@ -385,7 +385,7 @@ public class MapManager : MonoBehaviour
                 if (DataBaseManager.sewerMap == true)
                 {
                     SoundManager.Instance.PaperClipPlay();
-                    DataBaseManager.workSound = false;
+                    RuntimeState.workSound = false;
                     UiGate.Push(PanelKind.Map);
                     mapChainingUI.SetActive(true);
                     MapFocusNav.Begin(mapChainingUI);
@@ -416,13 +416,13 @@ public class MapManager : MonoBehaviour
             SewerMap.SetActive(true);
         }
         ButtonChecker();
-        if (DataBaseManager.isActiveDialog1 == false && !PartyBattleDirector.Running) // 파티 전투 중 2 키는 행동 선택
+        if (RuntimeState.isActiveDialog1 == false && !PartyBattleDirector.Running) // 파티 전투 중 2 키는 행동 선택
         {
             if (GameInput.OpenMapDown)
             {
                 if(mapChainingUI.activeSelf == false)
                 {
-                    DataBaseManager.workSound = false;
+                    RuntimeState.workSound = false;
                     OpenMap();
                 }
                 else if (mapChainingUI.activeSelf == true && UiGate.Stack.IsTop(PanelKind.Map))
@@ -445,7 +445,7 @@ public class MapManager : MonoBehaviour
         camera.transform.localPosition = camNoonEvent;
         mapChainingUI.SetActive(false);
         mapUI.SetActive(false);
-        DataBaseManager.storyDirecting = true;
+        RuntimeState.storyDirecting = true;
         DataBaseManager.secondDetectiveNoonEvent = true;
     }
     void BattleDialog()
@@ -465,7 +465,7 @@ public class MapManager : MonoBehaviour
         if (DataBaseManager.timeCount == 13 && DataBaseManager.morningMove4th == false)
         {
             DataBaseManager.isMorningMapMove = true;
-            DataBaseManager.secondisDirecting = true;
+            RuntimeState.secondisDirecting = true;
             DataBaseManager.morningMove4th = true;
             FadingBackGround.Instance.FadeInOut();
             CloseMap();
@@ -476,7 +476,7 @@ public class MapManager : MonoBehaviour
         else if (DataBaseManager.timeCount == 9 && DataBaseManager.morningMove_3rd == false)
         {
             DataBaseManager.isMorningMapMove = true;
-            DataBaseManager.secondisDirecting = true;
+            RuntimeState.secondisDirecting = true;
             DataBaseManager.morningMove_3rd = true;
             FadingBackGround.Instance.FadeInOut();
             CloseMap();
@@ -490,7 +490,7 @@ public class MapManager : MonoBehaviour
             DataBaseManager.noonMorningMove = true;
             // C-1: 에이든 접촉을 놓쳤으면 사건을 한 칸 미뤄 낮에 의뢰인의 집을 다녀올 수 있게 한다(결정은 여기서 한 번).
             DataBaseManager.noonEventDelayed = NoonEventRules.ShouldDelay(DataBaseManager.aidenFirstDialog);
-            DataBaseManager.secondisDirecting = true;
+            RuntimeState.secondisDirecting = true;
 
             DataBaseManager.morningMove2nd = true;
           FadingBackGround.Instance.FadeInOut();
@@ -504,7 +504,7 @@ public class MapManager : MonoBehaviour
             DataBaseManager.isMorningMapMove = false;
             isNoonEvent = true;
             DataBaseManager.nowPlace = "NoonEvent";
-            DataBaseManager.isDirecting = true;
+            RuntimeState.isDirecting = true;
             DialogDatabaseManager.instance.check = true;
             FadingBackGround.Instance.FadeInOut();
             CloseMap();
@@ -518,7 +518,7 @@ public class MapManager : MonoBehaviour
             {
                 DataBaseManager.isSewerOffice = false;
                 Debug.Log("Check1");
-                DataBaseManager.isDirecting = true;
+                RuntimeState.isDirecting = true;
                 DataBaseManager.isBar = false;
                 DataBaseManager.nowPlace = "BattleRoad";
                 DialogDatabaseManager.instance.check = true;
@@ -536,7 +536,7 @@ public class MapManager : MonoBehaviour
             else if (DataBaseManager.isSewerOffice == true &&(DataBaseManager.timeCount %4 == 3 || DataBaseManager.timeCount % 4 == 0) && (DataBaseManager.nowPlace == "DetectiveOffice"|| DataBaseManager.nowPlace == "BattleRoad"))
             {
                 Debug.Log("Check3");
-                DataBaseManager.isDirecting = true;
+                RuntimeState.isDirecting = true;
                 DataBaseManager.isSewerOffice = false;
                 DataBaseManager.nowPlace = "BattleRoad";
                 DialogDatabaseManager.instance.check = true;
@@ -698,7 +698,7 @@ public class MapManager : MonoBehaviour
     {
         if(DataBaseManager.timeCount >=5 && DataBaseManager.timeCount % 4 == 1 && DataBaseManager.nowPlace == "DetectiveOffice")
         {
-            DataBaseManager.secondisDirecting = true;
+            RuntimeState.secondisDirecting = true;
         }
         RuntimeState.isOpenMap = false;
         UiGate.Clear();
@@ -715,7 +715,7 @@ public class MapManager : MonoBehaviour
 
             if (DataBaseManager.timeCount == 4)
             {
-                DataBaseManager.secondisDirecting = true;
+                RuntimeState.secondisDirecting = true;
             }
         }
         else if (DataBaseManager.nowPlace == "Client'shouse")
@@ -728,7 +728,7 @@ public class MapManager : MonoBehaviour
             mapUI.SetActive(false);
             if(DataBaseManager.firstClientsHouseEnd == false && !NoonEventRules.IsEventTime(DataBaseManager.timeCount, DataBaseManager.noonEventDelayed))
             {
-                DataBaseManager.storyDirecting = true;
+                RuntimeState.storyDirecting = true;
                 Invoke("FirstClientsHouseArrive", 2);
             }
             DialogDatabaseManager.instance.check = true;
@@ -830,7 +830,7 @@ public class MapManager : MonoBehaviour
             {
                 DataBaseManager.timeCount += 1;
             }
-            DataBaseManager.secondisDirecting = true;
+            RuntimeState.secondisDirecting = true;
             DataBaseManager.nowPlace = "DetectiveOffice";
             player.transform.localScale = new Vector3(-chInRommSize, chInRommSize, 1);
             player.transform.localPosition = playerDetectiveOffice;
@@ -879,7 +879,7 @@ public class MapManager : MonoBehaviour
 
         if(DataBaseManager.nowPlace != "DetectiveOffice")
         {
-            DataBaseManager.secondisDirecting = false;
+            RuntimeState.secondisDirecting = false;
         }
         // P4: 장소 이동이 끝났다. 대사·연출이 끝나 안정 상태가 되면 자동 슬롯에 저장한다.
         StartCoroutine(SaveFlow.AutoSaveWhenStable());

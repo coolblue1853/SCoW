@@ -142,7 +142,7 @@ public sealed class SewerMinimapView : MonoBehaviour
         {
             return false;
         }
-        return !DataBaseManager.isActiveDialog1 && !UiGate.AnyOpen;
+        return !RuntimeState.isActiveDialog1 && !UiGate.AnyOpen;
     }
 
     private void SetShown(bool on)

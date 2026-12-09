@@ -92,9 +92,6 @@ public class DataBaseManager : MonoBehaviour
     public static bool gainMap { get => S.GetFlag(FlagKeys.gainMap); set => S.SetFlag(FlagKeys.gainMap, value); }
     public static bool wearCoat { get => S.GetFlag(FlagKeys.wearCoat); set => S.SetFlag(FlagKeys.wearCoat, value); }
 
-    public static bool secondisDirecting = false;
-    public static bool storyDirecting = false;
-
     public static bool isSewerOffice { get => S.GetFlag(FlagKeys.isSewerOffice); set => S.SetFlag(FlagKeys.isSewerOffice, value); }
     public static bool isSewerOfficeBrokenWindow { get => S.GetFlag(FlagKeys.isSewerOfficeBrokenWindow); set => S.SetFlag(FlagKeys.isSewerOfficeBrokenWindow, value); }
     public static bool tryBrokenWindow { get => S.GetFlag(FlagKeys.tryBrokenWindow); set => S.SetFlag(FlagKeys.tryBrokenWindow, value); }
@@ -120,8 +117,6 @@ public class DataBaseManager : MonoBehaviour
     public static bool thirdDayAlanDialog { get => S.GetFlag(FlagKeys.thirdDayAlanDialog); set => S.SetFlag(FlagKeys.thirdDayAlanDialog, value); }
     //2일차
     public static bool barDrinkSanCheck { get => S.GetFlag(FlagKeys.barDrinkSanCheck); set => S.SetFlag(FlagKeys.barDrinkSanCheck, value); }
-    // P4: 연출 대기 신호(DialogManager→DirectingManager 1프레임)라 저장하지 않는다. 일시 정적 필드(ResetTransientStatics 에서 초기화).
-    public static bool barMove = false;
     public static bool barArrive { get => S.GetFlag(FlagKeys.barArrive); set => S.SetFlag(FlagKeys.barArrive, value); }
 
     public static bool daveDeathKeyword { get => S.GetFlag(FlagKeys.daveDeathKeyword); set => S.SetFlag(FlagKeys.daveDeathKeyword, value); }
@@ -205,23 +200,8 @@ public class DataBaseManager : MonoBehaviour
     public static bool perfectionism { get => S.GetFlag(FlagKeys.perfectionism); set => S.SetFlag(FlagKeys.perfectionism, value); }
 
     //Inventory
-    private static bool _isItemUI = false;
-    /// <summary>GameRoot.StateChanged 로 알리는 일시 키 이름(isItemUI).</summary>
-    public const string ItemUiKey = "isItemUI";
-    /// <summary>인벤토리(아이템 UI) 열림. 바뀔 때 GameRoot.StateChanged(ItemUiKey)를 올린다(DialogDatabaseManager 가 아이템 CSV 로 바꿨다 되돌린다, C-2 P12·P13).</summary>
-    public static bool isItemUI
-    {
-        get => _isItemUI;
-        set
-        {
-            if (_isItemUI == value) { return; }
-            _isItemUI = value;
-            GameRoot.NotifyTransient(ItemUiKey);
-        }
-    }
     public static bool isUseSafe { get => S.GetFlag(FlagKeys.isUseSafe); set => S.SetFlag(FlagKeys.isUseSafe, value); }
 
-    public static string nowItem = "";
     public static int bullet { get => S.GetCounter(CounterKeys.bullet); set => S.SetCounter(CounterKeys.bullet, value); }
     public static int shotgun { get => S.GetCounter(CounterKeys.shotgun); set => S.SetCounter(CounterKeys.shotgun, value); }
     public static int rifle { get => S.GetCounter(CounterKeys.rifle); set => S.SetCounter(CounterKeys.rifle, value); }
@@ -244,10 +224,8 @@ public class DataBaseManager : MonoBehaviour
     //SoundManager
     public static float soundVolume = 0.5f;
     public static float sfxVolume = 0.5f;
-    public static bool workSound = false;
 
     //Battle
-    public static bool battleSan = false; // P4: 일시(저장 제외)
     public static bool isBattleBeforeDialog { get => S.GetFlag(FlagKeys.isBattleBeforeDialog); set => S.SetFlag(FlagKeys.isBattleBeforeDialog, value); }
     public static bool afterBattle { get => S.GetFlag(FlagKeys.afterBattle); set => S.SetFlag(FlagKeys.afterBattle, value); }
     public static bool endBattle { get => S.GetFlag(FlagKeys.endBattle); set => S.SetFlag(FlagKeys.endBattle, value); }
@@ -262,7 +240,6 @@ public class DataBaseManager : MonoBehaviour
     public static string keywordDowner;
 
     //Directing
-    public static bool isDirecting = false;
     public static bool firstClientsHouse { get => S.GetFlag(FlagKeys.firstClientsHouse); set => S.SetFlag(FlagKeys.firstClientsHouse, value); }
     public static bool firstClientsHouseEnd { get => S.GetFlag(FlagKeys.firstClientsHouseEnd); set => S.SetFlag(FlagKeys.firstClientsHouseEnd, value); }
 
@@ -309,7 +286,6 @@ public class DataBaseManager : MonoBehaviour
     public static bool isFirst2st { get => S.GetFlag(FlagKeys.isFirst2st); set => S.SetFlag(FlagKeys.isFirst2st, value); }
     public static bool isFirstRoom { get => S.GetFlag(FlagKeys.isFirstRoom); set => S.SetFlag(FlagKeys.isFirstRoom, value); }
     public static bool getSafe { get => S.GetFlag(FlagKeys.getSafe); set => S.SetFlag(FlagKeys.getSafe, value); }
-    public static bool strDialogOn = false; // P4: 일시(저장 제외)
     public static int aidenKeywordCount { get => S.GetCounter(CounterKeys.aidenKeywordCount); set => S.SetCounter(CounterKeys.aidenKeywordCount, value); }
     public static bool failTwoKeyword { get => S.GetFlag(FlagKeys.failTwoKeyword); set => S.SetFlag(FlagKeys.failTwoKeyword, value); }
 
@@ -339,16 +315,8 @@ public class DataBaseManager : MonoBehaviour
     public static int timeCount { get => S.GetCounter(CounterKeys.timeCount); set => S.SetCounter(CounterKeys.timeCount, value); }
     public static int fstDetectivTimeOn { get => S.GetCounter(CounterKeys.fstDetectivTimeOn); set => S.SetCounter(CounterKeys.fstDetectivTimeOn, value); }
 
-    //Rollet
-    public static bool isRollet;
-    public static string condition = "Nomal";
-
     //dialog
-    public static string selectObject;
-    public static string lookObject = "";
-    public static string nowSelecter = "End"; // End_Look_Judge 존재
     public static float textDelay = 0.07f;
-    public static bool isActiveDialog1;
 
     // stat
     public static int str { get => S.GetCounter(CounterKeys.str); set => S.SetCounter(CounterKeys.str, value); }
@@ -660,23 +628,8 @@ public class DataBaseManager : MonoBehaviour
     // 옛 ResetData 가 되돌리던 비영구(일시·화면·설정) 정적 필드. 영구 상태는 GameRoot.NewGame 이 맡는다.
     public static void ResetTransientStatics()
     {
-        barMove = false;
-        battleSan = false;
-        strDialogOn = false;
-        secondisDirecting = false;
-        storyDirecting = false;
-        isItemUI = false;
-        workSound = false;
-        isDirecting = false;
-        RuntimeState.Reset(); // 연출·선택·대기 일시 플래그 15개(P15 3차에서 App/RuntimeState 로 이동)
+        RuntimeState.Reset(); // 연출·선택·대기 일시 상태 30개(P15 3·4차에서 App/RuntimeState 로 이동)
         UiGate.Clear();
-        isRollet = false;
-        isActiveDialog1 = false;
-        nowItem = "";
-        condition = "Nomal";
-        selectObject = "";
-        lookObject = "";
-        nowSelecter = "End";
         IntelPageState.Reset(); // 수첩 화면 쪽수·버튼 수(P15b 에서 DataBaseManager 정적 필드에서 이동)
         textDelay = SettingsService.Current.TextDelay; // 설정은 새 게임·타이틀 복귀로 되돌리지 않는다
     }

@@ -27,44 +27,44 @@ public class KeyItemBox : MonoBehaviour
         UiGate.Remove(PanelKind.Inventory);
 
         sisUI.SetActive(false);
-        if (DataBaseManager.nowItem == "First aid kit")
+        if (RuntimeState.nowItem == "First aid kit")
         {
             Rollet.Instance.SetRollet("Fabian : Medicines", "Medicine+20", DataBaseManager.medicinePoint + 20, "Item");
         }
     }
     public void LookButton()
     {
-        if (DataBaseManager.nowItem == "Document")
+        if (RuntimeState.nowItem == "Document")
         {
             UiGate.Remove(PanelKind.Inventory);
             InteractionController.Instance.StartSafeLook("Document_Look");
             sisUI.SetActive(false);
         }
-        if (DataBaseManager.nowItem == "Safe")
+        if (RuntimeState.nowItem == "Safe")
         {
             UiGate.Remove(PanelKind.Inventory);
             InteractionController.Instance.StartSafeLook("Safe_Look");
             sisUI.SetActive(false);
         }
-        if (DataBaseManager.nowItem == "Bracelet")
+        if (RuntimeState.nowItem == "Bracelet")
         {
             UiGate.Remove(PanelKind.Inventory);
             InteractionController.Instance.StartSafeLook("Bracelet_Look");
             sisUI.SetActive(false);
         }
-        if (DataBaseManager.nowItem == "Coat")
+        if (RuntimeState.nowItem == "Coat")
         {
             UiGate.Remove(PanelKind.Inventory);
             InteractionController.Instance.StartSafeLook("Coat_Look");
             sisUI.SetActive(false);
         }
-        if (DataBaseManager.nowItem == "Sewerge Key")
+        if (RuntimeState.nowItem == "Sewerge Key")
         {
             UiGate.Remove(PanelKind.Inventory);
             InteractionController.Instance.StartSafeLook("SewergeKey_Look");
             sisUI.SetActive(false);
         }
-        if (DataBaseManager.nowItem == "Map")
+        if (RuntimeState.nowItem == "Map")
         {
             UiGate.Remove(PanelKind.Inventory);
             InteractionController.Instance.StartSafeLook("Map_Look");
@@ -76,13 +76,13 @@ public class KeyItemBox : MonoBehaviour
     }
     public void UseButton()
     {
-        if (DataBaseManager.nowItem == "Safe" && DataBaseManager.judgeSafeTryOpen == false)
+        if (RuntimeState.nowItem == "Safe" && DataBaseManager.judgeSafeTryOpen == false)
         {
             UiGate.Remove(PanelKind.Inventory);
             Rollet.Instance.SetRollet("Safe : Open", "Deftness-20", DataBaseManager.deftnessPoint - 20, "Item");
             sisUI.SetActive(false);
         }
-        if (DataBaseManager.nowItem == "Coat" && DataBaseManager.judgeCoatTryDisguise == false)
+        if (RuntimeState.nowItem == "Coat" && DataBaseManager.judgeCoatTryDisguise == false)
         {
             UiGate.Remove(PanelKind.Inventory);
             Rollet.Instance.SetRollet("Coat : Disguise", "Disguise", DataBaseManager.disguisePoint, "Item");
@@ -93,7 +93,7 @@ public class KeyItemBox : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (DataBaseManager.nowItem == "Safe")
+        if (RuntimeState.nowItem == "Safe")
         {
             imageComponent.sprite = safe;
             if (DataBaseManager.isUseSafe == true)
@@ -105,17 +105,17 @@ public class KeyItemBox : MonoBehaviour
                 useButton.SetActive(true);
             }
         }
-        else if (DataBaseManager.nowItem == "Bracelet")
+        else if (RuntimeState.nowItem == "Bracelet")
         {
             imageComponent.sprite = bracelet;
             useButton.SetActive(false);
         }
-        else if (DataBaseManager.nowItem == "Sewerge Key")
+        else if (RuntimeState.nowItem == "Sewerge Key")
         {
             imageComponent.sprite = sewergeKey;
             useButton.SetActive(false);
         }
-        else if (DataBaseManager.nowItem == "Coat")
+        else if (RuntimeState.nowItem == "Coat")
         {
             imageComponent.sprite = coat;
             if (DataBaseManager.judgeCoatTryDisguise == true)
@@ -127,17 +127,17 @@ public class KeyItemBox : MonoBehaviour
                 useButton.SetActive(true);
             }
         }
-        else if (DataBaseManager.nowItem == "Map")
+        else if (RuntimeState.nowItem == "Map")
         {
             imageComponent.sprite = map;
             useButton.SetActive(false);
         }
-        else if (DataBaseManager.nowItem == "Document")
+        else if (RuntimeState.nowItem == "Document")
         {
             imageComponent.sprite = document;
             useButton.SetActive(false);
         }
-        else if (DataBaseManager.nowItem == "OldMap")
+        else if (RuntimeState.nowItem == "OldMap")
         {
             imageComponent.sprite = oldMap;
             useButton.SetActive(false);

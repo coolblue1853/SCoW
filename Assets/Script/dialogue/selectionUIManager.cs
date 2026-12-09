@@ -47,28 +47,28 @@ public class selectionUIManager : MonoBehaviour
     public GameObject ladderSelectionUI;
     public void OpenLadderSelectUI()
     {
-        DataBaseManager.isActiveDialog1 = true;
+        RuntimeState.isActiveDialog1 = true;
         ladderSelectionUI.SetActive(true);
     }
     public void Open1stDetectiveOfficeSelect1()
     {
-        DataBaseManager.isActiveDialog1 = true;
+        RuntimeState.isActiveDialog1 = true;
         select1stDetectiveOiffce1.SetActive(true);
     }
     public void OpenSelectSewerEnemy()
     {
-        DataBaseManager.isActiveDialog1 = true;
+        RuntimeState.isActiveDialog1 = true;
         selectSewerEnemy.SetActive(true);
     }
     public void Open1stClientsOfficSafeSelect()
     {
-        DataBaseManager.isActiveDialog1 = true;
+        RuntimeState.isActiveDialog1 = true;
         select1stClientsOfficeSafe.SetActive(true);
     }
     //빈민가
     public void Open1stSlumDave()
     {
-        DataBaseManager.isActiveDialog1 = true;
+        RuntimeState.isActiveDialog1 = true;
         select1stSlum.SetActive(true);
     }
     public void ReciveRequestSelectionButton(string SelectButton)
@@ -174,7 +174,7 @@ public class selectionUIManager : MonoBehaviour
             DialogManager.Instance.ChoiceExNextPageT();
             ladderSelectionUI.SetActive(false);
             InteractionController.Instance.InSewerDialog("Sewer_LadderUP");
-            DataBaseManager.storyDirecting = true;
+            RuntimeState.storyDirecting = true;
         }
         if (SelectButton == "NotOut")
         {

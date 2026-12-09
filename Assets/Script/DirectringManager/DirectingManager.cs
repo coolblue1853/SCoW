@@ -90,7 +90,7 @@ public class DirectingManager : MonoBehaviour
             //원래라면 활성화 해 주어야 함.
             FadingBackGround.Instance.FadeOut();
             Invoke("StartGame", 2f);
-            DataBaseManager.isDirecting = true;
+            RuntimeState.isDirecting = true;
         }
     }
     void Awake()
@@ -109,8 +109,8 @@ public class DirectingManager : MonoBehaviour
         sitPlayer.SetActive(false);
         sitPlayer2.SetActive(false);
         player.SetActive(true);
-        DataBaseManager.isDirecting = false;
-        DataBaseManager.storyDirecting = false;
+        RuntimeState.isDirecting = false;
+        RuntimeState.storyDirecting = false;
         if (!MapManager.Instance.RestorePlace())
         {
             Debug.LogError("불러오기: 장소 복원 실패 nowPlace=" + DataBaseManager.nowPlace);
@@ -170,8 +170,8 @@ public class DirectingManager : MonoBehaviour
         }
         if (DataBaseManager.fstDetectivTimeOn >= 2)
         {
-            DataBaseManager.isDirecting = true;
-            if (DataBaseManager.isActiveDialog1 == false && RuntimeState.isActiveDialog2 == false)
+            RuntimeState.isDirecting = true;
+            if (RuntimeState.isActiveDialog1 == false && RuntimeState.isActiveDialog2 == false)
             {
                 SoundManager.Instance.NockSound();
                 // 노크소리 발동
@@ -179,29 +179,29 @@ public class DirectingManager : MonoBehaviour
                 Invoke("AfterNockSound", 1);
             }
         }
-        if (DataBaseManager.fstDetectiveEndFirstDialog == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.fstDetectiveEndFirstDialog == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.fstDetectiveEndFirstDialog = false;
             DetectiveOfficeFadeIn("EndDirecting");
         }
-        if (DataBaseManager.fstDetectiveNockDialog == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.fstDetectiveNockDialog == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.fstDetectiveNockDialog = false;
             DetectiveOfficeFadeIn("NockDirecting");
         }
-        if (DataBaseManager.fstDetectiveAfterSelect == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.fstDetectiveAfterSelect == true && RuntimeState.isActiveDialog1 == false)
         {
             SoundManager.Instance.DoorSound();
             DataBaseManager.fstDetectiveAfterSelect = false;
             DetectiveOfficeFade("AfterSelectDirecting");
         }
-        if (DataBaseManager.fstDetectiveAfterSelectNo == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.fstDetectiveAfterSelectNo == true && RuntimeState.isActiveDialog1 == false)
         {
             SoundManager.Instance.DoorSound();
             DataBaseManager.fstDetectiveAfterSelectNo = false;
             DetectiveOfficeFade("AcceptAfterSelectNo");
         }
-        if (DataBaseManager.fstDetectiveEndSelect == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.fstDetectiveEndSelect == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.fstDetectiveEndSelect = false;
             DetectiveOfficeFadeOut("EndSelectDirecting");
@@ -213,49 +213,49 @@ public class DirectingManager : MonoBehaviour
             DataBaseManager.firstClientsHouseEnd = true;
             InteractionController.Instance.Start1stClientsHouse("FirstArrive");
         }
-        if (DataBaseManager.strDialogOn == true && DataBaseManager.isActiveDialog1 == false)
+        if (RuntimeState.strDialogOn == true && RuntimeState.isActiveDialog1 == false)
         {
-            DataBaseManager.strDialogOn = false;
+            RuntimeState.strDialogOn = false;
             Rollet.Instance.SetRollet("Aiden : TakeAway", "Str", DataBaseManager.str, "dialog");
         }
-        if (DataBaseManager.failTwoKeyword == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.failTwoKeyword == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.failTwoKeyword = false;
-            DataBaseManager.isDirecting = true;
-            DataBaseManager.isActiveDialog1 = true;
+            RuntimeState.isDirecting = true;
+            RuntimeState.isActiveDialog1 = true;
             DataBaseManager.aidenKeywordCount = 2;
             DetectiveOfficeFadeIn("Go2stForce");
         }
         //강가
-        if (DataBaseManager.sewerObservation == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.sewerObservation == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.sewerObservation = false;
             Rollet.Instance.SetRollet("Sewer : Look", "Observation", DataBaseManager.observationPoint, "dialog");
         }
-        if (DataBaseManager.sewerSan == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.sewerSan == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.sewerSan = false;
             Rollet.Instance.SetRollet("SAN : Check", "Sanity", DataBaseManager.nowSan, "dialog");
         }
         //병원
-        if (DataBaseManager.kateDisapear == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.kateDisapear == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.kateDisapear = false;
             Kate_Disapear();
         }
-        if (DataBaseManager.connectKey == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.connectKey == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.connectKey = false;
             Invoke("KeyConnect", 0.5f);
         }
-        if (DataBaseManager.endDay == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.endDay == true && RuntimeState.isActiveDialog1 == false)
         {
-            DataBaseManager.storyDirecting = true;
+            RuntimeState.storyDirecting = true;
             DataBaseManager.endDay = false;
             FadingBackGround.Instance.FadeIn();
             Invoke("EndDay", 2f);
         }
-        if (DataBaseManager.endDemo == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.endDemo == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.endDemo = false;
             MapManager.Instance.MapOn();
@@ -281,7 +281,7 @@ public class DirectingManager : MonoBehaviour
         }
         if ((DataBaseManager.timeCount == 8 && DataBaseManager.nowPlace == "DetectiveOffice" && twice == false))
         {
-            DataBaseManager.storyDirecting = true;
+            RuntimeState.storyDirecting = true;
             DirectingManager.Instance.OrganizeKeyword();
             twice = true;
             player.SetActive(false);
@@ -301,7 +301,7 @@ public class DirectingManager : MonoBehaviour
         }
         if ((DataBaseManager.timeCount == 12 && DataBaseManager.nowPlace == "DetectiveOffice" && thrid == false))
         {
-            DataBaseManager.storyDirecting = true;
+            RuntimeState.storyDirecting = true;
             DirectingManager.Instance.OrganizeKeyword();
             thrid = true;
             player.SetActive(false);
@@ -321,7 +321,7 @@ public class DirectingManager : MonoBehaviour
         }
         if ((DataBaseManager.timeCount == 16 && DataBaseManager.nowPlace == "DetectiveOffice" && fourth == false))
         {
-            DataBaseManager.storyDirecting = true;
+            RuntimeState.storyDirecting = true;
             DirectingManager.Instance.OrganizeKeyword();
             fourth = true;
             player.SetActive(false);
@@ -339,50 +339,50 @@ public class DirectingManager : MonoBehaviour
                 Invoke("KeyConnect", 3f);
             }
         }
-        if (DataBaseManager.timeCount == 5 && DataBaseManager.secondDayDialog == false && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.timeCount == 5 && DataBaseManager.secondDayDialog == false && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.isNightmare = false;
             SoundManager.Instance.BGMManage();
             DataBaseManager.secondDayDialog = true;
             Invoke("ScendDayStartDialog", 3f);
         }
-        if (DataBaseManager.timeCount == 9 && DataBaseManager.secondDayDialog == false && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.timeCount == 9 && DataBaseManager.secondDayDialog == false && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.isNightmare = false;
             SoundManager.Instance.BGMManage();
             DataBaseManager.secondDayDialog = true;
             Invoke("ThirdDayStartDialog", 3f);
         }
-        if (DataBaseManager.timeCount == 13 && DataBaseManager.secondDayDialog == false && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.timeCount == 13 && DataBaseManager.secondDayDialog == false && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.isNightmare = false;
             SoundManager.Instance.BGMManage();
             DataBaseManager.secondDayDialog = true;
             Invoke("FourthDayStartDialog", 3f);
         }
-        if (DataBaseManager.afterSanCheck == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.afterSanCheck == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.afterSanCheck = false;
-            DataBaseManager.secondisDirecting = false;
+            RuntimeState.secondisDirecting = false;
             Rollet.Instance.SetRollet("SAN : Check", "Sanity", DataBaseManager.nowSan, "Fab_Case1");
         }
-        if (DataBaseManager.case2IntCheck == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.case2IntCheck == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.case2IntCheck = false;
             Rollet.Instance.SetRollet("INT : Check", "Association", DataBaseManager.intl, "Case2IntCheck");
         }
-        if (DataBaseManager.daveCheck == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.daveCheck == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.daveCheck = false;
             selectionUIManager.Instance.EndDialog();
         }
         //전투
-        if (DataBaseManager.battleSan == true && DataBaseManager.isActiveDialog1 == false)
+        if (RuntimeState.battleSan == true && RuntimeState.isActiveDialog1 == false)
         {
-            DataBaseManager.battleSan = false;
+            RuntimeState.battleSan = false;
             Rollet.Instance.SetRollet("SAN : Check", "Sanity", DataBaseManager.nowSan, "RoadBattle1");
         }
-        if (DataBaseManager.isBattleBeforeDialog == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.isBattleBeforeDialog == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.isBattleBeforeDialog = false;
             FadingBackGround.Instance.FadeInOut();
@@ -390,7 +390,7 @@ public class DirectingManager : MonoBehaviour
             BattleManager.Instance.CloseButtonUI();
         }
 
-        if (DataBaseManager.endBattle == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.endBattle == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.afterBattle = true;
             DialogDatabaseManager.instance.check = true;
@@ -400,62 +400,62 @@ public class DirectingManager : MonoBehaviour
             MapManager.Instance.MapOn();
         }
         //하수도 
-        if (DataBaseManager.startSewerBattle == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.startSewerBattle == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.startSewerBattle = false;
             FadingBackGround.Instance.FadeInOut();
             Invoke("GotoBattleSewer", 1.1f);
             BattleManager.Instance.CloseButtonUI();
         }
-        if (DataBaseManager.inSewerStealthSucc == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.inSewerStealthSucc == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.inSewerStealthSucc = false;
             FadingBackGround.Instance.FadeInOut(); // 이거 문제 체크
             Invoke("InSewerFabianMove", 1.1f);
         }
-        if (DataBaseManager.inSewerStealthFail == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.inSewerStealthFail == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.inSewerStealthFail = false;
             FadingBackGround.Instance.FadeInOut();
             Invoke("GotoBattleSewer", 1.1f);
             BattleManager.Instance.CloseButtonUI();
         }
-        if (DataBaseManager.sewerFirstIn == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.sewerFirstIn == true && RuntimeState.isActiveDialog1 == false)
         {
-            DataBaseManager.storyDirecting = true;
+            RuntimeState.storyDirecting = true;
             DataBaseManager.sewerFirstIn = false;
             InteractionController.Instance.InSewerDialog("Sewer_FirstIn");
         }
-        if (DataBaseManager.sewerFirstInSanCheck == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.sewerFirstInSanCheck == true && RuntimeState.isActiveDialog1 == false)
         {
-            DataBaseManager.storyDirecting = false;
+            RuntimeState.storyDirecting = false;
             DataBaseManager.sewerFirstInSanCheck = false;
             Rollet.Instance.SetRollet("SAN : Check", "Sanity", DataBaseManager.nowSan, "Sewer_FirstInSan");
         }
-        if (DataBaseManager.sewerDeepOneFirstSanCheck == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.sewerDeepOneFirstSanCheck == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.sewerDeepOneFirstSanCheck = false;
             Rollet.Instance.SetRollet("SAN : Check", "Sanity", DataBaseManager.nowSan, "DeepOneFirstSan");
         }
 
         //2일차 낮 강제 이벤트
-        if (DataBaseManager.secondDetectiveNoonEvent == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.secondDetectiveNoonEvent == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.secondDetectiveNoonEvent = false;
             Invoke("NoonEventPhoneCall", 1f);
         }
-        if (DataBaseManager.noonEventMovetoClient == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.noonEventMovetoClient == true && RuntimeState.isActiveDialog1 == false)
         {
             Invoke("NoonEventClientsFirst", 12f);
             DataBaseManager.noonEventMovetoClient = false;
             Invoke("MoveToClient", 0.7f);
         }
-        if (DataBaseManager.noonEventSanCheck == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.noonEventSanCheck == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.noonEventSanCheck = false;
             Rollet.Instance.SetRollet("SAN : Check", "Sanity", DataBaseManager.nowSan, "NoonEvent");
         }
-        if (DataBaseManager.deadBodyFirstLook == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.deadBodyFirstLook == true && RuntimeState.isActiveDialog1 == false)
         {
             if ((DataBaseManager.intelMissingPeople1 == true || DataBaseManager.intelMissingPeople2 == true) && DataBaseManager.deadBodyLookMissingDialog == false)
             {
@@ -468,57 +468,57 @@ public class DirectingManager : MonoBehaviour
                 InteractionController.Instance.Start2ndNoonEvent("NoonEvent_DeadBody_Look_FishySmell");
             }
         }
-        if (DataBaseManager.deadBodyGotoSwere == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.deadBodyGotoSwere == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.deadBodyGotoSwere = false;
-            DataBaseManager.storyDirecting = true;
+            RuntimeState.storyDirecting = true;
             MapManager.Instance.SuccAnalysis();
         }
-        if (DataBaseManager.kaneSlimeSan == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.kaneSlimeSan == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.kaneSlimeSan = false;
             Rollet.Instance.SetRollet("SAN : Check", "Sanity", DataBaseManager.nowSan, "KaneSan");
         }
-        if (DataBaseManager.barArrive == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.barArrive == true && RuntimeState.isActiveDialog1 == false)
         {
             boxHybrid.SetActive(true);
             Invoke("ArriveBar2nd", 4f);
             DataBaseManager.barArrive = false;
-            DataBaseManager.storyDirecting = true;
+            RuntimeState.storyDirecting = true;
             DataBaseManager.maeveFirstDialog = true;
         }
-        if (DataBaseManager.barMove == true && DataBaseManager.isActiveDialog1 == false)
+        if (RuntimeState.barMove == true && RuntimeState.isActiveDialog1 == false)
         {
             Invoke("BarMove", 0.3f);
-            DataBaseManager.barMove = false;
+            RuntimeState.barMove = false;
         }
-        if (DataBaseManager.barDrinkSanCheck == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.barDrinkSanCheck == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.barDrinkSanCheck = false;
             Rollet.Instance.SetRollet("SAN : Check", "Sanity", DataBaseManager.nowSan, "DrinkSan");
         }
-        if (DataBaseManager.thirdDayDreamSan == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.thirdDayDreamSan == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.thirdDayDreamSan = false;
             Rollet.Instance.SetRollet("SAN : Check", "Sanity", DataBaseManager.nowSan, "DayTwoCase2San");
         }
-        if (DataBaseManager.day4Case1San == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.day4Case1San == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.day4Case1San = false;
             Rollet.Instance.SetRollet("SAN : Check", "Sanity", DataBaseManager.nowSan, "Fab_4th_QuestO_SanCheck");
         }
-        if (DataBaseManager.day4Case1Health == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.day4Case1Health == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.day4Case1Health = false;
             Rollet.Instance.SetRollet("Health : Check", "Health", DataBaseManager.hp, "dialog", "Day_4_case1Health");
         }
-        if (DataBaseManager.moveSewerOfficeWindow == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.moveSewerOfficeWindow == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.moveSewerOfficeWindow = false;
             Invoke("WindowMove", 1.5f);
             FadingBackGround.Instance.FadeInOut();
         }
-        if (DataBaseManager.afterDaveDeathFirstSlum == true && DataBaseManager.nowPlace == "Slum" && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.afterDaveDeathFirstSlum == true && DataBaseManager.nowPlace == "Slum" && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.afterDaveDeathFirstSlum = false;
             if ((DataBaseManager.timeCount == 13 && DataBaseManager.isMorningMapMove == true) || (DataBaseManager.timeCount == 9 && DataBaseManager.isMorningMapMove == true) || (DataBaseManager.timeCount == 5 && DataBaseManager.isMorningMapMove == true))
@@ -531,32 +531,32 @@ public class DirectingManager : MonoBehaviour
             }
         }
         //하수도 내부
-        if (DataBaseManager.insmusRhtoric == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.insmusRhtoric == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.insmusRhtoric = false;
             Rollet.Instance.SetRollet("??? : Give Excuse", "Rhetoric", DataBaseManager.rhetoricPoint, "dialog");
         }
-        if (DataBaseManager.journalSanCheck == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.journalSanCheck == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.journalSanCheck = false;
             Rollet.Instance.SetRollet("SAN : Check", "Sanity", DataBaseManager.nowSan, "JournalSan");
         }
-        if (DataBaseManager.sewerBookSanCheck == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.sewerBookSanCheck == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.sewerBookSanCheck = false;
             Rollet.Instance.SetRollet("SAN : Check", "Sanity", DataBaseManager.nowSan, "BookSan");
         }
-        if (DataBaseManager.sewerBookOccultCheck == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.sewerBookOccultCheck == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.sewerBookOccultCheck = false;
             Rollet.Instance.SetRollet("Book : Decryption", "Occult", DataBaseManager.occultPoint, "dialog");
         }
-        if (DataBaseManager.sewerSymbolOccultCheck == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.sewerSymbolOccultCheck == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.sewerSymbolOccultCheck = false;
             Rollet.Instance.SetRollet("Symbol : Decryption", "Occult", DataBaseManager.occultPoint, "dialog");
         }
-        if (DataBaseManager.symbolStrSanCheck == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.symbolStrSanCheck == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.symbolStrSanCheck = false;
         }
@@ -564,23 +564,23 @@ public class DirectingManager : MonoBehaviour
         {
             //죽었을때
         }
-        if (DataBaseManager.endingSwin == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.endingSwin == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.endingSwin = false;
             InteractionController.ResetSwimAttempts();
             Rollet.Instance.SetRollet("Fabian : Swimming", "Swin", DataBaseManager.swimingPoint, "dialog");
         }
-        if (DataBaseManager.endingLadderSan == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.endingLadderSan == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.endingLadderSan = false;
             Rollet.Instance.SetRollet("SAN : Check", "Sanity", DataBaseManager.nowSan, "EndingLedderSan");
         }
-        if (DataBaseManager.endingBreakSymbol == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.endingBreakSymbol == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.endingBreakSymbol = false;
             InteractionController.Instance.InSewerDialog("Ending_BreakSymbol");
         }
-        if (DataBaseManager.endingisPromise == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.endingisPromise == true && RuntimeState.isActiveDialog1 == false)
         {
             camera.transform.position = new Vector3(-806.7f, 0.3f, -16);
             player.SetActive(false);
@@ -588,12 +588,12 @@ public class DirectingManager : MonoBehaviour
             DataBaseManager.endingisPromise = false;
             InteractionController.Instance.InSewerDialog("Ending_isPromise");
         }
-        if (DataBaseManager.endingAfterPromiseDialog == true && DataBaseManager.isActiveDialog1 == false && DataBaseManager.albertDead)
+        if (DataBaseManager.endingAfterPromiseDialog == true && RuntimeState.isActiveDialog1 == false && DataBaseManager.albertDead)
         {
             DataBaseManager.endingAfterPromiseDialog = false;
             InteractionController.Instance.InSewerDialog("Ending_IfNoPromiseAlbertDeath");
         }
-        if (DataBaseManager.endingSwainDeathCheck == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.endingSwainDeathCheck == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.endingSwainDeathCheck = false;
             if (DataBaseManager.swainDeathKeyword == true)
@@ -606,12 +606,12 @@ public class DirectingManager : MonoBehaviour
             }
 
         }
-        if (DataBaseManager.endingRequestCheck == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.endingRequestCheck == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.endingRequestCheck = false;
             InteractionController.Instance.InSewerDialog("Ending_RequestCheck");
         }
-        if (DataBaseManager.endingDeathCheck == true && DataBaseManager.isActiveDialog1 == false)
+        if (DataBaseManager.endingDeathCheck == true && RuntimeState.isActiveDialog1 == false)
         {
             DataBaseManager.endingDeathCheck = false;
             if (DataBaseManager.enemyDeathCount == 0)
@@ -646,8 +646,8 @@ public class DirectingManager : MonoBehaviour
     {
         player.SetActive(true);
         sitNoNewspaperPlayer.SetActive(false);
-        DataBaseManager.storyDirecting = false;
-        DataBaseManager.isDirecting = false;
+        RuntimeState.storyDirecting = false;
+        RuntimeState.isDirecting = false;
         InteractionController.Instance.InSewerDialog("Ending_Killing");
     }
 
@@ -669,7 +669,7 @@ public class DirectingManager : MonoBehaviour
     public void InSewerFabianMove()
     {
         SewerFlow.ApplyCurrent();
-        DataBaseManager.isDirecting = false;
+        RuntimeState.isDirecting = false;
         player.transform.localScale = new Vector3(-chInRommSize, chInRommSize, 1);
         CameraManager.Instance.isCheckEnd = true;
         player.transform.localPosition = playerSewerRight;
@@ -690,7 +690,7 @@ public class DirectingManager : MonoBehaviour
     public void NoonEventClientsFirst()
     {
         InteractionController.Instance.Start2ndNoonEvent("NoonEvent_ClientHouse");
-        DataBaseManager.storyDirecting = false;
+        RuntimeState.storyDirecting = false;
     }
     // 강제 이벤트
     public void MoveToClient()
@@ -846,7 +846,7 @@ public class DirectingManager : MonoBehaviour
         enemyTrunSymbol2.transform.localPosition = new Vector2(enemyTrunSymbol1.transform.localPosition.x, -130);
         enemyTrunSymbol3.transform.localPosition = new Vector2(enemyTrunSymbol1.transform.localPosition.x, -130);
         playerTrunSymbol.transform.localPosition = new Vector2(enemyTrunSymbol1.transform.localPosition.x, -130);
-        DataBaseManager.isRollet = false;
+        RuntimeState.isRollet = false;
         battleUI.SetActive(false);
         cameraMove.enabled = false;
         dialogManager.SetActive(true);
@@ -856,7 +856,7 @@ public class DirectingManager : MonoBehaviour
     public void SetBattle()
     {
         DataBaseManager.iSRoadBattleStart = true;
-        DataBaseManager.isDirecting = false;
+        RuntimeState.isDirecting = false;
         BattleManager.Instance.startBattle = true;
     }
 
@@ -866,8 +866,8 @@ public class DirectingManager : MonoBehaviour
     }
     public void EndDay()
     {
-        DataBaseManager.isRollet = false;
-        DataBaseManager.secondisDirecting = false;
+        RuntimeState.isRollet = false;
+        RuntimeState.secondisDirecting = false;
         if (DataBaseManager.timeCount == 4)
         {
 
@@ -899,19 +899,19 @@ public class DirectingManager : MonoBehaviour
     //병원 연출
     public void Kate_Disapear()
     {
-        DataBaseManager.isDirecting = true;
+        RuntimeState.isDirecting = true;
         FadingBackGround.Instance.FadeInOut();
         Invoke("Kate", 2f);
     }
     public void Kate()
     {
         kateNoon.SetActive(false);
-        DataBaseManager.isDirecting = false;
+        RuntimeState.isDirecting = false;
     }
     // 1일차 낮 의뢰자의 집 연출
     public void DoorNocking()
     {
-        DataBaseManager.isDirecting = true;
+        RuntimeState.isDirecting = true;
         FadingBackGround.Instance.FadeInOut();
         Invoke("MoveInside", 1f);
     }
@@ -925,12 +925,12 @@ public class DirectingManager : MonoBehaviour
     }
     void InsiedDialog()
     {
-        DataBaseManager.isDirecting = false;
+        RuntimeState.isDirecting = false;
         InteractionController.Instance.Start1stClientsHouse("NockDoor");
     }
     public void FirstUpsair()
     {
-        DataBaseManager.isDirecting = true;
+        RuntimeState.isDirecting = true;
         FadingBackGround.Instance.FadeInOut();
         Invoke("MoveUpsair", 1f);
     }
@@ -944,7 +944,7 @@ public class DirectingManager : MonoBehaviour
     }
     void UpstairDialog()
     {
-        DataBaseManager.isDirecting = false;
+        RuntimeState.isDirecting = false;
         InteractionController.Instance.Start1stClientsHouse("Ella_FirstUpstair");
     }
     void Go2stForce()
@@ -952,18 +952,18 @@ public class DirectingManager : MonoBehaviour
         CameraManager.Instance.isCheckEnd = true;
         player.transform.localPosition = playerRoomTo2st;
         camera.transform.localPosition = camRoomTo2st;
-        DataBaseManager.isActiveDialog1 = false;
+        RuntimeState.isActiveDialog1 = false;
         Invoke("ForceRoom", 1f);
     }
     void ForceRoom()
     {
-        DataBaseManager.isDirecting = false;
+        RuntimeState.isDirecting = false;
         InteractionController.Instance.Start1stClientsHouse("Aiden_key_FailForce");
     }
     // 1일차 오전 탐정사무소 연출
     void AfterNockSound()
     {
-        DataBaseManager.isDirecting = false;
+        RuntimeState.isDirecting = false;
         InteractionController.Instance.Start1stDetectiveOffice("Directing_Nock");
     }
     public void DetectiveOfficeFade(string Connect)
@@ -1019,7 +1019,7 @@ public class DirectingManager : MonoBehaviour
         player.SetActive(true);
         sitNoNewspaperPlayer.SetActive(false);
         sitElla.SetActive(false);
-        DataBaseManager.isDirecting = false;
+        RuntimeState.isDirecting = false;
     }
 
     private List<System.Action> functionList = new List<System.Action>();

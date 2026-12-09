@@ -29,21 +29,21 @@ public static class UiGate
     public static BusyFlags Flags()
     {
         BusyFlags f = new BusyFlags();
-        f.Dialog1 = DataBaseManager.isActiveDialog1;
+        f.Dialog1 = RuntimeState.isActiveDialog1;
         f.Dialog2 = RuntimeState.isActiveDialog2;
-        f.StoryDirecting = DataBaseManager.storyDirecting;
-        f.SecondDirecting = DataBaseManager.secondisDirecting;
-        f.Directing = DataBaseManager.isDirecting;
-        f.Rollet = DataBaseManager.isRollet;
+        f.StoryDirecting = RuntimeState.storyDirecting;
+        f.SecondDirecting = RuntimeState.secondisDirecting;
+        f.Directing = RuntimeState.isDirecting;
+        f.Rollet = RuntimeState.isRollet;
         f.BattleRollet = RuntimeState.isBattleRollet;
         f.PortalWait = RuntimeState.potalWait;
         f.MapMoving = RuntimeState.isOpenMap;
         f.Scene = RuntimeState.isScene;
         f.Select = RuntimeState.isSelect;
         f.SelectionOn = RuntimeState.selectionOn;
-        f.BattleSan = DataBaseManager.battleSan;
-        f.StrDialogOn = DataBaseManager.strDialogOn;
-        f.BarMove = DataBaseManager.barMove;
+        f.BattleSan = RuntimeState.battleSan;
+        f.StrDialogOn = RuntimeState.strDialogOn;
+        f.BarMove = RuntimeState.barMove;
         f.BattleBeforeDialog = DataBaseManager.isBattleBeforeDialog;
         f.AfterBattle = DataBaseManager.afterBattle;
         return f;

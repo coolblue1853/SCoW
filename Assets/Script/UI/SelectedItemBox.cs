@@ -24,47 +24,47 @@ public class SelectedItemBox : MonoBehaviour
 
     void Update()
     {
-        if (DataBaseManager.nowItem == "Shotgun")
+        if (RuntimeState.nowItem == "Shotgun")
         {
             imageComponent.sprite = shotgun;
         }
-        else if (DataBaseManager.nowItem == "Rifle")
+        else if (RuntimeState.nowItem == "Rifle")
         {
             imageComponent.sprite = rifle;
         }
-        else if (DataBaseManager.nowItem == "Revolver")
+        else if (RuntimeState.nowItem == "Revolver")
         {
             imageComponent.sprite = revolver;
         }
-        else if (DataBaseManager.nowItem == "SmallPistol")
+        else if (RuntimeState.nowItem == "SmallPistol")
         {
             imageComponent.sprite = smallPistol;
         }
-        else if (DataBaseManager.nowItem == "Bat")
+        else if (RuntimeState.nowItem == "Bat")
         {
             imageComponent.sprite = bat;
         }
-        else if (DataBaseManager.nowItem == "Axe")
+        else if (RuntimeState.nowItem == "Axe")
         {
             imageComponent.sprite = axe;
         }
-        else if (DataBaseManager.nowItem == "Molotov")
+        else if (RuntimeState.nowItem == "Molotov")
         {
             imageComponent.sprite = molotov;
         }
-        else if (DataBaseManager.nowItem == "Dagger")
+        else if (RuntimeState.nowItem == "Dagger")
         {
             imageComponent.sprite = dagger;
         }
-        else if (DataBaseManager.nowItem == "PistolAmmo")
+        else if (RuntimeState.nowItem == "PistolAmmo")
         {
             imageComponent.sprite = pistolAmmo;
         }
-        else if (DataBaseManager.nowItem == "RifleAmmo")
+        else if (RuntimeState.nowItem == "RifleAmmo")
         {
             imageComponent.sprite = rifleAmmo;
         }
-        else if (DataBaseManager.nowItem == "ShotgunAmmo")
+        else if (RuntimeState.nowItem == "ShotgunAmmo")
         {
             imageComponent.sprite = shotgunAmmo;
         }

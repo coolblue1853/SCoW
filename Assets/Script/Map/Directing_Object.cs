@@ -15,7 +15,7 @@ public class Directing_Object : MonoBehaviour
         }
         if (collision.tag == "Player" && this.name == "Directing_NockEnd")
         {
-            DataBaseManager.storyDirecting = true;
+            RuntimeState.storyDirecting = true;
             InteractionController.Instance.InSewerDialog("Ending_DoorEnd");
         }
     }

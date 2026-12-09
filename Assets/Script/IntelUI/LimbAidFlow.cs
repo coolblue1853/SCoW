@@ -21,7 +21,7 @@ public static class LimbAidFlow
     /// <summary>판정을 시작한다. 이미 판정 중이거나 효과가 없는 부위면 false.</summary>
     public static bool Begin(LimbPart p)
     {
-        if (GameRoot.Instance == null || Rollet.Instance == null || DataBaseManager.isRollet)
+        if (GameRoot.Instance == null || Rollet.Instance == null || RuntimeState.isRollet)
         {
             return false;
         }
