@@ -138,3 +138,5 @@
 
 - 12-09 마우스 전 화면 점검(격리·Input System 가상 마우스): `Judge_` 행 클릭 무반응(씬 버튼이 가리키는 `End_Look_Judge` 메서드 4개 누락) 수정, 판정 수락 클릭(`UiGate.ConfirmOrClickDown`), 지도 열 때 능력치 갱신, To-Do 탭 잔상, 불러오기 직후 검은 화면(`RestoreFromSave` 에서 대사 배경 끔). 표는 UxImprove 마지막 절.
 - EditMode 959/961, 콘솔 error 0, 격리 Disable·씬 dirty=False. 스샷 `Docs/Screenshots/mouse_1209/`(untracked). 미검증: 패드, 칩(행운·밀어붙이기) 마우스, 키워드 실사용 대사, To-Do 수정 실플레이 재확인.
+
+- 12-09 persistent 이벤트 감사: `PersistentEventAudit`(SCoW/Audit/Persistent Events)로 씬 3개·프리팹 호출 693개 전수 판정. 새로 깨진 것은 `UseItemBox.CloseUseUI` 1건(메서드 추가), 나머지 145건은 의도적 방치(구 RightSide 프리팹·사운드 슬라이더 폴링·스킬 minus 코드 배선). 표는 Architecture.md 해당 절. EditMode 시험은 Explicit.

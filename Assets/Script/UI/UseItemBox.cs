@@ -45,6 +45,14 @@ public class UseItemBox : MonoBehaviour
             }
         }
     }
+    // Main 씬 UseUI/NoButton 의 onClick 이 가리키는 메서드(11-29 이름 정리 때 코드에서 빠져 클릭이 버려지던 것). 사용 확인창을 닫는다.
+    public void CloseUseUI()
+    {
+        if (useUI != null)
+        {
+            useUI.SetActive(false);
+        }
+    }
     public void OpenUseUI()
     {
         ClickYes();

@@ -247,6 +247,19 @@ P16 에서 개명하지 않은 클래스 후보(씬 직렬화·`.meta` GUID 위�
 - 스킵: 연타·홀드 후 코루틴 중복 없음, 안 읽은 줄 정지(P8).
 - 콘솔 error·Missing reference 0(트윈 `SetLink`), 에디터 플레이 스크린샷 연속 캡처(타이틀→생성→본편).
 
+## persistent 이벤트 감사(12-09)
+도구 `Assets/Editor/PersistentEventAudit.cs`(메뉴 `SCoW/Audit/Persistent Events`, 결과 `Logs/audit_persistent_events.txt`). 빌드 씬 3개(열린 씬은 그대로, 안 열린 씬은 additive 로 열었다 저장 없이 닫음)와 `Assets/` 프리팹(Plugins 제외)의 모든 UnityEvent 영속 호출(Button·Slider·EventTrigger 등) 693개를 `SerializedProperty` 로 돌며 대상 null·유실, 메서드 없음, 인자 불일치(모드별 시그니처, 상속 사슬·비공개 포함)를 판정한다. EditMode 시험 `PersistentEventAuditTests`(Explicit, 빌드 씬을 열므로 수동 실행)가 허용 개수를 넘으면 실패한다.
+
+| 구분 | 건수 | 위치 | 원인 | 처리 |
+|---|---|---|---|---|
+| 메서드 없음 `UseItemBox.CloseUseUI` | 1 | Main 인벤토리 UseUI/NoButton | 코드에 한 번도 없던 씬 전용 참조(사용 확인창은 지금 `OpenUseUI`→`ClickYes` 즉시 실행이라 창이 안 뜸) | 얇은 메서드 `CloseUseUI` 추가(창 닫기) |
+| 메서드 없음 `SoundManager.슬라이드bgm관리` | 8 | Insert·SetCharacter·Main·SettingCanvas.prefab 의 BGM·SFX 슬라이더 | 11-29 이름 정리(d09e78f)로 코드는 `SetSlideBgm/Sfx` 가 됨 | 의도적 방치: `SoundManager.Update` 가 매 프레임 `SetSlideSfx/Bgm` 을 호출하고 `SettingsView` 가 슬라이더 값을 직접 쓴다. 죽었지만 동작 영향 0 |
+| 메서드 없음 `statExplain.*_expl`·`strSkillExplain.*_expl`·`setSkill.buttonUP` | 107 | `Assets/Prefab/RightSide.prefab` | 같은 개명(PascalCase 로 바뀜) 때 프리팹은 옛 이름 | 의도적 방치: 어디서도 참조하지 않는 구 프리팹(GUID 참조 0). 씬의 RightSide 는 개명 반영됨 |
+| 빈 메서드(대상만 있음) | 30 | SetCharacter 씬·RightSide.prefab 의 스킬 minus 버튼 15x2 | 코드(`CharacterCreateController`)가 런타임에 `…Down` 리스너를 붙임 | 의도적 방치 |
+| 인자 불일치·대상 null·대상 유실 | 0 | 전체 | 없음 | 없음 |
+
+참고: 2934287 의 `End_Look_Judge` 4개는 이미 고쳐져 이번 감사에서 0건. 감사 전 가설(재작성 중 사라진 메서드가 더 있을 것)은 `CloseUseUI` 1건만 해당했다.
+
 ## 미결 (임시 가정)
 - Q1 출시판에 ES3 저장 파일이 있었는가? — 가정: 없음(코드 0건). 있다면 P4 전에 파일명·키 목록을 받아 호환 마이그레이션 `From0To1` 추가.
 - Q2 `GameState` 키를 기존 필드명 그대로 쓸지 — 가정: 그대로(오타 포함). 근거: 자동 생성·대사 데이터 일치. 세이브 호환은 이후 "추가만".
