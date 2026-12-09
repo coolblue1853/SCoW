@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using SCoW.Core.Rules;
 
 namespace SCoW.Core.Ui
@@ -31,8 +31,8 @@ namespace SCoW.Core.Ui
         /// <summary>16:9 기준 가로/세로. 무대는 이 비율로 6명이 다 들어오게 잡는다.</summary>
         public const float AspectRatio = 16f / 9f;
         /// <summary>앞 칸(Rank 0)의 중심 거리.</summary>
-        public const float CenterGap = 6f;
-        public const float RankStep = 4.2f;
+        public const float CenterGap = 6.5f;
+        public const float RankStep = 5f;
         /// <summary>발 기준선(무대 중심 아래, 월드 단위). 아래 UI(메뉴·막대) 위에 발이 오게.</summary>
         public const float BaseFootY = -2.4f;
         /// <summary>발 y 엇갈림 한쪽 크기(320x180 기준 약 7px = 월드 0.8).</summary>
@@ -41,9 +41,10 @@ namespace SCoW.Core.Ui
         /// <summary>인물 반폭 + 여백 가늠(모든 칸이 화면에 들어오는지 계산용).</summary>
         public const float ActorHalfWidth = 2.6f;
         public const float FrameMargin = 0.8f;
-        public const float MinCameraSize = 10f;
+        /// <summary>기본 직교 크기 하한(12-09 림버스 뷰: 10.0125 에서 1.3배 넓혀 인물이 화면에서 약 23% 작아진다. 솔로 원래 화면은 14.52).</summary>
+        public const float MinCameraSize = 13f;
         /// <summary>대결 클로즈업 직교 크기(기본 틀보다 조여 든다).</summary>
-        public const float ClashCameraSize = 7.5f;
+        public const float ClashCameraSize = 9.75f;
         /// <summary>발 y 에서 몸통 중심까지 높이(대결 카메라 초점용).</summary>
         public const float BodyCenterLift = 3f;
         /// <summary>인물 한 명이 차지할 수 있는 최대 월드 폭·높이(거대한 적이 이웃을 가리지 않게).</summary>
@@ -53,6 +54,10 @@ namespace SCoW.Core.Ui
         public const float HeadTopLimitY = 7.2f;
         /// <summary>전투 배경 바닥 y(무대 중심 기준). 카메라 아랫단이 이보다 내려가면 검은 빈칸이 보인다(하수도·길 실측 약 -6.2).</summary>
         public const float BackdropFloorY = -6.1f;
+        /// <summary>화면 아래쪽 이 비율(높이 기준)은 하단 UI(안내·4칸 메뉴·검은 띠)가 덮는다. 배경은 그 위 경계까지만 채우면 된다.</summary>
+        public const float UiBottomFraction = 0.19f;
+        /// <summary>배경 확대 도트 배율 맞춤 허용 오차(화면 도트 수 정수로 올릴 때 이 비율 안이면 올린다).</summary>
+        public const float BackdropSnapTolerance = 0.12f;
         /// <summary>정렬 순서 바닥(배경 스프라이트 순서보다 위).</summary>
         public const int SortBase = 100;
 
@@ -121,8 +126,65 @@ namespace SCoW.Core.Ui
         /// <summary>대결 초점: 두 칸의 중점(x, 몸통 높이 y). 카메라 아랫단이 배경 바닥 아래로 내려가지 않게 y 를 끌어올린다.</summary>
         public static void ClashFocus(StagePlacement a, StagePlacement b, out float x, out float y)
         {
+            ClashFocus(a, b, BackdropFloorY, out x, out y);
+        }
+
+        /// <summary>대결 초점(배경 바닥을 실제 값으로 줄 때). floorY = 무대 중심 기준 확대된 배경 바닥.</summary>
+        public static void ClashFocus(StagePlacement a, StagePlacement b, float floorY, out float x, out float y)
+        {
             x = (a.X + b.X) * 0.5f;
-            y = Math.Max((a.FootY + b.FootY) * 0.5f + BodyCenterLift, BackdropFloorY + ClashCameraSize);
+            y = Math.Max((a.FootY + b.FootY) * 0.5f + BodyCenterLift, floorY + ClashCameraSize);
+        }
+
+        /// <summary>
+        /// 배경 확대 배율(12-09 림버스 뷰). 배경은 발 기준선(BaseFootY, x 는 중심)을 고정점으로 키운다(인물이 서 있는 바닥 위치 유지).
+        /// 값은 전부 무대 중심 기준 월드 좌표. 카메라가 화면 아래(하단 UI 위 경계)·위·좌우를 배경으로 빈틈없이 덮는 최소 배율(1 이상).
+        /// </summary>
+        public static float BackdropMinScale(float bottom, float top, float left, float right, float frameSize, float aspect)
+        {
+            float k = 1f;
+            float visBottom = -frameSize * (1f - 2f * UiBottomFraction);
+            float below = bottom - BaseFootY;
+            if (below < 0f && bottom > visBottom)
+            {
+                k = Math.Max(k, (visBottom - BaseFootY) / below);
+            }
+            float above = top - BaseFootY;
+            if (above > 0f && top < frameSize)
+            {
+                k = Math.Max(k, (frameSize - BaseFootY) / above);
+            }
+            float halfW = frameSize * (aspect > 0f ? aspect : AspectRatio);
+            if (left < 0f && -left < halfW)
+            {
+                k = Math.Max(k, halfW / -left);
+            }
+            if (right > 0f && right < halfW)
+            {
+                k = Math.Max(k, halfW / right);
+            }
+            return k;
+        }
+
+        /// <summary>
+        /// 배경 도트 한 개가 화면에서 차지하는 픽셀 수(screenPxPerBgPx = 배율 1 일 때)를 정수로 맞춘다(최근접 도트 블러 방지).
+        /// 올림으로 정수가 되는 증가가 허용 오차 안이면 그 배율, 아니면 원래 배율(근사).
+        /// </summary>
+        public static float SnapBackdropScale(float k, float screenPxPerBgPx)
+        {
+            float x = k * screenPxPerBgPx;
+            if (x < 1f || screenPxPerBgPx <= 0f)
+            {
+                return k;
+            }
+            double n = Math.Ceiling(x - 0.0001f);
+            return (n - x) / x <= BackdropSnapTolerance ? (float)n / screenPxPerBgPx : k;
+        }
+
+        /// <summary>확대 뒤 배경 바닥 y(무대 중심 기준).</summary>
+        public static float ScaledBackdropBottom(float bottom, float k)
+        {
+            return BaseFootY + (bottom - BaseFootY) * k;
         }
     }
 }

@@ -105,3 +105,8 @@
 - `LimbStageLook.PickIdle`(LimbSpriteTable+LimbSpriteSets 재사용)·`StageActor.SetLimbArt`·`StageFrameAnim`: 파티 전투 파비안이 LimbBattle.Set 의 결손 세트 대기 그림으로 표시(턴마다 갱신, 세트·그림 칸 없으면 기존 스프라이트 폴백). 동료·적 불변.
 - 대결 성공 단계 글자 I2 `Dice_Tier_*` 6키(추가만, Sync UiTerms). EditMode 946/948.
 - 스샷 `Docs/Screenshots/stagelimb_1209/`(untracked: 왼팔·양팔·오른다리 결손). 미검증: 공격 포즈(Fabian/battle/atk_* 는 Assets 에 없음, 발차기·물기·박치기 몸짓), 전투 중 새 결손 즉시 반영 실플레이, 한국어 표시.
+
+## 12-09 전투 무대 넓힘(림버스 뷰)
+- `BattleStageLayout` 직교 13(기존 10.0125)·클로즈업 9.75·슬롯 간격 6.5/5로 인물 화면 비율 약 23% 감소. 배경은 `BattleStageBackdrop`(신규, View)이 활성 맵을 발 기준선 고정점으로 확대(하수도 약 1.58, 배경 도트 화면 정수 픽셀), 대결 카메라는 확대 배경 바닥 기준. 상세 DiceUX 3A-4.
+- EditMode 952/954(신규 6, 골든 유지). 5해상도(1280x720·1920x1080·2560x1440·2560x1080·1440x1080) 메뉴 상태 스샷 + 대결 이동 순간 스샷, 전후 1920 비교 `Docs/Screenshots/wide_1209/`(untracked).
+- 미검증: 길(Road) 배경 실플레이, 거대 적 별도 조우 실측(심해인 FitScale 은 월드 단위 불변), 패드 실입력, 솔로 옛 경로(불변).

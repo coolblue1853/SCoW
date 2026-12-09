@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using DG.Tweening;
 using SCoW.Core.Rules;
@@ -24,6 +24,7 @@ public sealed class BattleStage
     private readonly float _camSize;
     private readonly Quaternion _camRot;
     private readonly float _frameSize;
+    private readonly BattleStageBackdrop _backdrop;
     private bool _ended;
 
     public Vector2 Center { get; private set; }
@@ -92,6 +93,7 @@ public sealed class BattleStage
         _cam.orthographicSize = _frameSize;
         _cam.transform.rotation = Quaternion.identity;
         _cam.transform.position = new Vector3(Center.x, Center.y, _camPos.z);
+        _backdrop = BattleStageBackdrop.Begin(Center, _frameSize, _cam);
     }
 
     public StageActor ActorOf(string id)
@@ -118,7 +120,7 @@ public sealed class BattleStage
         Zoomed = true;
         float x;
         float y;
-        BattleStageLayout.ClashFocus(a.Place, b.Place, out x, out y);
+        BattleStageLayout.ClashFocus(a.Place, b.Place, _backdrop.Bottom, out x, out y);
         MoveCamera(new Vector3(Center.x + x, Center.y + y, _camPos.z), BattleStageLayout.ClashCameraSize, seconds);
     }
 
@@ -173,6 +175,7 @@ public sealed class BattleStage
                 kv.Value.Root.DOKill();
             }
         }
+        _backdrop.Restore();
         _cam.orthographicSize = _camSize;
         _cam.transform.position = _camPos;
         _cam.transform.rotation = _camRot;

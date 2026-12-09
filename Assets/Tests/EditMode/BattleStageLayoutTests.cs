@@ -1,4 +1,4 @@
-using NUnit.Framework;
+﻿using NUnit.Framework;
 using SCoW.Core.Rules;
 using SCoW.Core.Ui;
 
@@ -149,6 +149,62 @@ namespace SCoW.Tests
             Assert.AreEqual((a.X + e.X) * 0.5f, x, 0.0001f);
             Assert.AreEqual(System.Math.Max((a.FootY + e.FootY) * 0.5f + BattleStageLayout.BodyCenterLift, BattleStageLayout.BackdropFloorY + BattleStageLayout.ClashCameraSize), y, 0.0001f);
             Assert.Less(BattleStageLayout.ClashCameraSize, BattleStageLayout.CameraSize(3));
+        }
+    
+
+        [Test]
+        public void WideFrame_CharactersSmallerThanBefore()
+        {
+            // 12-09 림버스 뷰: 직교 10.0125 -> 13 이상(인물 화면 비율 약 23% 감소), 솔로 원래 14.52 이하.
+            float s = BattleStageLayout.CameraSize(3, BattleStageLayout.AspectRatio);
+            Assert.GreaterOrEqual(s, 10.0125f * 1.2f);
+            Assert.LessOrEqual(s, 14.5216f);
+            Assert.AreEqual(0.75f, BattleStageLayout.ClashCameraSize / BattleStageLayout.MinCameraSize, 0.0001f);
+        }
+
+        [Test]
+        public void BackdropMinScale_SewerNumbers_CoverFrame()
+        {
+            // 하수도 실측(무대 중심 기준): 아래 -6.35 위 15.35 왼 -26.6 오른 29.8
+            float s = BattleStageLayout.CameraSize(3, 16f / 9f);
+            float k = BattleStageLayout.BackdropMinScale(-6.35f, 15.35f, -26.6f, 29.8f, s, 16f / 9f);
+            Assert.Greater(k, 1f);
+            float bottom = BattleStageLayout.ScaledBackdropBottom(-6.35f, k);
+            Assert.LessOrEqual(bottom, -s * (1f - 2f * BattleStageLayout.UiBottomFraction) + 0.0001f);
+            Assert.GreaterOrEqual(BattleStageLayout.BaseFootY + (15.35f - BattleStageLayout.BaseFootY) * k, s - 0.0001f);
+        }
+
+        [Test]
+        public void BackdropMinScale_AlreadyCovering_IsOne()
+        {
+            Assert.AreEqual(1f, BattleStageLayout.BackdropMinScale(-30f, 40f, -80f, 80f, 13f, 16f / 9f), 0.0001f);
+        }
+
+        [Test]
+        public void BackdropMinScale_UltraWide_GrowsForWidth()
+        {
+            float k169 = BattleStageLayout.BackdropMinScale(-30f, 40f, -26f, 26f, 13f, 16f / 9f);
+            float k219 = BattleStageLayout.BackdropMinScale(-30f, 40f, -26f, 26f, 13f, 64f / 27f);
+            Assert.AreEqual(1f, k169, 0.0001f);
+            Assert.Greater(k219, 1f);
+        }
+
+        [Test]
+        public void SnapBackdropScale_RoundsUpToWholePixelsWithinTolerance()
+        {
+            Assert.AreEqual(3f / 1.9f, BattleStageLayout.SnapBackdropScale(1.5f, 1.9f), 0.0001f); // 2.85 -> 3
+            Assert.AreEqual(1f, BattleStageLayout.SnapBackdropScale(1f, 1.35f), 0.0001f);      // 1.35 -> 2 는 너무 커서 배율 그대로(근사 유지)
+            Assert.AreEqual(1f, BattleStageLayout.SnapBackdropScale(1f, 0.5f), 0.0001f);       // 1 도트 미만은 건드리지 않음
+        }
+
+        [Test]
+        public void ClashFocus_UsesGivenFloor()
+        {
+            StagePlacement a = BattleStageLayout.SlotWorldPos(Side.Ally, 0);
+            StagePlacement e = BattleStageLayout.SlotWorldPos(Side.Enemy, 0);
+            float x, y;
+            BattleStageLayout.ClashFocus(a, e, -3f, out x, out y);
+            Assert.GreaterOrEqual(y - BattleStageLayout.ClashCameraSize, -3f - 0.0001f);
         }
     }
 }
